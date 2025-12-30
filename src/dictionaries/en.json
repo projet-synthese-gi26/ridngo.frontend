@@ -1,0 +1,139 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "features": "Avantages",
+    "howItWorks": "Comment ça marche",
+    "calculator": "Calculateur",
+    "help": "Aide",
+    "login": "Connexion",
+    "register": "Inscription",
+    "driver": "Devenir Chauffeur",
+    "logout": "Déconnexion",
+    "dashboard": "Dashboard",
+    "admin": "Administration"
+  },
+  "hero": {
+    "title": "Bougez en toute",
+    "highlight": "liberté",
+    "subtitle": "Le premier service de transport qui vous laisse fixer votre propre prix. Sûr, local et fiable.",
+    "from": "Point de départ",
+    "to": "Destination",
+    "placeholderFrom": "Ex: Akwa, Douala",
+    "placeholderTo": "Où allez-vous ?",
+    "btnSearch": "ESTIMER LE PRIX",
+    "calculating": "Estimation...",
+    "recommendedPrice": "Prix recommandé",
+    "yourPrice": "Votre offre",
+    "publishOffer": "PUBLIER MON OFFRE",
+    "findingDrivers": "Recherche de chauffeurs...",
+    "selectDriver": "Sélectionner",
+    "waitingDriver": "Confirmation du chauffeur...",
+    "rideStarted": "Course en cours !",
+    "finishRide": "TERMINER LA COURSE",
+    "tabRide": "Course"
+  },
+  "features": {
+    "tag": "Pourquoi Ride&Go ?",
+    "title": "La révolution du transport urbain",
+    "priceTitle": "Prix Équitable",
+    "priceDesc": "Pas d'algorithme caché. Vous proposez, le chauffeur accepte ou contre-propose.",
+    "safetyTitle": "Sécurité Maximale",
+    "safetyDesc": "Tous nos chauffeurs sont vérifiés par les syndicats locaux et suivis par GPS.",
+    "speedTitle": "Rapidité",
+    "speedDesc": "Trouvez un véhicule en moins de 3 minutes dans les grandes métropoles."
+  },
+  "howItWorks": {
+    "title": "Commander en 3 étapes",
+    "step1": "Simulez votre trajet",
+    "step1Desc": "Entrez vos adresses pour obtenir une estimation tarifaire juste.",
+    "step2": "Fixez votre prix",
+    "step2Desc": "Publiez votre offre et recevez les propositions des chauffeurs autour de vous.",
+    "step3": "Voyagez sereinement",
+    "step3Desc": "Sélectionnez votre chauffeur selon sa note et son véhicule, puis partez !"
+  },
+  "appPromo": {
+    "title": "Ride&Go dans votre poche",
+    "subtitle": "Téléchargez l'application mobile pour une expérience encore plus fluide et un suivi en temps réel.",
+    "download": "Télécharger l'app"
+  },
+  "testimonials": {
+    "title": "Ils nous font confiance",
+    "user1": "Grâce à Ride&Go, je maîtrise enfin mon budget transport mensuel à Yaoundé.",
+    "user2": "La sécurité est au top. Je sais exactement qui vient me chercher.",
+    "client": "Client régulier",
+    "student": "Étudiante"
+  },
+  "values": {
+    "safety": "Sûreté Garantie",
+    "price": "Prix Négociables",
+    "support": "Support 24/7",
+    "vehicles": "Véhicules Vérifiés"
+  },
+  "auth": {
+    "loginTitle": "Bon retour !",
+    "loginSubtitle": "Connectez-vous pour accéder à votre espace.",
+    "registerTitle": "Rejoignez Ride&Go",
+    "registerDriverTitle": "Devenir Chauffeur",
+    "registerSubtitle": "Créez un compte pour commencer l'aventure.",
+    "fullName": "Nom complet",
+    "email": "Email",
+    "password": "Mot de passe",
+    "btnLogin": "Se connecter",
+    "btnRegister": "S'inscrire",
+    "asDriver": "Mode Chauffeur",
+    "asClient": "Mode Client",
+    "noAccount": "Pas encore de compte ?",
+    "alreadyAccount": "Déjà inscrit ?",
+    "backHome": "Retour à l'accueil",
+    "error": "Identifiants invalides",
+    "mockInfo": "Comptes démo : client@ridego.com, driver@ridego.com, superadmin@ridego.com"
+  },
+  "footer": {
+    "policy": "Politique",
+    "terms": "Conditions",
+    "contact": "Contact",
+    "rights": "Tous droits réservés. ENSPY 2025."
+  },
+  "driver": {
+    "welcome": "Driver Space",
+    "statusOnline": "Online",
+    "statusOffline": "Offline",
+    "availableRides": "Nearby Offers",
+    "iAmInterested": "I AM INTERESTED",
+    "selectedTitle": "YOU WERE CHOSEN!",
+    "confirmClient": "CONFIRM RIDE",
+    "viewClientMap": "Client Location",
+    "price": "Offered Price",
+    "waitingSelection": "Waiting for client...",
+    "tabs": {
+      "dashboard": "Activity",
+      "history": "History",
+      "subscription": "Subscription",
+      "profile": "My Profile"
+    },
+    "sub": {
+      "title": "Your Subscription",
+      "active": "Status: Active",
+      "expired": "Status: Expired",
+      "renew": "Renew Plan",
+      "plan": "Monthly Premium Plan"
+    },
+    "historyTitle": "Recent Rides"
+  },
+  "admin": {
+    "welcome": "Super Admin Panel",
+    "stats": "Global Statistics",
+    "users": "Manage Clients",
+    "drivers": "Manage Drivers",
+    "team": "Admin Team",
+    "rides": "Ride Tracking",
+    "suspend": "Suspend",
+    "activate": "Activate",
+    "role": "Role",
+    "createAdmin": "Create Admin Account",
+    "chartRides": "Rides Evolution",
+    "chartRevenue": "Revenue (FCFA)",
+    "addSuccess": "New administrator added successfully!",
+    "passDefault": "Default password will be the same as the email."
+  }
+}
