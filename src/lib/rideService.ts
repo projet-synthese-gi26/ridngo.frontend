@@ -3,7 +3,7 @@ import { RideStatus } from '@/types';
 const RIDES_KEY = 'ride_go_rides_v2';
 
 export const rideService = {
-  createRide: async (passengerId: string, passengerName: string, from: string, to: string, price: number): Promise<any> => {
+  createRide: async (passengerId: string, passengerName: string, from: string, to: string, price: number, pickupCoords?: {lat: string, lon: string}): Promise<any> => {
     const rides = rideService.getAllRides();
     const newRide = {
       id: Math.random().toString(36).substr(2, 9),
@@ -12,9 +12,13 @@ export const rideService = {
       from,
       to,
       price,
-      status: 'SEARCHING',
+      status: 'SEARCHING' as RideStatus,
       proposals: [],
       driverId: null,
+      pickupCoords: {
+        lat: pickupCoords?.lat || "3.84",
+        lon: pickupCoords?.lon || "11.50"
+      },
       createdAt: new Date().toISOString(),
     };
     localStorage.setItem(RIDES_KEY, JSON.stringify([...rides, newRide]));
@@ -36,9 +40,25 @@ export const rideService = {
     const rides = rideService.getAllRides();
     const index = rides.findIndex(r => r.id === rideId);
     if (index !== -1) {
-      const alreadyProposed = rides[index].proposals.some((p: any) => p.id === driver.id);
+      const ride = rides[index];
+      const alreadyProposed = ride.proposals.some((p: any) => p.id === driver.id);
+      
       if (!alreadyProposed) {
-        rides[index].proposals.push({ ...driver, lat: 3.84, lng: 11.50 });
+        const baseLat = parseFloat(ride.pickupCoords?.lat || "3.84");
+        const baseLon = parseFloat(ride.pickupCoords?.lon || "11.50");
+        
+        // Sécurité contre les inputs vides qui génèrent du NaN
+        const safeLat = isNaN(baseLat) ? 3.84 : baseLat;
+        const safeLon = isNaN(baseLon) ? 11.50 : baseLon;
+
+        const randomLat = safeLat + (Math.random() - 0.5) * 0.02;
+        const randomLon = safeLon + (Math.random() - 0.5) * 0.02;
+
+        ride.proposals.push({ 
+          ...driver, 
+          lat: randomLat.toFixed(6), 
+          lon: randomLon.toFixed(6) 
+        });
         localStorage.setItem(RIDES_KEY, JSON.stringify(rides));
       }
     }
@@ -76,7 +96,6 @@ export const rideService = {
     }
   },
 
-  // Supprimer la course du radar après complétion mutuelle
   clearRide: (rideId: string) => {
     const rides = rideService.getAllRides();
     const filtered = rides.filter(r => r.id !== rideId);

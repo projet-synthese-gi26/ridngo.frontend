@@ -24,3 +24,9 @@ export interface Ride {
   distance: string;
   duration: string;
 }
+
+export interface LocationCoords {
+  lat: string;
+  lon: string;
+  display_name: string;
+}

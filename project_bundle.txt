@@ -163,6 +163,12 @@ export interface Ride {
   duration: string;
 }
 
+export interface LocationCoords {
+  lat: string;
+  lon: string;
+  display_name: string;
+}
+
 
 ================================================
 FILE: ./src/dictionaries/fr.json
@@ -272,7 +278,38 @@ FILE: ./src/dictionaries/fr.json
     "selectedTitle": "VOUS AVEZ ÉTÉ CHOISI !",
     "confirmClient": "CONFIRMER LA COURSE",
     "viewClientMap": "Localisation du client",
-    "price": "Prix proposé"
+    "price": "Prix proposé",
+    "waitingSelection": "En attente du client...",
+    "tabs": {
+      "dashboard": "Activités",
+      "history": "Historique",
+      "subscription": "Abonnement",
+      "profile": "Mon Profil"
+    },
+    "sub": {
+      "title": "Votre Abonnement",
+      "active": "Statut : Actif",
+      "expired": "Statut : Expiré",
+      "renew": "Renouveler mon plan",
+      "plan": "Plan Premium Mensuel"
+    },
+    "historyTitle": "Trajets récents"
+  },
+  "admin": {
+    "welcome": "Super Administration",
+    "stats": "Statistiques Globales",
+    "users": "Gestion Utilisateurs",
+    "drivers": "Gestion Chauffeurs",
+    "team": "Équipe Admin",
+    "rides": "Suivi des Courses",
+    "suspend": "Suspendre",
+    "activate": "Activer",
+    "role": "Rôle",
+    "createAdmin": "Ajouter un Administrateur",
+    "chartRides": "Évolution des courses",
+    "chartRevenue": "Revenus (FCFA)",
+    "addSuccess": "Nouvel administrateur ajouté avec succès !",
+    "passDefault": "Le mot de passe par défaut sera identique à l'email."
   }
 }
 
@@ -385,7 +422,38 @@ FILE: ./src/dictionaries/en.json
     "selectedTitle": "YOU WERE CHOSEN!",
     "confirmClient": "CONFIRM RIDE",
     "viewClientMap": "Client Location",
-    "price": "Offered Price"
+    "price": "Offered Price",
+    "waitingSelection": "Waiting for client...",
+    "tabs": {
+      "dashboard": "Activity",
+      "history": "History",
+      "subscription": "Subscription",
+      "profile": "My Profile"
+    },
+    "sub": {
+      "title": "Your Subscription",
+      "active": "Status: Active",
+      "expired": "Status: Expired",
+      "renew": "Renew Plan",
+      "plan": "Monthly Premium Plan"
+    },
+    "historyTitle": "Recent Rides"
+  },
+  "admin": {
+    "welcome": "Super Admin Panel",
+    "stats": "Global Statistics",
+    "users": "Manage Clients",
+    "drivers": "Manage Drivers",
+    "team": "Admin Team",
+    "rides": "Ride Tracking",
+    "suspend": "Suspend",
+    "activate": "Activate",
+    "role": "Role",
+    "createAdmin": "Create Admin Account",
+    "chartRides": "Rides Evolution",
+    "chartRevenue": "Revenue (FCFA)",
+    "addSuccess": "New administrator added successfully!",
+    "passDefault": "Default password will be the same as the email."
   }
 }
 
@@ -523,6 +591,116 @@ export const MobileMenu = ({ t, user, handleLogout }: MobileMenuProps) => {
 
 
 ================================================
+FILE: ./src/components/home/LocationInput.tsx
+================================================
+"use client"
+import React, { useState, useEffect, useRef } from 'react';
+import { MapPin, Loader2, Search } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+interface Props {
+  placeholder: string;
+  icon: React.ReactNode;
+  onSelect: (location: { name: string; lat: string; lon: string }) => void;
+  value: string;
+}
+
+export const LocationInput = ({ placeholder, icon, onSelect, value }: Props) => {
+  const [query, setQuery] = useState(value);
+  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // Fermer la liste si on clique ailleurs
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Logique de recherche avec Debounce
+  useEffect(() => {
+    if (query.length < 3) {
+      setSuggestions([]);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setIsLoading(true);
+      try {
+        // countrycodes=cm limite la recherche au Cameroun pour plus de précision
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=cm&limit=5`
+        );
+        const data = await response.json();
+        setSuggestions(data);
+        setIsOpen(true);
+      } catch (error) {
+        console.error("Erreur Geocoding:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }, 500); // Attend 500ms après la dernière frappe
+
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  return (
+    <div className="relative w-full" ref={wrapperRef}>
+      <div className="relative group">
+        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-orange-btn z-10">
+          {isLoading ? <Loader2 className="animate-spin" size={20} /> : icon}
+        </div>
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setIsOpen(true);
+          }}
+          placeholder={placeholder}
+          className="w-full bg-foreground/5 border border-foreground/10 rounded-2xl py-4 pl-12 pr-4 outline-none focus:ring-2 focus:ring-orange-btn text-foreground font-medium transition-all"
+        />
+      </div>
+
+      <AnimatePresence>
+        {isOpen && suggestions.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="absolute top-full left-0 right-0 mt-2 glass border-none shadow-2xl z-[100] max-h-60 overflow-y-auto no-scrollbar p-2"
+          >
+            {suggestions.map((item, index) => (
+              <button
+                key={index}
+                onClick={() => {
+                  setQuery(item.display_name);
+                  onSelect({ name: item.display_name, lat: item.lat, lon: item.lon });
+                  setIsOpen(false);
+                }}
+                className="w-full text-left p-3 hover:bg-orange-btn/10 rounded-xl flex items-start gap-3 transition-colors group"
+              >
+                <MapPin size={18} className="text-foreground/30 mt-0.5 group-hover:text-orange-btn" />
+                <span className="text-xs font-bold text-foreground/80 leading-tight">
+                  {item.display_name}
+                </span>
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+
+================================================
 FILE: ./src/components/home/ServicesSection.tsx
 ================================================
 "use client"
@@ -565,151 +743,392 @@ export const ServicesSection = ({ t }: { t: any }) => {
 
 
 ================================================
+FILE: ./src/components/home/MapView.tsx
+================================================
+"use client"
+import React, { useEffect, useState } from 'react';
+import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import { fixLeafletIcon } from '@/lib/leaflet-fix';
+import L from 'leaflet';
+
+interface MapProps {
+  pickup: { lat: string; lon: string };
+  destination: { lat: string; lon: string };
+}
+
+// 1. Force la carte à recalculer sa taille et à charger les tuiles immédiatement
+function MapEvents() {
+  const map = useMap();
+  useEffect(() => {
+    setTimeout(() => {
+      map.invalidateSize();
+    }, 400); // Délai pour laisser l'animation CSS se terminer
+  }, [map]);
+  return null;
+}
+
+// 2. Recentrage automatique sur le trajet
+function FitBounds({ pickup, destination }: MapProps) {
+  const map = useMap();
+  useEffect(() => {
+    if (pickup.lat && destination.lat) {
+      const bounds = L.latLngBounds(
+        [parseFloat(pickup.lat), parseFloat(pickup.lon)],
+        [parseFloat(destination.lat), parseFloat(destination.lon)]
+      );
+      map.fitBounds(bounds, { padding: [50, 50], animate: true });
+    }
+  }, [pickup, destination, map]);
+  return null;
+}
+
+export default function MapView({ pickup, destination }: MapProps) {
+  const [route, setRoute] = useState<[number, number][]>([]);
+
+  useEffect(() => {
+    fixLeafletIcon();
+    
+    const fetchRoute = async () => {
+      if (!pickup.lat || !destination.lat) return;
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${pickup.lon},${pickup.lat};${destination.lon},${destination.lat}?overview=full&geometries=geojson`;
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        if (data.routes && data.routes.length > 0) {
+          const coords = data.routes[0].geometry.coordinates.map((c: any) => [c[1], c[0]]);
+          setRoute(coords);
+        }
+      } catch (error) {
+        console.error("Erreur routage:", error);
+      }
+    };
+
+    fetchRoute();
+  }, [pickup, destination]);
+
+  return (
+    <div className="h-full w-full bg-slate-200">
+      <MapContainer 
+        center={[3.848, 11.502]} // Yaoundé
+        zoom={13} 
+        scrollWheelZoom={true}
+        className="h-full w-full"
+        zoomControl={false}
+      >
+        {/* 
+            SERVEUR ESRI WORLD STREET MAP :
+            C'est le plus rapide et le plus net pour les zones urbaines en Afrique.
+            Il affiche les quartiers et les noms de rues très clairement.
+        */}
+        <TileLayer
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+          attribution='&copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ'
+        />
+        
+        <MapEvents />
+
+        {pickup.lat && (
+          <Marker 
+            position={[parseFloat(pickup.lat), parseFloat(pickup.lon)]}
+            icon={L.divIcon({
+              className: '',
+              html: `<div class="w-4 h-4 bg-orange-btn rounded-full border-2 border-white shadow-lg ring-4 ring-orange-500/20"></div>`,
+              iconSize: [16, 16],
+              iconAnchor: [8, 8]
+            })}
+          />
+        )}
+        
+        {destination.lat && (
+          <Marker 
+            position={[parseFloat(destination.lat), parseFloat(destination.lon)]}
+            icon={L.divIcon({
+              className: '',
+              html: `<div class="w-6 h-6 bg-bleu-nuit rounded-full border-2 border-white shadow-lg flex items-center justify-center text-[10px] text-white font-black italic">R</div>`,
+              iconSize: [24, 24],
+              iconAnchor: [12, 12]
+            })}
+          />
+        )}
+
+        {route.length > 0 && (
+          <Polyline 
+            positions={route} 
+            color="#FF8C00" 
+            weight={6} 
+            opacity={1}
+            lineCap="round"
+            lineJoin="round"
+          />
+        )}
+
+        <FitBounds pickup={pickup} destination={destination} />
+      </MapContainer>
+    </div>
+  );
+}
+
+
+================================================
 FILE: ./src/components/home/Hero.tsx
 ================================================
 "use client"
 import React, { useState, useEffect } from 'react';
-import { MapPin, Navigation, Search, CheckCircle2, Loader2, Minus, Plus, Star, Map as MapIcon } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import { 
+  MapPin, Navigation, CheckCircle2, Loader2, 
+  Minus, Plus, Star, Map as MapIcon 
+} from 'lucide-react';
 import { rideService } from '@/lib/rideService';
 import { motion, AnimatePresence } from 'framer-motion';
+import { LocationInput } from './LocationInput';
+
+// Importation dynamique de la carte Leaflet (SSR: false obligatoire)
+const MapView = dynamic(() => import('./MapView'), { 
+  ssr: false,
+  loading: () => (
+    <div className="h-full w-full bg-foreground/5 animate-pulse flex flex-col items-center justify-center space-y-3 rounded-3xl">
+      <Loader2 className="animate-spin text-orange-btn/20" size={40} />
+      <p className="text-[10px] font-black uppercase tracking-widest opacity-20">Chargement de la carte...</p>
+    </div>
+  )
+});
 
 export const Hero = ({ t, theme }: { t: any, theme: string | undefined }) => {
-  const [step, setStep] = useState(1);
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
+  const [step, setStep] = useState(1); 
+  const [pickup, setPickup] = useState({ name: '', lat: '', lon: '' });
+  const [destination, setDestination] = useState({ name: '', lat: '', lon: '' });
   const [price, setPrice] = useState(500);
   const [currentRide, setCurrentRide] = useState<any>(null);
 
-  // Polling pour suivre l'état de la course
+  // Polling pour suivre l'état de la course (Propositions + Confirmations)
   useEffect(() => {
     if ((step === 3 || step === 4) && currentRide) {
       const interval = setInterval(() => {
         const updated = rideService.getRideById(currentRide.id);
         if (updated) {
           setCurrentRide(updated);
-          // Si le chauffeur a confirmé, on passe au tracking
-          if (step === 3 && updated.status === 'ACCEPTED') {
-            setStep(4);
-          }
+          // Si le chauffeur a confirmé (ACCEPTED), on passe au tracking
+          if (step === 3 && updated.status === 'ACCEPTED') setStep(4);
+          // Si la course est finie
+          if (updated.status === 'COMPLETED') { setCurrentRide(null); setStep(1); }
         }
-      }, 2000);
+      }, 1500);
       return () => clearInterval(interval);
     }
   }, [step, currentRide]);
 
   const handleEstimate = () => {
-    if (from && to) {
-      setStep(1.5);
-      setTimeout(() => setStep(2), 2000);
+    if (pickup.name && destination.name) {
+      setStep(1.5); // Écran de chargement
+      // Simule le temps de calcul du prix pendant que la carte charge l'itinéraire
+      setTimeout(() => setStep(2), 3000);
     }
   };
 
   const handlePublish = async () => {
-    const user = JSON.parse(localStorage.getItem('user') || '{"name":"Client"}');
-    const ride = await rideService.createRide("client-1", user.name, from, to, price);
+    const stored = localStorage.getItem('user');
+    const user = stored ? JSON.parse(stored) : { id: "guest", name: "Client" };
+    const ride = await rideService.createRide(user.id, user.name, pickup.name, destination.name, price);
     setCurrentRide(ride);
     setStep(3);
   };
 
   const handleSelectDriver = async (driverId: string) => {
-    const updatedRide = await rideService.selectDriver(currentRide.id, driverId);
-    if (updatedRide) {
-      setCurrentRide(updatedRide); // Mise à jour immédiate de l'état pour afficher le loader
-    }
+    await rideService.selectDriver(currentRide.id, driverId);
   };
 
   const handleFinishRide = async () => {
     await rideService.updateRideStatus(currentRide.id, 'COMPLETED');
+    setStep(5);
+  };
+
+  const resetAll = () => {
     setCurrentRide(null);
     setStep(1);
+    setPickup({ name: '', lat: '', lon: '' });
+    setDestination({ name: '', lat: '', lon: '' });
   };
 
   return (
-    <main className="relative min-h-[85vh] flex flex-col items-center justify-center px-4 pt-10 overflow-hidden">
+    <main className="relative min-h-[90vh] flex flex-col items-center justify-center px-4 py-10 overflow-hidden text-foreground">
+      
+      {/* --- BACKGROUND DYNAMIQUE --- */}
       <div className="absolute inset-0 z-0">
         <div className={`absolute inset-0 z-10 bg-gradient-to-b ${theme === 'dark' ? 'from-bleu-nuit/70 to-bleu-nuit' : 'from-blanc-casse/30 to-blanc-casse'}`}></div>
         <img src="/background.jpeg" className="w-full h-full object-cover" alt="City" />
       </div>
 
-      <div className="relative z-20 w-full max-w-4xl mx-auto">
+      <div className="relative z-20 w-full max-w-6xl mx-auto">
         <AnimatePresence mode="wait">
+          
+          {/* STEP 1 : FORMULAIRE DE RECHERCHE INITIAL */}
           {step === 1 && (
-            <motion.div key="step1" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="glass p-8 shadow-2xl">
-              <h1 className="text-4xl md:text-5xl font-black mb-8 text-center">{t.hero.title} <span className="text-orange-btn">{t.hero.highlight}</span></h1>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div className="relative"><MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-orange-btn" /><input value={from} onChange={(e)=>setFrom(e.target.value)} placeholder={t.hero.placeholderFrom} className="w-full bg-foreground/5 border border-foreground/10 rounded-2xl py-4 pl-12 pr-4 outline-none focus:ring-2 focus:ring-orange-btn text-foreground" /></div>
-                <div className="relative"><Navigation className="absolute left-4 top-1/2 -translate-y-1/2 text-orange-btn" /><input value={to} onChange={(e)=>setTo(e.target.value)} placeholder={t.hero.placeholderTo} className="w-full bg-foreground/5 border border-foreground/10 rounded-2xl py-4 pl-12 pr-4 outline-none focus:ring-2 focus:ring-orange-btn text-foreground" /></div>
+            <motion.div key="step1" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} className="glass p-8 shadow-2xl max-w-4xl mx-auto border-none">
+              <h1 className="text-4xl md:text-5xl font-black mb-10 text-center leading-tight">
+                {t.hero.title} <span className="text-orange-btn italic">{t.hero.highlight}</span>
+              </h1>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 relative">
+                <LocationInput 
+                  placeholder={t.hero.placeholderFrom}
+                  icon={<MapPin size={22} />}
+                  value={pickup.name}
+                  onSelect={setPickup}
+                />
+                <LocationInput 
+                  placeholder={t.hero.placeholderTo}
+                  icon={<Navigation size={22} />}
+                  value={destination.name}
+                  onSelect={setDestination}
+                />
               </div>
-              <button onClick={handleEstimate} disabled={!from || !to} className="w-full bg-orange-btn text-white py-5 rounded-2xl font-black text-xl shadow-xl hover:brightness-110 transition-all">{t.hero.btnSearch}</button>
+
+              <button 
+                onClick={handleEstimate} 
+                disabled={!pickup.name || !destination.name} 
+                className="w-full bg-orange-btn text-white py-5 rounded-2xl font-black text-xl shadow-xl shadow-orange-btn/20 hover:brightness-110 disabled:opacity-50 transition-all uppercase tracking-widest active:scale-[0.98]"
+              >
+                {t.hero.btnSearch}
+              </button>
             </motion.div>
           )}
 
-          {step === 1.5 && (
-             <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="glass p-12 text-center">
-                <Loader2 className="animate-spin text-orange-btn mx-auto mb-4" size={48} />
-                <p className="text-xl font-black text-foreground uppercase tracking-widest">{t.hero.calculating}</p>
-             </motion.div>
-          )}
-
-          {step === 2 && (
-            <motion.div key="step2" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="glass p-8 text-center max-w-md mx-auto">
-              <h2 className="text-2xl font-black mb-2 text-foreground">{t.hero.recommendedPrice}</h2>
-              <p className="text-5xl font-black text-orange-btn mb-8 italic">550 FCFA</p>
-              <div className="flex items-center justify-between bg-foreground/5 p-4 rounded-3xl mb-8">
-                <button onClick={()=>setPrice(Math.max(100, price - 50))} className="p-4 bg-orange-btn/10 rounded-2xl text-orange-btn"><Minus /></button>
-                <span className="text-2xl font-black text-foreground">{price} FCFA</span>
-                <button onClick={()=>setPrice(price + 50)} className="p-4 bg-orange-btn/10 rounded-2xl text-orange-btn"><Plus /></button>
+          {/* STEP 1.5, 2 & 3 : VUE SPLIT (CARTE + ACTIONS) */}
+          {(step >= 1.5 && step <= 3) && (
+            <motion.div key="split-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch h-full w-full">
+              
+              {/* CÔTÉ GAUCHE : LA CARTE (Tracé en rouge/orange) */}
+              <div className="glass overflow-hidden h-[350px] lg:h-[550px] border-none shadow-2xl relative order-2 lg:order-1">
+                 <MapView pickup={pickup} destination={destination} />
+                 {/* Badge d'info sur le trajet */}
+                 <div className="absolute top-4 left-4 z-[400] glass px-4 py-2 border-none shadow-lg">
+                    <p className="text-[10px] font-black uppercase text-orange-btn tracking-widest leading-none">Itinéraire</p>
+                    <p className="text-xs font-bold mt-1">{pickup.name.split(',')[0]} → {destination.name.split(',')[0]}</p>
+                 </div>
               </div>
-              <button onClick={handlePublish} className="w-full bg-orange-btn text-white py-5 rounded-2xl font-black text-xl shadow-xl">{t.hero.publishOffer}</button>
+
+              {/* CÔTÉ DROIT : LOGIQUE MÉTIER */}
+              <div className="flex flex-col justify-center order-1 lg:order-2">
+                <AnimatePresence mode="wait">
+                  {/* SOUS-ÉTAPE 1.5 : CHARGEMENT PRIX */}
+                  {step === 1.5 && (
+                    <motion.div key="sub-loading" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="glass p-12 text-center shadow-2xl border-none">
+                      <Loader2 className="animate-spin text-orange-btn mx-auto mb-6" size={56} />
+                      <p className="text-2xl font-black uppercase tracking-tighter italic">{t.hero.calculating}</p>
+                      <p className="text-xs opacity-40 mt-3 font-bold uppercase tracking-widest">Analyse du trafic en temps réel...</p>
+                    </motion.div>
+                  )}
+
+                  {/* SOUS-ÉTAPE 2 : NÉGOCIATION PRIX */}
+                  {step === 2 && (
+                    <motion.div key="sub-price" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="glass p-10 shadow-2xl border-none space-y-8">
+                      <div className="text-center space-y-2">
+                        <h2 className="text-xl font-black uppercase tracking-widest opacity-40">{t.hero.recommendedPrice}</h2>
+                        <p className="text-6xl font-black text-orange-btn italic tracking-tighter">550 FCFA</p>
+                      </div>
+                      
+                      <div className="flex items-center justify-between bg-foreground/5 p-4 rounded-[32px] border border-foreground/5 shadow-inner">
+                        <button onClick={()=>setPrice(Math.max(100, price - 50))} className="w-14 h-14 bg-orange-btn text-white rounded-2xl shadow-lg flex items-center justify-center hover:scale-110 active:scale-90 transition-all"><Minus size={24}/></button>
+                        <div className="text-center">
+                           <span className="text-3xl font-black tracking-tighter">{price} FCFA</span>
+                           <p className="text-[10px] font-bold opacity-30 uppercase tracking-widest">Votre offre</p>
+                        </div>
+                        <button onClick={()=>setPrice(price + 50)} className="w-14 h-14 bg-orange-btn text-white rounded-2xl shadow-lg flex items-center justify-center hover:scale-110 active:scale-90 transition-all"><Plus size={24}/></button>
+                      </div>
+
+                      <button onClick={handlePublish} className="w-full bg-orange-btn text-white py-6 rounded-[24px] font-black text-xl shadow-xl shadow-orange-btn/20 hover:scale-[1.02] active:scale-95 transition-all uppercase tracking-widest">
+                        {t.hero.publishOffer}
+                      </button>
+                      
+                      <button onClick={()=>setStep(1)} className="w-full text-[10px] font-black opacity-20 hover:opacity-100 uppercase tracking-[0.3em] transition-opacity">Annuler la demande</button>
+                    </motion.div>
+                  )}
+
+                  {/* SOUS-ÉTAPE 3 : LISTE DES CHAUFFEURS PROPOSÉS */}
+                  {step === 3 && (
+                    <motion.div key="sub-drivers" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-4 h-full">
+                       <div className="glass p-6 border-none mb-4 flex items-center justify-between shadow-xl">
+                          <div className="flex items-center gap-4">
+                             <div className="w-10 h-10 bg-orange-btn/20 rounded-full flex items-center justify-center"><Loader2 className="animate-spin text-orange-btn" size={20}/></div>
+                             <p className="font-black uppercase text-sm tracking-tight">{currentRide?.status === 'WAITING_CONFIRMATION' ? t.hero.waitingDriver : t.hero.findingDrivers}</p>
+                          </div>
+                          <span className="text-xl font-black text-orange-btn">{price} F</span>
+                       </div>
+
+                       <div className="space-y-3 max-h-[400px] overflow-y-auto no-scrollbar pr-1">
+                          {currentRide?.proposals?.length === 0 && (
+                            <div className="p-12 glass border-none text-center opacity-30 italic font-bold">
+                              En attente des premières propositions...
+                            </div>
+                          )}
+                          {currentRide?.proposals?.map((driver:any) => (
+                            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} key={driver.id} 
+                              className={`p-5 glass flex justify-between items-center border-none shadow-xl transition-all ${
+                                currentRide.status === 'WAITING_CONFIRMATION' && currentRide.driverId !== driver.id ? 'opacity-30 grayscale pointer-events-none' : 'hover:border-orange-btn/50 border border-transparent'
+                              }`}
+                            >
+                              <div className="flex items-center gap-4 text-foreground">
+                                <div className="w-12 h-12 bg-orange-btn text-white rounded-2xl flex items-center justify-center font-black shadow-lg italic text-xl">{driver.name[0]}</div>
+                                <div>
+                                  <p className="font-black text-lg leading-none">{driver.name}</p>
+                                  <p className="text-[10px] opacity-50 italic font-bold mt-1">4.9 <Star size={10} className="inline fill-orange-btn text-orange-btn mb-1" /> • Toyota</p>
+                                </div>
+                              </div>
+                              {currentRide.status === 'SEARCHING' && (
+                                <button onClick={()=>handleSelectDriver(driver.id)} className="bg-orange-btn text-white px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg hover:scale-105 active:scale-95 transition-all">
+                                  {t.hero.selectDriver}
+                                </button>
+                              )}
+                            </motion.div>
+                          ))}
+                       </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </motion.div>
           )}
 
-          {step === 3 && (
-            <motion.div key="step3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="glass h-[400px] bg-foreground/5 flex flex-col items-center justify-center p-8 text-center">
-                 {currentRide?.status === 'WAITING_CONFIRMATION' ? (
-                   <div className="space-y-4">
-                      <div className="w-20 h-20 bg-orange-btn/20 rounded-full flex items-center justify-center mx-auto"><Loader2 className="animate-spin text-orange-btn" size={32}/></div>
-                      <p className="font-black text-orange-btn uppercase tracking-tighter">{t.hero.waitingDriver}</p>
-                   </div>
-                 ) : (
-                   <>
-                    <Loader2 className="animate-spin text-orange-btn mb-4" size={40} />
-                    <p className="font-black text-foreground">{t.hero.findingDrivers}</p>
-                   </>
-                 )}
-              </div>
-              <div className="space-y-4 max-h-[400px] overflow-y-auto no-scrollbar">
-                {currentRide?.proposals?.map((driver:any) => (
-                  <div key={driver.id} className={`p-5 glass flex justify-between items-center ${currentRide.status === 'WAITING_CONFIRMATION' && currentRide.driverId !== driver.id ? 'opacity-30 grayscale' : ''}`}>
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-foreground/10 rounded-full flex items-center justify-center font-black">{driver.name[0]}</div>
-                      <div><p className="font-black text-foreground">{driver.name}</p><p className="text-xs opacity-50 italic">4.9 <Star size={10} className="inline fill-orange-btn border-none" /></p></div>
-                    </div>
-                    {currentRide.status === 'SEARCHING' && (
-                      <button onClick={()=>handleSelectDriver(driver.id)} className="bg-orange-btn text-white px-5 py-2 rounded-xl text-xs font-black uppercase tracking-tighter">{t.hero.selectDriver}</button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
+          {/* STEP 4 : TRACKING GPS COURSE ACTIVE */}
           {step === 4 && (
-            <motion.div key="step4" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-2xl mx-auto glass p-8">
+            <motion.div key="step4" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-2xl mx-auto glass p-8 shadow-2xl border-none">
               <div className="flex items-center justify-between mb-8">
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-orange-btn rounded-2xl flex items-center justify-center text-white font-black text-2xl">R</div>
-                  <div><h3 className="text-2xl font-black text-foreground">{t.hero.rideStarted}</h3><p className="text-orange-btn font-bold">{currentRide.price} FCFA</p></div>
+                <div className="flex items-center gap-5 text-foreground">
+                  <div className="w-16 h-16 bg-orange-btn rounded-3xl flex items-center justify-center text-white font-black text-3xl shadow-xl italic">R</div>
+                  <div>
+                    <h3 className="text-2xl font-black leading-tight">{t.hero.rideStarted}</h3>
+                    <p className="text-orange-btn font-black italic tracking-tighter text-lg">{currentRide.price} FCFA</p>
+                  </div>
                 </div>
-                <div className="bg-green-500/10 text-green-500 px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest">En route</div>
+                <div className="bg-green-500/10 text-green-500 px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border border-green-500/20 shadow-sm animate-pulse">LIVE TRACKING</div>
               </div>
-              <div className="h-64 bg-foreground/5 rounded-3xl mb-8 flex items-center justify-center relative overflow-hidden">
-                <div className="absolute inset-0 flex items-center justify-center italic opacity-30 text-xs text-foreground uppercase tracking-widest">[ Carte Temps Réel ]</div>
-                <motion.div animate={{ x: [0, 50, -50, 0], y: [0, -20, 20, 0] }} transition={{ duration: 10, repeat: Infinity }} className="absolute w-6 h-6 bg-orange-btn rounded-full border-4 border-white shadow-xl" />
+              
+              <div className="h-72 bg-foreground/5 rounded-[40px] mb-8 flex items-center justify-center relative overflow-hidden shadow-inner border border-foreground/5">
+                <MapView pickup={pickup} destination={destination} />
+                {/* Marqueur de voiture simulant le mouvement par-dessus Leaflet si besoin, ou utiliser le Marker du MapView */}
+                <div className="absolute top-4 right-4 z-[400] glass px-4 py-2 border-none">
+                   <p className="text-[10px] font-black text-orange-btn uppercase tracking-widest">Arrivée prévue</p>
+                   <p className="font-bold text-xs">8 min</p>
+                </div>
               </div>
-              <button onClick={handleFinishRide} className="w-full bg-foreground text-background py-5 rounded-2xl font-black text-lg shadow-xl hover:bg-orange-btn hover:text-white transition-all tracking-tighter">
+
+              <button onClick={handleFinishRide} className="w-full bg-foreground text-background dark:bg-white dark:text-bleu-nuit py-6 rounded-[24px] font-black text-lg shadow-2xl hover:bg-orange-btn hover:text-white transition-all uppercase tracking-widest active:scale-95">
                 {t.hero.finishRide}
+              </button>
+            </motion.div>
+          )}
+
+          {/* STEP 5 : ÉCRAN DE SUCCÈS FINAL */}
+          {step === 5 && (
+            <motion.div key="step5" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass p-12 text-center max-w-md mx-auto shadow-2xl border-none text-foreground">
+              <CheckCircle2 size={100} className="mx-auto text-green-500 mb-8 drop-shadow-2xl" />
+              <h2 className="text-3xl font-black mb-4 leading-tight">{t.hero.rideCompleted}</h2>
+              <p className="font-bold opacity-50 mb-12 text-sm leading-relaxed max-w-xs mx-auto">Votre trajet est maintenant clos. Merci de nous aider à faire bouger le continent !</p>
+              <button onClick={resetAll} className="w-full py-5 bg-orange-btn text-white rounded-[20px] font-black uppercase text-xs tracking-[0.25em] shadow-xl shadow-orange-btn/20 hover:scale-[1.02] active:scale-95 transition-all">
+                {t.hero.backHome}
               </button>
             </motion.div>
           )}
@@ -938,10 +1357,11 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { 
   Users, Car, TrendingUp, AlertTriangle, LogOut, 
-  ShieldCheck, Search, Filter, MoreVertical, 
-  CheckCircle2, XCircle, ShieldAlert 
+  ShieldCheck, Search, Filter, ShieldAlert, Plus, 
+  CheckCircle2, XCircle, ChevronRight, PieChart, 
+  Mail, ShieldPlus, ArrowUpRight
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 import fr from '@/dictionaries/fr.json';
 import en from '@/dictionaries/en.json';
@@ -949,15 +1369,22 @@ import en from '@/dictionaries/en.json';
 export default function AdminDashboard() {
   const [mounted, setMounted] = useState(false);
   const [lang, setLang] = useState<'fr' | 'en'>('fr');
+  const [activeTab, setActiveTab] = useState('stats');
   const [user, setUser] = useState<any>(null);
+  const [isAddAdminOpen, setIsAddAdminOpen] = useState(false);
+  
   const t = lang === 'fr' ? fr : en;
 
-  const [users, setUsers] = useState([
-    { id: 1, name: "Jordan O.", email: "jordan@ridego.com", role: "DRIVER", status: "ACTIVE", date: "12/10/2025" },
-    { id: 2, name: "Igor M.", email: "igor@ridego.com", role: "PASSENGER", status: "ACTIVE", date: "14/10/2025" },
-    { id: 3, name: "Willy W.", email: "willy@ridego.com", role: "DRIVER", status: "SUSPENDED", date: "15/10/2025" },
-    { id: 4, name: "Emmanuel M.", email: "emma@ridego.com", role: "PASSENGER", status: "ACTIVE", date: "16/10/2025" },
+  // DONNÉES MOCKÉES
+  const [dbUsers, setDbUsers] = useState([
+    { id: 1, name: "Moussa T.", email: "moussa@gmail.com", role: "PASSENGER", status: "ACTIVE", date: "12/10/2025", rides: 24 },
+    { id: 2, name: "Awa B.", email: "awa@gmail.com", role: "PASSENGER", status: "ACTIVE", date: "14/10/2025", rides: 12 },
+    { id: 3, name: "Jordan O.", email: "driver@ridego.com", role: "DRIVER", status: "ACTIVE", date: "10/10/2025", rides: 145 },
+    { id: 4, name: "Willy W.", email: "willy@ridego.com", role: "DRIVER", status: "SUSPENDED", date: "05/10/2025", rides: 88 },
+    { id: 5, name: "Admin Sec", email: "sec@ridego.com", role: "ADMIN", status: "ACTIVE", date: "01/10/2025", rides: 0 },
   ]);
+
+  const [newAdmin, setNewAdmin] = useState({ fullName: '', email: '' });
 
   useEffect(() => {
     setMounted(true);
@@ -971,133 +1398,236 @@ export default function AdminDashboard() {
 
   if (!mounted || !user) return null;
 
-  const toggleUserStatus = (id: number) => {
-    setUsers(users.map(u => {
-      if (u.id === id) return { ...u, status: u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' };
-      return u;
-    }));
+  const handleToggleStatus = (id: number) => {
+    setDbUsers(dbUsers.map(u => u.id === id ? { ...u, status: u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' } : u));
+  };
+
+  const handleCreateAdmin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const adminAccount = {
+      id: dbUsers.length + 1,
+      name: newAdmin.fullName,
+      email: newAdmin.email,
+      role: "ADMIN",
+      status: "ACTIVE",
+      date: new Date().toLocaleDateString(),
+      rides: 0
+    };
+    setDbUsers([...dbUsers, adminAccount]);
+    setIsAddAdminOpen(false);
+    setNewAdmin({ fullName: '', email: '' });
+    alert(t.admin.addSuccess);
   };
 
   return (
-    <div className="min-h-screen bg-background font-sans p-4 md:p-10 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto space-y-10 pb-20">
+    <div className="min-h-screen bg-background font-sans transition-colors duration-300">
+      
+      {/* --- SIDEBAR / TOPBAR RESPONSIVE --- */}
+      <nav className="glass mx-4 mt-4 px-8 py-5 flex items-center justify-between border-none sticky top-4 z-50 shadow-2xl">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 bg-foreground text-background rounded-2xl flex items-center justify-center shadow-xl">
+            <ShieldAlert size={28} />
+          </div>
+          <div>
+            <h1 className="text-xl font-black text-foreground tracking-tight">{t.admin.welcome}</h1>
+            <p className="text-[10px] font-bold text-orange-btn uppercase tracking-[0.2em]">{user.name} • Master</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-6">
+          <div className="hidden lg:flex items-center gap-8 text-[11px] font-black uppercase tracking-widest opacity-60">
+            <button onClick={() => setActiveTab('stats')} className={activeTab === 'stats' ? 'text-orange-btn opacity-100' : ''}>{t.admin.stats}</button>
+            <button onClick={() => setActiveTab('clients')} className={activeTab === 'clients' ? 'text-orange-btn opacity-100' : ''}>{t.admin.users}</button>
+            <button onClick={() => setActiveTab('drivers')} className={activeTab === 'drivers' ? 'text-orange-btn opacity-100' : ''}>{t.admin.drivers}</button>
+            <button onClick={() => setActiveTab('team')} className={activeTab === 'team' ? 'text-orange-btn opacity-100' : ''}>{t.admin.team}</button>
+          </div>
+          
+          <div className="h-8 w-[1px] bg-foreground/10" />
+
+          <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="text-[10px] font-black text-orange-btn">
+            {lang.toUpperCase()}
+          </button>
+
+          <Link href="/" className="p-3 bg-orange-btn/10 text-orange-btn rounded-xl hover:bg-orange-btn hover:text-white transition-all">
+            <LogOut size={20} />
+          </Link>
+        </div>
+      </nav>
+
+      <main className="max-w-7xl mx-auto p-6 space-y-10 pb-24">
         
-        {/* --- ADMIN HEADER --- */}
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 glass p-8 border-none">
-          <div className="flex items-center gap-5">
-            <div className="w-16 h-16 bg-foreground text-background rounded-3xl flex items-center justify-center shadow-xl">
-              <ShieldAlert size={32} />
-            </div>
-            <div>
-              <h1 className="text-3xl font-black text-foreground">{t.admin.welcome}</h1>
-              <div className="flex items-center gap-2 mt-1">
-                 <span className="w-2 h-2 bg-green-500 rounded-full" />
-                 <p className="text-[10px] font-black text-orange-btn uppercase tracking-[0.2em]">{t.admin.stats} LIVE</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="px-4 py-2 glass border-none font-black text-xs">
-              {lang.toUpperCase()}
-            </button>
-            <Link href="/" className="p-4 bg-orange-btn/10 text-orange-btn rounded-2xl hover:bg-orange-btn hover:text-white transition-all shadow-lg shadow-orange-btn/10">
-              <LogOut size={24} />
-            </Link>
-          </div>
-        </header>
-
-        {/* --- KPI GRID --- */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            { label: "Inscrits Total", val: "1,452", icon: <Users />, color: "text-blue-500" },
-            { label: "Courses / Jour", val: "384", icon: <Car />, color: "text-orange-btn" },
-            { label: "Revenus (F)", val: "420,000", icon: <TrendingUp />, color: "text-green-500" },
-            { label: "Litiges", val: "2", icon: <AlertTriangle />, color: "text-red-500" },
-          ].map((k, i) => (
-            <motion.div whileHover={{ y: -5 }} key={i} className="glass p-8 border-none shadow-xl">
-              <div className="flex justify-between items-start mb-4">
-                <div className={`p-3 bg-foreground/5 rounded-2xl ${k.color}`}>{k.icon}</div>
-                <span className="text-[10px] font-black text-green-500 bg-green-500/10 px-2 py-1 rounded-lg">+8%</span>
-              </div>
-              <p className="text-3xl font-black text-foreground tracking-tighter">{k.val}</p>
-              <p className="text-[10px] font-black uppercase opacity-40 tracking-widest mt-1">{k.label}</p>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* --- USER MANAGEMENT TABLE --- */}
-        <div className="glass p-8 border-none shadow-2xl overflow-hidden">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
-            <h2 className="text-2xl font-black text-foreground flex items-center gap-3">
-              <Users className="text-orange-btn" /> {t.admin.users}
-            </h2>
-            <div className="flex gap-3">
-               <div className="relative">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground/30" size={18} />
-                  <input type="text" placeholder="Rechercher..." className="bg-foreground/5 border-none rounded-2xl py-3 pl-12 pr-6 outline-none focus:ring-2 focus:ring-orange-btn text-sm font-bold" />
-               </div>
-               <button className="p-3 bg-foreground/5 rounded-2xl text-foreground/40 hover:text-orange-btn transition-colors"><Filter size={20}/></button>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto no-scrollbar">
-            <table className="w-full text-left border-separate border-spacing-y-3">
-              <thead>
-                <tr className="text-[10px] font-black uppercase opacity-30 tracking-[0.2em]">
-                  <th className="px-4 pb-4">Utilisateur</th>
-                  <th className="px-4 pb-4">{t.admin.role}</th>
-                  <th className="px-4 pb-4">Statut</th>
-                  <th className="px-4 pb-4">Inscription</th>
-                  <th className="px-4 pb-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map(u => (
-                  <motion.tr key={u.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="group">
-                    <td className="bg-foreground/5 first:rounded-l-2xl px-6 py-5">
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-full bg-orange-btn flex items-center justify-center text-white font-black text-sm">{u.name[0]}</div>
-                        <div>
-                          <p className="font-black text-sm text-foreground">{u.name}</p>
-                          <p className="text-[11px] opacity-40 font-medium">{u.email}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="bg-foreground/5 px-6 py-5">
-                      <span className={`text-[10px] font-black px-3 py-1 rounded-full ${u.role === 'DRIVER' ? 'bg-blue-500/10 text-blue-500' : 'bg-purple-500/10 text-purple-500'}`}>
-                        {u.role}
-                      </span>
-                    </td>
-                    <td className="bg-foreground/5 px-6 py-5">
-                      <div className="flex items-center gap-2">
-                        {u.status === 'ACTIVE' ? <CheckCircle2 size={14} className="text-green-500" /> : <XCircle size={14} className="text-red-500" />}
-                        <span className={`text-[10px] font-black ${u.status === 'ACTIVE' ? 'text-green-500' : 'text-red-500'}`}>{u.status}</span>
-                      </div>
-                    </td>
-                    <td className="bg-foreground/5 px-6 py-5 text-xs font-bold opacity-50">{u.date}</td>
-                    <td className="bg-foreground/5 last:rounded-r-2xl px-6 py-5 text-right">
-                      <button 
-                        onClick={() => toggleUserStatus(u.id)}
-                        className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all ${
-                          u.status === 'ACTIVE' ? 'bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white' : 'bg-green-500/10 text-green-500 hover:bg-green-500 hover:text-white'
-                        }`}
-                      >
-                        {u.status === 'ACTIVE' ? t.admin.suspend : t.admin.activate}
-                      </button>
-                    </td>
-                  </motion.tr>
+        <AnimatePresence mode="wait">
+          {/* --- VUE STATISTIQUES --- */}
+          {activeTab === 'stats' && (
+            <motion.div key="stats" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-8">
+              {/* CARDS KPI */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {[
+                  { label: "Total Inscrits", val: "2,840", icon: <Users />, color: "text-blue-500" },
+                  { label: "Courses / Jour", val: "512", icon: <Car />, color: "text-orange-btn" },
+                  { label: "Revenu Hebdo", val: "1.2M F", icon: <TrendingUp />, color: "text-green-500" },
+                  { label: "Alertes", val: "0", icon: <AlertTriangle />, color: "text-red-500" },
+                ].map((k, i) => (
+                  <div key={i} className="glass p-8 border-none shadow-xl flex flex-col justify-between">
+                    <div className="flex justify-between items-start mb-4">
+                      <div className={`p-3 bg-foreground/5 rounded-2xl ${k.color}`}>{k.icon}</div>
+                      <span className="text-[10px] font-bold text-green-500 bg-green-500/10 px-2 py-1 rounded-lg">+14%</span>
+                    </div>
+                    <div>
+                      <p className="text-3xl font-black text-foreground italic">{k.val}</p>
+                      <p className="text-[10px] font-black uppercase opacity-40 tracking-widest">{k.label}</p>
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
+              </div>
+
+              {/* GRAPHIQUE COURBE (SVG Dynamique) */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                 <div className="lg:col-span-2 glass p-8 border-none shadow-2xl">
+                    <div className="flex justify-between items-center mb-10">
+                       <h3 className="font-black text-foreground uppercase tracking-widest text-sm">{t.admin.chartRides}</h3>
+                       <select className="bg-foreground/5 border-none text-[10px] font-bold px-4 py-2 rounded-lg outline-none">
+                          <option>7 derniers jours</option>
+                          <option>30 derniers jours</option>
+                       </select>
+                    </div>
+                    {/* Simulation Graphique Courbe */}
+                    <div className="h-64 w-full relative pt-10">
+                       <svg viewBox="0 0 800 200" className="w-full h-full drop-shadow-2xl">
+                          <path d="M0,150 Q100,140 200,80 T400,100 T600,40 T800,90" fill="none" stroke="#FF8C00" strokeWidth="4" strokeLinecap="round" className="animate-[dash_2s_ease-in-out]" />
+                          <path d="M0,150 Q100,140 200,80 T400,100 T600,40 T800,90 L800,200 L0,200 Z" fill="url(#grad)" opacity="0.1" />
+                          <defs>
+                            <linearGradient id="grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" style={{stopColor:'#FF8C00', stopOpacity:1}} />
+                              <stop offset="100%" style={{stopColor:'#FF8C00', stopOpacity:0}} />
+                            </linearGradient>
+                          </defs>
+                       </svg>
+                       <div className="absolute bottom-0 left-0 right-0 flex justify-between px-2 text-[10px] font-black opacity-20 uppercase">
+                          <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+                       </div>
+                    </div>
+                 </div>
+
+                 <div className="glass p-8 border-none shadow-2xl flex flex-col items-center justify-center text-center">
+                    <div className="w-40 h-40 rounded-full border-[15px] border-foreground/5 relative flex items-center justify-center mb-6">
+                       <div className="absolute inset-0 border-[15px] border-orange-btn rounded-full border-t-transparent border-l-transparent rotate-45" />
+                       <p className="text-3xl font-black">72%</p>
+                    </div>
+                    <h3 className="font-black text-sm uppercase tracking-widest mb-2">Taux de conversion</h3>
+                    <p className="text-[10px] opacity-40 font-medium px-4 leading-relaxed italic">Pourcentage de recherches passagers transformées en courses réelles.</p>
+                 </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* --- VUE TABLES (CLIENTS / CHAUFFEURS / TEAM) --- */}
+          {(activeTab === 'clients' || activeTab === 'drivers' || activeTab === 'team') && (
+            <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <h2 className="text-3xl font-black text-foreground uppercase tracking-tight flex items-center gap-4">
+                  {activeTab === 'clients' ? t.admin.users : activeTab === 'drivers' ? t.admin.drivers : t.admin.team}
+                  <span className="bg-foreground/5 text-[10px] px-3 py-1 rounded-full opacity-40 tracking-widest font-black">
+                    {dbUsers.filter(u => u.role === (activeTab === 'clients' ? 'PASSENGER' : activeTab === 'drivers' ? 'DRIVER' : 'ADMIN')).length}
+                  </span>
+                </h2>
+                <div className="flex gap-3">
+                  {activeTab === 'team' && (
+                    <button onClick={() => setIsAddAdminOpen(true)} className="bg-orange-btn text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center gap-2 shadow-xl shadow-orange-btn/20 hover:scale-105 transition-all">
+                      <ShieldPlus size={18} /> {t.admin.createAdmin}
+                    </button>
+                  )}
+                  <div className="relative">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground/30" size={18} />
+                    <input type="text" placeholder="Rechercher..." className="bg-foreground/5 border-none rounded-2xl py-3 pl-12 pr-6 outline-none focus:ring-2 focus:ring-orange-btn text-sm font-bold w-full md:w-64" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="glass p-4 md:p-8 border-none shadow-2xl overflow-x-auto no-scrollbar">
+                <table className="w-full text-left border-separate border-spacing-y-3">
+                  <thead>
+                    <tr className="text-[10px] font-black uppercase opacity-30 tracking-[0.2em]">
+                      <th className="px-6 pb-2">Identité</th>
+                      <th className="px-6 pb-2">Activités</th>
+                      <th className="px-6 pb-2">Statut</th>
+                      <th className="px-6 pb-2 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {dbUsers.filter(u => u.role === (activeTab === 'clients' ? 'PASSENGER' : activeTab === 'drivers' ? 'DRIVER' : 'ADMIN')).map(u => (
+                      <tr key={u.id} className="group">
+                        <td className="bg-foreground/5 first:rounded-l-3xl px-6 py-5">
+                          <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-2xl bg-orange-btn flex items-center justify-center text-white font-black text-lg shadow-lg">{u.name[0]}</div>
+                            <div>
+                              <p className="font-black text-foreground">{u.name}</p>
+                              <p className="text-[10px] opacity-40 font-bold uppercase tracking-widest italic">{u.email}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="bg-foreground/5 px-6 py-5">
+                          <div className="flex flex-col">
+                            <span className="text-sm font-black">{u.rides} trajets</span>
+                            <span className="text-[9px] opacity-30 font-bold uppercase">Depuis le {u.date}</span>
+                          </div>
+                        </td>
+                        <td className="bg-foreground/5 px-6 py-5">
+                           <span className={`text-[10px] font-black px-3 py-1 rounded-full ${u.status === 'ACTIVE' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
+                             {u.status}
+                           </span>
+                        </td>
+                        <td className="bg-foreground/5 last:rounded-r-3xl px-6 py-5 text-right">
+                          <button onClick={() => handleToggleStatus(u.id)} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all ${
+                            u.status === 'ACTIVE' ? 'text-red-500 hover:bg-red-500/10' : 'text-green-500 hover:bg-green-500/10'
+                          }`}>
+                            {u.status === 'ACTIVE' ? t.admin.suspend : t.admin.activate}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </main>
+
+      {/* --- MODAL CRÉATION ADMIN --- */}
+      <AnimatePresence>
+        {isAddAdminOpen && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
+             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsAddAdminOpen(false)} className="absolute inset-0 bg-black/60 backdrop-blur-md" />
+             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="glass max-w-md w-full p-10 relative z-10 border-none shadow-[0_0_50px_rgba(255,140,0,0.1)]">
+                <h3 className="text-3xl font-black mb-2 text-foreground">{t.admin.createAdmin}</h3>
+                <p className="text-xs font-bold opacity-40 mb-8 uppercase tracking-widest">{t.admin.passDefault}</p>
+                
+                <form onSubmit={handleCreateAdmin} className="space-y-6">
+                   <div className="space-y-2">
+                      <label className="text-[10px] font-black uppercase tracking-widest opacity-40 ml-1">{t.auth.fullName}</label>
+                      <input required type="text" value={newAdmin.fullName} onChange={(e)=>setNewAdmin({...newAdmin, fullName: e.target.value})} className="w-full bg-foreground/5 border-none rounded-2xl py-4 px-6 outline-none focus:ring-2 focus:ring-orange-btn text-foreground font-bold" placeholder="Nom du collaborateur" />
+                   </div>
+                   <div className="space-y-2">
+                      <label className="text-[10px] font-black uppercase tracking-widest opacity-40 ml-1">Email Professionnel</label>
+                      <input required type="email" value={newAdmin.email} onChange={(e)=>setNewAdmin({...newAdmin, email: e.target.value})} className="w-full bg-foreground/5 border-none rounded-2xl py-4 px-6 outline-none focus:ring-2 focus:ring-orange-btn text-foreground font-bold" placeholder="email@ridego.com" />
+                   </div>
+                   <div className="pt-4 flex gap-4">
+                      <button type="button" onClick={() => setIsAddAdminOpen(false)} className="flex-1 py-4 font-black uppercase text-xs tracking-widest opacity-40 hover:opacity-100 transition-opacity">Annuler</button>
+                      <button type="submit" className="flex-[2] bg-orange-btn text-white py-4 rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl shadow-orange-btn/20">Confirmer</button>
+                   </div>
+                </form>
+             </motion.div>
           </div>
-        </div>
+        )}
+      </AnimatePresence>
+
+      {/* --- FLOATING REPORT --- */}
+      <div className="fixed bottom-8 left-8 p-4 glass border-none flex items-center gap-3 text-[10px] font-black uppercase tracking-widest shadow-2xl z-40 animate-bounce">
+         <div className="w-2 h-2 bg-green-500 rounded-full" />
+         System Health: 100%
       </div>
 
-      {/* --- FOOTER DE L'ADMIN --- */}
-      <footer className="text-center opacity-20 text-[10px] font-black uppercase tracking-[0.4em] py-10">
-        Ride&Go Central Command • v2.0.4
-      </footer>
     </div>
   );
 }
@@ -1159,7 +1689,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { 
   Power, MapPin, Navigation, CheckCircle2, Loader2, LogOut, 
-  Banknote, Star, Car, Bell, ShieldCheck, ChevronRight 
+  Banknote, Star, Car, Bell, ShieldCheck, History, User, CreditCard,
+  X, ChevronRight, Settings, Info
 } from 'lucide-react';
 import { rideService } from '@/lib/rideService';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -1171,9 +1702,11 @@ export default function DriverDashboard() {
   const [mounted, setMounted] = useState(false);
   const [lang, setLang] = useState<'fr' | 'en'>('fr');
   const [user, setUser] = useState<any>(null);
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [isOnline, setIsOnline] = useState(true);
   const [rides, setRides] = useState<any[]>([]);
-  const [stats] = useState({ earnings: "15,500", trips: 12, rating: 4.8 });
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [stats] = useState({ earnings: "24,500", trips: 14, rating: 4.9 });
 
   const t = lang === 'fr' ? fr : en;
 
@@ -1184,17 +1717,18 @@ export default function DriverDashboard() {
       window.location.href = "/login";
       return;
     }
-    setUser(JSON.parse(stored));
+    const currentUser = JSON.parse(stored);
+    setUser(currentUser);
 
-    // Polling des courses (Simule le temps réel)
+    // POLLING SYNC : Récupère les offres SEARCHING et celles assignées à CE chauffeur
     const poll = setInterval(() => {
       const all = rideService.getAllRides();
-      // On affiche : les nouvelles offres (SEARCHING) OU celles qui nous sont assignées (WAITING_CONFIRMATION / ACCEPTED)
-      setRides(all.filter(r => 
+      const visibleRides = all.filter(r => 
         r.status === 'SEARCHING' || 
-        ((r.status === 'WAITING_CONFIRMATION' || r.status === 'ACCEPTED') && r.driverId === 'driver-123')
-      ));
-    }, 2000);
+        (r.driverId === currentUser.id)
+      );
+      setRides(visibleRides);
+    }, 1500);
 
     return () => clearInterval(poll);
   }, []);
@@ -1202,11 +1736,16 @@ export default function DriverDashboard() {
   if (!mounted || !user) return null;
 
   const handlePropose = async (rideId: string) => {
-    await rideService.proposeToRide(rideId, { id: 'driver-123', name: user.name });
+    await rideService.proposeToRide(rideId, { id: user.id, name: user.name });
   };
 
   const handleConfirmSelection = async (rideId: string) => {
     await rideService.driverConfirmRide(rideId);
+  };
+
+  // NOUVEAU : Nettoyer la course terminée du radar
+  const handleClearCompleted = (rideId: string) => {
+    rideService.clearRide(rideId);
   };
 
   const handleLogout = () => {
@@ -1217,141 +1756,305 @@ export default function DriverDashboard() {
   return (
     <div className="min-h-screen bg-background font-sans transition-colors duration-300">
       
-      {/* --- HEADER --- */}
+      {/* --- NAVBAR --- */}
       <nav className="glass mx-4 mt-4 px-6 py-4 flex items-center justify-between border-none sticky top-4 z-50">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-orange-btn rounded-2xl flex items-center justify-center text-white font-black shadow-lg shadow-orange-btn/20">R</div>
-          <div className="hidden sm:block">
+          <div className="w-12 h-12 bg-orange-btn rounded-2xl flex items-center justify-center text-white font-black shadow-lg shadow-orange-btn/20 italic text-xl">R</div>
+          <div className="hidden md:block">
             <h1 className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40">{t.driver.welcome}</h1>
             <p className="font-bold text-foreground">{user.name}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 md:gap-6">
-          <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="text-[10px] font-black text-orange-btn border border-orange-btn/20 px-2 py-1 rounded-md">
-            {lang.toUpperCase()}
+        <div className="flex items-center gap-3">
+          <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} className="p-2 hover:bg-foreground/5 rounded-full text-[10px] font-black text-orange-btn uppercase">
+            {lang}
           </button>
           
+          <button onClick={() => setIsNotifOpen(!isNotifOpen)} className="relative p-2 hover:bg-foreground/5 rounded-full transition-colors">
+            <Bell size={20} className="text-foreground/60" />
+            <span className="absolute top-1 right-1 w-2 h-2 bg-orange-btn rounded-full border-2 border-background" />
+          </button>
+
+          <div className="h-8 w-[1px] bg-foreground/10 mx-2 hidden sm:block" />
+
           <button 
             onClick={() => setIsOnline(!isOnline)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full font-black text-[10px] uppercase tracking-widest transition-all ${
+            className={`flex items-center gap-2 px-5 py-2 rounded-full font-black text-[10px] uppercase tracking-widest transition-all ${
               isOnline ? 'bg-green-500 text-white shadow-lg shadow-green-500/20' : 'bg-red-500 text-white shadow-lg shadow-red-500/20'
             }`}
           >
             <Power size={14} />
-            <span className="hidden md:inline">{isOnline ? t.driver.statusOnline : t.driver.statusOffline}</span>
+            <span className="hidden sm:inline">{isOnline ? t.driver.statusOnline : t.driver.statusOffline}</span>
           </button>
 
-          <button onClick={handleLogout} className="p-2 hover:bg-foreground/5 rounded-xl text-orange-btn transition-colors">
-            <LogOut size={22} />
+          <button onClick={handleLogout} className="p-2 hover:bg-red-500/10 rounded-xl text-orange-btn transition-colors ml-2">
+            <LogOut size={20} />
           </button>
         </div>
       </nav>
 
-      <main className="max-w-5xl mx-auto p-6 space-y-8 pb-24">
+      {/* --- NOTIFICATIONS SIDEBAR --- */}
+      <AnimatePresence>
+        {isNotifOpen && (
+          <>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={()=>setIsNotifOpen(false)} className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60]" />
+            <motion.div initial={{ x: 300 }} animate={{ x: 0 }} exit={{ x: 300 }} className="fixed right-0 top-0 bottom-0 w-80 bg-background z-[70] p-8 shadow-2xl overflow-y-auto">
+              <div className="flex justify-between items-center mb-8 text-foreground">
+                <h3 className="font-black uppercase tracking-widest text-sm">Notifications</h3>
+                <button onClick={()=>setIsNotifOpen(false)}><X size={20}/></button>
+              </div>
+              <div className="space-y-4">
+                {[1,2].map(i => (
+                  <div key={i} className="p-4 glass border-none text-xs leading-relaxed text-foreground">
+                    <p className="font-bold text-orange-btn mb-1">Système Ride&Go</p>
+                    <p className="opacity-60 font-medium">De nouvelles offres sont disponibles dans votre zone actuelle.</p>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      <main className="max-w-5xl mx-auto p-6 space-y-8 pb-32">
         
-        {/* --- MINI STATS --- */}
+        {/* --- STATS GRID --- */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
-            { label: "Gains", val: stats.earnings + " F", icon: <Banknote className="text-green-500" /> },
-            { label: "Courses", val: stats.trips, icon: <Car className="text-blue-500" /> },
-            { label: "Note", val: stats.rating, icon: <Star className="text-orange-btn fill-orange-btn" /> },
+            { label: "Earnings", val: stats.earnings + " F", icon: <Banknote className="text-green-500" /> },
+            { label: "Trips", val: stats.trips, icon: <Car className="text-blue-500" /> },
+            { label: "Rating", val: stats.rating, icon: <Star className="text-orange-btn fill-orange-btn" /> },
           ].map((s, i) => (
-            <div key={i} className="glass p-6 border-none flex items-center justify-between">
-              <div>
+            <motion.div key={i} whileHover={{ y: -5 }} className="glass p-6 border-none flex items-center justify-between shadow-xl">
+              <div className="text-foreground">
                 <p className="text-[10px] font-black uppercase opacity-40 tracking-widest mb-1">{s.label}</p>
-                <p className="text-2xl font-black text-foreground">{s.val}</p>
+                <p className="text-2xl font-black italic">{s.val}</p>
               </div>
               <div className="p-3 bg-foreground/5 rounded-2xl">{s.icon}</div>
-            </div>
+            </motion.div>
           ))}
         </div>
 
-        {/* --- RIDES LIST --- */}
-        <div className="space-y-6">
-          <div className="flex items-center justify-between px-2">
-            <h2 className="text-2xl font-black text-foreground">{t.driver.availableRides}</h2>
-            <div className="flex items-center gap-2 bg-orange-btn/10 px-3 py-1 rounded-full">
-               <span className="w-2 h-2 bg-orange-btn rounded-full animate-ping" />
-               <span className="text-[10px] font-black text-orange-btn uppercase tracking-widest">Live Updates</span>
-            </div>
-          </div>
-
-          {!isOnline ? (
-            <div className="glass p-16 text-center border-dashed border-foreground/10">
-              <Power size={48} className="mx-auto mb-4 text-foreground/10" />
-              <p className="text-foreground/40 font-bold uppercase tracking-widest text-sm">{t.driver.statusOffline}</p>
-            </div>
-          ) : rides.length === 0 ? (
-            <div className="glass p-16 text-center border-none">
-              <Loader2 size={40} className="animate-spin mx-auto mb-4 text-orange-btn/20" />
-              <p className="text-foreground/30 font-medium italic">Aucune offre disponible dans votre zone...</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {rides.map(ride => {
-                const isWaiting = ride.status === 'WAITING_CONFIRMATION' && ride.driverId === 'driver-123';
-                const isAccepted = ride.status === 'ACCEPTED' && ride.driverId === 'driver-123';
-                const isProposed = ride.proposals?.some((p:any) => p.id === 'driver-123');
-
-                return (
-                  <motion.div 
-                    layout key={ride.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                    className={`glass p-8 border-none relative overflow-hidden transition-all ${
-                      isWaiting ? 'ring-4 ring-orange-btn animate-pulse' : isAccepted ? 'ring-4 ring-green-500' : ''
-                    }`}
-                  >
-                    <div className="flex justify-between items-start mb-6">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 bg-foreground/5 rounded-2xl flex items-center justify-center font-black text-lg">{ride.passengerName[0]}</div>
-                        <div>
-                          <p className="font-black text-lg text-foreground">{ride.passengerName}</p>
-                          <p className="text-[10px] font-bold opacity-40 uppercase tracking-widest">{ride.from.split(',')[0]} → {ride.to.split(',')[0]}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-[10px] font-bold opacity-30 uppercase">{t.driver.price}</p>
-                        <p className="text-3xl font-black text-orange-btn italic">{ride.price} F</p>
-                      </div>
-                    </div>
-
-                    <div className="h-40 bg-foreground/5 rounded-3xl mb-8 flex flex-col items-center justify-center italic opacity-30 text-[10px] uppercase tracking-[0.2em] relative overflow-hidden">
-                       <MapPin size={24} className="mb-2 text-orange-btn" />
-                       {t.driver.viewClientMap}
-                       <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
-                    </div>
-
-                    {isWaiting ? (
-                      <button onClick={() => handleConfirmSelection(ride.id)} className="w-full bg-orange-btn text-white py-5 rounded-2xl font-black text-lg shadow-xl shadow-orange-btn/30 hover:scale-[1.02] active:scale-95 transition-all">
-                        {t.driver.confirmClient}
-                      </button>
-                    ) : isAccepted ? (
-                      <div className="bg-green-500 text-white p-5 rounded-2xl flex items-center justify-center gap-3 font-black text-lg shadow-lg shadow-green-500/20">
-                        <CheckCircle2 /> EN ROUTE
-                      </div>
-                    ) : isProposed ? (
-                      <div className="w-full bg-foreground/5 py-5 rounded-2xl font-bold flex items-center justify-center gap-3 text-foreground/40 italic">
-                        <Loader2 className="animate-spin" size={18} /> {t.driver.waitingSelection}
-                      </div>
-                    ) : (
-                      <button onClick={() => handlePropose(ride.id)} className="w-full bg-foreground text-background py-5 rounded-2xl font-black shadow-xl hover:bg-orange-btn hover:text-white transition-all">
-                        {t.driver.iAmInterested}
-                      </button>
-                    )}
-                  </motion.div>
-                );
-              })}
-            </div>
-          )}
+        {/* --- TABS NAVIGATION --- */}
+        <div className="flex border-b border-foreground/5 overflow-x-auto no-scrollbar gap-8 px-2">
+          {Object.entries(t.driver.tabs).map(([key, label]: any) => (
+            <button 
+              key={key} 
+              onClick={() => setActiveTab(key)}
+              className={`pb-4 text-xs font-black uppercase tracking-widest transition-all relative ${
+                activeTab === key ? 'text-orange-btn' : 'opacity-30 hover:opacity-100 text-foreground'
+              }`}
+            >
+              {label}
+              {activeTab === key && <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-1 bg-orange-btn rounded-full" />}
+            </button>
+          ))}
         </div>
+
+        {/* --- TAB CONTENT --- */}
+        <AnimatePresence mode="wait">
+          {activeTab === 'dashboard' && (
+            <motion.div key="dash" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-6">
+              <div className="flex items-center justify-between px-2 text-foreground">
+                <h2 className="text-2xl font-black">{t.driver.availableRides}</h2>
+                {isOnline && (
+                   <div className="flex items-center gap-2 bg-green-500/10 px-3 py-1 rounded-full">
+                      <span className="w-2 h-2 bg-green-500 rounded-full animate-ping" />
+                      <span className="text-[10px] font-black text-green-500 uppercase tracking-widest">Radar Live</span>
+                   </div>
+                )}
+              </div>
+
+              {!isOnline ? (
+                <div className="glass p-16 text-center border-dashed border-foreground/10 text-foreground">
+                  <Power size={48} className="mx-auto mb-4 text-foreground/10" />
+                  <p className="text-foreground/40 font-black uppercase tracking-[0.2em] text-sm">{t.driver.statusOffline}</p>
+                </div>
+              ) : rides.length === 0 ? (
+                <div className="glass p-16 text-center border-none text-foreground">
+                  <Loader2 size={40} className="animate-spin mx-auto mb-4 text-orange-btn/20" />
+                  <p className="text-foreground/30 font-medium italic text-center">Scanning for passenger offers in your area...</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {rides.map(ride => {
+                    const isWaiting = ride.status === 'WAITING_CONFIRMATION' && ride.driverId === user.id;
+                    const isAccepted = ride.status === 'ACCEPTED' && ride.driverId === user.id;
+                    const isCompleted = ride.status === 'COMPLETED' && ride.driverId === user.id;
+                    const isProposed = ride.proposals?.some((p:any) => p.id === user.id);
+
+                    return (
+                      <motion.div layout key={ride.id}
+                        className={`glass p-8 border-none relative overflow-hidden transition-all shadow-2xl ${
+                          isWaiting ? 'ring-4 ring-orange-btn animate-pulse scale-[1.02]' : 
+                          isAccepted ? 'ring-4 ring-green-500 shadow-green-500/10' : 
+                          isCompleted ? 'ring-4 ring-blue-500 grayscale-[40%]' : ''
+                        }`}
+                      >
+                        <div className="flex justify-between items-start mb-6 text-foreground">
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 bg-orange-btn/10 rounded-2xl flex items-center justify-center font-black text-orange-btn text-lg">{ride.passengerName[0]}</div>
+                            <div>
+                              <p className="font-black text-lg">{ride.passengerName}</p>
+                              <p className="text-[10px] font-bold opacity-40 uppercase tracking-widest">{ride.from.split(',')[0]} → {ride.to.split(',')[0]}</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-[10px] font-black opacity-30 uppercase tracking-widest">{t.driver.price}</p>
+                            <p className="text-3xl font-black text-orange-btn italic tracking-tighter">{ride.price} F</p>
+                          </div>
+                        </div>
+
+                        <div className="h-40 bg-foreground/5 rounded-[30px] mb-8 flex flex-col items-center justify-center italic opacity-30 text-[10px] uppercase tracking-[0.3em] font-black text-foreground">
+                           <MapPin size={24} className="mb-2 text-orange-btn" />
+                           {t.driver.viewClientMap}
+                        </div>
+
+                        <AnimatePresence mode="wait">
+                          {isWaiting ? (
+                            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
+                              <p className="text-center font-black text-orange-btn uppercase tracking-widest text-[10px]">{t.driver.selectedTitle}</p>
+                              <button onClick={() => handleConfirmSelection(ride.id)} className="w-full bg-orange-btn text-white py-5 rounded-2xl font-black text-lg shadow-xl shadow-orange-btn/30 hover:brightness-110 active:scale-95 transition-all">
+                                {t.driver.confirmClient}
+                              </button>
+                            </motion.div>
+                          ) : isAccepted ? (
+                            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-green-500 text-white p-5 rounded-2xl flex items-center justify-center gap-3 font-black text-lg shadow-lg shadow-green-500/20">
+                              <CheckCircle2 /> {t.hero.rideStarted}
+                            </motion.div>
+                          ) : isCompleted ? (
+                            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="space-y-4">
+                               <div className="bg-blue-600 text-white p-5 rounded-2xl flex items-center justify-center gap-3 font-black text-lg shadow-xl">
+                                 <CheckCircle2 /> {t.driver.rideFinished}
+                               </div>
+                               <button onClick={() => handleClearCompleted(ride.id)} className="w-full py-4 bg-foreground/5 text-foreground rounded-2xl font-black text-xs uppercase tracking-[0.2em] hover:bg-orange-btn hover:text-white transition-all">
+                                 {t.driver.backToRadar}
+                               </button>
+                            </motion.div>
+                          ) : isProposed ? (
+                            <div className="w-full bg-foreground/5 py-5 rounded-2xl font-black flex items-center justify-center gap-3 text-foreground/30 italic uppercase text-[10px] tracking-widest">
+                              <Loader2 className="animate-spin" size={16} /> {t.driver.waitingSelection}
+                            </div>
+                          ) : (
+                            <button onClick={() => handlePropose(ride.id)} className="w-full bg-foreground text-background dark:bg-white dark:text-bleu-nuit py-5 rounded-2xl font-black shadow-xl hover:bg-orange-btn hover:text-white transition-all uppercase tracking-tighter">
+                              {t.driver.iAmInterested}
+                            </button>
+                          )}
+                        </AnimatePresence>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              )}
+            </motion.div>
+          )}
+
+          {/* TAB: HISTORY */}
+          {activeTab === 'history' && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6 text-foreground">
+              <h2 className="text-2xl font-black">{t.driver.historyTitle}</h2>
+              <div className="glass overflow-hidden border-none shadow-xl">
+                 <div className="overflow-x-auto">
+                    <table className="w-full text-left">
+                       <thead>
+                          <tr className="text-[10px] font-black uppercase opacity-40 border-b border-foreground/5">
+                             <th className="p-6">Date</th>
+                             <th className="p-6">Client</th>
+                             <th className="p-6">Trajet</th>
+                             <th className="p-6">Gain</th>
+                             <th className="p-6"></th>
+                          </tr>
+                       </thead>
+                       <tbody className="divide-y divide-foreground/5">
+                          {[1,2,3].map(i => (
+                             <tr key={i} className="text-sm font-bold opacity-80 hover:opacity-100 transition-opacity">
+                                <td className="p-6 text-xs font-medium">12 Oct 2025</td>
+                                <td className="p-6 flex items-center gap-3">
+                                   <div className="w-8 h-8 rounded-full bg-foreground/5 flex items-center justify-center text-[10px]">C</div>
+                                   Client #{i}
+                                </td>
+                                <td className="p-6 text-xs">Akwa → Bonanjo</td>
+                                <td className="p-6 text-orange-btn font-black">1,500 F</td>
+                                <td className="p-6 text-right"><ChevronRight size={16} className="opacity-20 inline" /></td>
+                             </tr>
+                          ))}
+                       </tbody>
+                    </table>
+                 </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* TAB: SUBSCRIPTION */}
+          {activeTab === 'subscription' && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="max-w-2xl mx-auto text-foreground">
+               <div className="glass p-10 border-none bg-gradient-to-br from-orange-btn to-orange-600 text-white shadow-2xl relative overflow-hidden">
+                  <div className="relative z-10">
+                    <h2 className="text-3xl font-black mb-2 italic drop-shadow-lg">{t.driver.sub.plan}</h2>
+                    <p className="opacity-80 font-bold mb-10 italic uppercase tracking-widest text-[10px] bg-white/20 w-fit px-3 py-1 rounded-full">{t.driver.sub.active}</p>
+                    
+                    <div className="flex items-center gap-4 mb-10">
+                       <ShieldCheck size={48} className="text-white/40" />
+                       <p className="text-sm leading-relaxed font-bold italic">Votre accès prioritaire au réseau Ride&Go est garanti jusqu'au 15/11/2025.</p>
+                    </div>
+
+                    <button className="w-full bg-white text-orange-btn py-5 rounded-2xl font-black shadow-2xl hover:scale-105 transition-all uppercase text-xs tracking-[0.3em]">
+                       {t.driver.sub.renew}
+                    </button>
+                  </div>
+                  <Car size={350} className="absolute -right-24 -bottom-24 opacity-10 rotate-12" />
+               </div>
+            </motion.div>
+          )}
+
+          {/* TAB: PROFILE */}
+          {activeTab === 'profile' && (
+             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-foreground">
+                <div className="glass p-8 border-none text-center flex flex-col items-center shadow-xl">
+                   <div className="w-24 h-24 bg-orange-btn rounded-[32px] flex items-center justify-center text-white font-black text-3xl mb-4 shadow-xl shadow-orange-btn/30 italic">R</div>
+                   <h3 className="text-xl font-black mb-1">{user.name}</h3>
+                   <p className="text-[10px] font-black text-orange-btn uppercase tracking-[0.2em] mb-6">Master Driver</p>
+                   <button className="w-full py-3 bg-foreground/5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-orange-btn hover:text-white transition-all">Upload Photo</button>
+                </div>
+                <div className="md:col-span-2 glass p-10 border-none space-y-8 shadow-xl">
+                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                      <div>
+                        <p className="text-[10px] font-black uppercase tracking-widest opacity-30 mb-2">Email</p>
+                        <p className="font-bold text-sm tracking-tight">{user.email}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-black uppercase tracking-widest opacity-30 mb-2">Vehicle</p>
+                        <p className="font-bold text-sm">Toyota Corolla (2020)</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-black uppercase tracking-widest opacity-30 mb-2">Phone</p>
+                        <p className="font-bold text-sm">+237 6XX XXX XXX</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-black uppercase tracking-widest opacity-30 mb-2">License</p>
+                        <p className="font-bold text-sm uppercase">LT-XXXX-XX</p>
+                      </div>
+                   </div>
+                   <hr className="border-foreground/5" />
+                   <div className="flex flex-col sm:flex-row gap-4">
+                      <button className="flex-1 py-4 bg-foreground text-background dark:bg-white dark:text-bleu-nuit rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] shadow-xl">Update Profile</button>
+                      <button className="p-4 bg-foreground/5 rounded-2xl text-foreground opacity-30 hover:opacity-100 transition-opacity"><Settings size={22}/></button>
+                   </div>
+                </div>
+             </motion.div>
+          )}
+        </AnimatePresence>
       </main>
 
-      {/* --- FLOATING NOTIFICATION --- */}
+      {/* --- FLOATING HELP BUTTON --- */}
       <button className="fixed bottom-8 right-8 w-16 h-16 bg-bleu-nuit text-white rounded-2xl flex items-center justify-center shadow-2xl hover:scale-110 active:scale-90 transition-all z-40 border border-white/10">
-        <Bell size={28} />
-        <div className="absolute -top-1 -right-1 w-6 h-6 bg-orange-btn rounded-full border-4 border-background text-[10px] font-black flex items-center justify-center">2</div>
+        <Info size={28} />
       </button>
 
+      <footer className="text-center opacity-10 text-[10px] font-black uppercase tracking-[0.6em] py-16">
+        Ride&Go Terminal Protocol • v2.0.4
+      </footer>
     </div>
   );
 }
@@ -1636,16 +2339,32 @@ export const handleAuthSubmit = async (type: 'login' | 'register', data: any, re
 
 
 ================================================
+FILE: ./src/lib/leaflet-fix.ts
+================================================
+import L from 'leaflet';
+
+export const fixLeafletIcon = () => {
+  // @ts-expect-error -- Suppress TS error for modifying prototype
+  delete L.Icon.Default.prototype._getIconUrl;
+  L.Icon.Default.mergeOptions({
+    iconRetinaUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon-2x.png',
+    iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
+    shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
+  });
+};
+
+
+================================================
 FILE: ./src/lib/rideService.ts
 ================================================
-import { Ride, RideStatus } from '@/types';
+import { RideStatus } from '@/types';
 
-const RIDES_KEY = 'ride_go_rides';
+const RIDES_KEY = 'ride_go_rides_v2';
 
 export const rideService = {
   createRide: async (passengerId: string, passengerName: string, from: string, to: string, price: number): Promise<any> => {
     const rides = rideService.getAllRides();
-    const newRide: any = {
+    const newRide = {
       id: Math.random().toString(36).substr(2, 9),
       passengerId,
       passengerName,
@@ -1654,6 +2373,7 @@ export const rideService = {
       price,
       status: 'SEARCHING',
       proposals: [],
+      driverId: null,
       createdAt: new Date().toISOString(),
     };
     localStorage.setItem(RIDES_KEY, JSON.stringify([...rides, newRide]));
@@ -1674,15 +2394,15 @@ export const rideService = {
   proposeToRide: async (rideId: string, driver: any) => {
     const rides = rideService.getAllRides();
     const index = rides.findIndex(r => r.id === rideId);
-    if (index !== -1 && rides[index].status === 'SEARCHING') {
-      if (!rides[index].proposals.find((p: any) => p.id === driver.id)) {
+    if (index !== -1) {
+      const alreadyProposed = rides[index].proposals.some((p: any) => p.id === driver.id);
+      if (!alreadyProposed) {
         rides[index].proposals.push({ ...driver, lat: 3.84, lng: 11.50 });
         localStorage.setItem(RIDES_KEY, JSON.stringify(rides));
       }
     }
   },
 
-  // CLIENT sélectionne le chauffeur
   selectDriver: async (rideId: string, driverId: string) => {
     const rides = rideService.getAllRides();
     const index = rides.findIndex(r => r.id === rideId);
@@ -1690,12 +2410,11 @@ export const rideService = {
       rides[index].status = 'WAITING_CONFIRMATION';
       rides[index].driverId = driverId;
       localStorage.setItem(RIDES_KEY, JSON.stringify(rides));
-      return rides[index]; // On retourne l'objet mis à jour
+      return rides[index];
     }
     return null;
   },
 
-  // CHAUFFEUR confirme
   driverConfirmRide: async (rideId: string) => {
     const rides = rideService.getAllRides();
     const index = rides.findIndex(r => r.id === rideId);
@@ -1714,6 +2433,13 @@ export const rideService = {
       rides[index].status = status;
       localStorage.setItem(RIDES_KEY, JSON.stringify(rides));
     }
+  },
+
+  // Supprimer la course du radar après complétion mutuelle
+  clearRide: (rideId: string) => {
+    const rides = rideService.getAllRides();
+    const filtered = rides.filter(r => r.id !== rideId);
+    localStorage.setItem(RIDES_KEY, JSON.stringify(filtered));
   }
 };
 
@@ -1786,6 +2512,7 @@ FILE: ./package.json
     "lucide-react": "^0.562.0",
     "next": "16.1.1",
     "next-themes": "^0.4.6",
+    "polyline-encoded": "^0.0.9",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-leaflet": "^5.0.0",
