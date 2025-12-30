@@ -133,7 +133,7 @@ export default function LandingPage() {
             <h2 className="text-orange-btn font-bold tracking-[0.2em] text-sm uppercase">Nos Solutions</h2>
             <p className="text-4xl md:text-5xl font-black text-white">Conçu pour votre <br/> quotidien en Afrique</p>
           </div>
-          <p className="text-gray-400 max-w-sm">Qu'il s'agisse d'une course rapide en ville ou d'un voyage interurbain, nous avons le véhicule qu'il vous faut.</p>
+          <p className="text-gray-400 max-w-sm">Qu&apos;il s&apos;agisse d&apos;une course rapide en ville ou d&apos;un voyage interurbain, nous avons le véhicule qu&apos;il vous faut.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
