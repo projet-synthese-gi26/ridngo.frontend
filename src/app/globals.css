@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  /* Tes couleurs personnalisées */
+  --color-bleu-nuit: #1B263B;
+  --color-orange-btn: #FF8C00;
+  --color-blanc-casse: #FAF3DD;
+
+  /* Ton image de fond (si tu veux l'utiliser en classe utilitaire) */
+  --background-image-hero-pattern: url('/bg-taxi.jpg');
+}
+
+/* Tes styles personnalisés et le Glassmorphism */
+:root {
+  --background: #1B263B;
+  --foreground: #FAF3DD;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+}
+
+.glass-dark {
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
