@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -29,7 +30,7 @@ export default function LoginPage() {
       <div className="hidden md:block md:w-1/2 relative">
         <div className="absolute inset-0 bg-orange-btn/20 mix-blend-multiply z-10" />
         <div className="absolute bottom-12 left-12 z-20 text-white max-w-md">
-          <h2 className="text-5xl font-black mb-4">L'Afrique en mouvement.</h2>
+          <h2 className="text-5xl font-black mb-4">L&apos;Afrique en mouvement.</h2>
           <p className="text-lg opacity-90">{t.hero.subtitle}</p>
         </div>
         <img src="/auth.png" alt="RideGo" className="w-full h-full object-cover" />

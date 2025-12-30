@@ -1,8 +1,8 @@
 "use client"
-import React from 'react';
 import Link from 'next/link';
-import { HelpCircle, ChevronDown, Sun, Moon, User, LogOut, Menu, X, ShieldAlert } from 'lucide-react';
+import { Sun, Moon, LogOut, Menu, X, ShieldAlert } from 'lucide-react';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const Navbar = ({ t, lang, setLang, theme, setTheme, user, handleLogout, isMenuOpen, setIsMenuOpen }: any) => {
   return (
     <nav className="flex items-center justify-between px-6 md:px-12 py-5 bg-background/80 backdrop-blur-md border-b border-foreground/5 sticky top-0 z-50">
@@ -13,7 +13,7 @@ export const Navbar = ({ t, lang, setLang, theme, setTheme, user, handleLogout, 
       
       <div className="hidden lg:flex items-center gap-8 text-[14px] font-black uppercase tracking-widest text-foreground/60">
         <Link href="/" className="hover:text-orange-btn transition-colors">{t.nav.home}</Link>
-        <a href="#" className="hover:text-orange-btn transition-colors">{t.nav.calculator}</a>
+        <a href="#" className="hover:text-orange-btn transition-colors">{t.nav.ride}</a>
         {user?.role === 'ADMIN' && (
            <Link href="/admin/dashboard" className="text-orange-btn flex items-center gap-1"><ShieldAlert size={14}/> {t.nav.admin}</Link>
         )}

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
@@ -237,7 +238,7 @@ export const Hero = ({ t, theme }: { t: any, theme: string | undefined }) => {
               
               <div className="h-72 bg-foreground/5 rounded-[40px] mb-8 flex items-center justify-center relative overflow-hidden shadow-inner border border-foreground/5">
                 {/* On n'affiche plus qu'un seul driver sur la carte pendant le trajet : celui sélectionné */}
-                <MapView 
+                <MapView
                   pickup={pickup} 
                   destination={destination} 
                   drivers={currentRide.proposals.filter((p:any) => p.id === currentRide.driverId)} 

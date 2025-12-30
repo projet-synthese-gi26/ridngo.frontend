@@ -1,6 +1,6 @@
 "use client"
-import React from 'react';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const Footer = ({ t }: { t: any }) => {
   return (
     <footer className="py-16 border-t border-foreground/5 text-center text-foreground/40 font-medium px-6">

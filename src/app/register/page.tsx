@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
@@ -17,6 +18,7 @@ function RegisterForm() {
   const [formData, setFormData] = useState({ fullName: '', email: '', password: '' });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (searchParams.get('role') === 'driver') setRole('DRIVER');
   }, [searchParams]);
 

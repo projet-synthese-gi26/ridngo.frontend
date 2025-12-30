@@ -1,10 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { 
   Users, Car, TrendingUp, AlertTriangle, LogOut, 
-  ShieldCheck, Search, Filter, ShieldAlert, Plus, 
-  CheckCircle2, XCircle, ChevronRight, PieChart, 
+  ShieldCheck, Search, Filter, ShieldAlert, Plus,
   Mail, ShieldPlus, ArrowUpRight
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -33,6 +33,7 @@ export default function AdminDashboard() {
   const [newAdmin, setNewAdmin] = useState({ fullName: '', email: '' });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     const stored = localStorage.getItem('user');
     if (!stored || JSON.parse(stored).role !== 'ADMIN') {

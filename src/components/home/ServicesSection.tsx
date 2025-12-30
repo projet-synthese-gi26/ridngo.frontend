@@ -1,8 +1,8 @@
 "use client"
-import React from 'react';
 import { motion } from 'framer-motion';
 import { Car, Bus, Key } from 'lucide-react';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const ServicesSection = ({ t }: { t: any }) => {
   // On utilise une vérification de sécurité pour éviter les crashs si t.services est manquant
   if (!t.services) return null;

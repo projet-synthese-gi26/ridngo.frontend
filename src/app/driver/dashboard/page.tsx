@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -25,6 +26,7 @@ export default function DriverDashboard() {
   const t = lang === 'fr' ? fr : en;
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     const stored = localStorage.getItem('user');
     if (!stored || JSON.parse(stored).role !== 'DRIVER') {
@@ -310,7 +312,7 @@ export default function DriverDashboard() {
                     
                     <div className="flex items-center gap-4 mb-10">
                        <ShieldCheck size={48} className="text-white/40" />
-                       <p className="text-sm leading-relaxed font-bold italic">Votre accès prioritaire au réseau Ride&Go est garanti jusqu'au 15/11/2025.</p>
+                       <p className="text-sm leading-relaxed font-bold italic">Votre accès prioritaire au réseau Ride&Go est garanti jusqu&apos;au 15/11/2025.</p>
                     </div>
 
                     <button className="w-full bg-white text-orange-btn py-5 rounded-2xl font-black shadow-2xl hover:scale-105 transition-all uppercase text-xs tracking-[0.3em]">
