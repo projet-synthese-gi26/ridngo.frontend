@@ -10,10 +10,6 @@ export const handleAuthSubmit = async (type: 'login' | 'register', data: any, re
         if (data.email === 'client@ridego.com' && data.password === 'client') role = 'PASSENGER';
         else if (data.email === 'driver@ridego.com' && data.password === 'driver') role = 'DRIVER';
         else if (data.email === 'superadmin@ridego.com' && data.password === 'superadmin') role = 'ADMIN';
-        else {
-          // Si ce n'est pas un compte par défaut, on rejette pour le test
-          if (!data.email.includes('@')) return resolve({ success: false });
-        }
       }
 
       const mockUser = {
@@ -27,6 +23,9 @@ export const handleAuthSubmit = async (type: 'login' | 'register', data: any, re
       localStorage.setItem('user', JSON.stringify(mockUser));
       
       let redirectUrl = "/";
+      
+      // REDIRECTIONS CIBLÉES
+      if (role === 'PASSENGER') redirectUrl = "/ride"; // Nouvelle page App Client
       if (role === 'DRIVER') redirectUrl = "/driver/dashboard";
       if (role === 'ADMIN') redirectUrl = "/admin/dashboard";
 

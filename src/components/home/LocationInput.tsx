@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect, useRef } from 'react';
-import { MapPin, Loader2, Search } from 'lucide-react';
+import { MapPin, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface Props {
@@ -18,7 +18,6 @@ export const LocationInput = ({ placeholder, icon, onSelect, value }: Props) => 
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  // Fermer la liste si on clique ailleurs
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
@@ -29,17 +28,16 @@ export const LocationInput = ({ placeholder, icon, onSelect, value }: Props) => 
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Logique de recherche avec Debounce
   useEffect(() => {
     if (query.length < 3) {
       setSuggestions([]);
       return;
     }
+    if (query === value) return;
 
     const timer = setTimeout(async () => {
       setIsLoading(true);
       try {
-        // countrycodes=cm limite la recherche au Cameroun pour plus de précision
         const response = await fetch(
           `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=cm&limit=5`
         );
@@ -51,10 +49,17 @@ export const LocationInput = ({ placeholder, icon, onSelect, value }: Props) => 
       } finally {
         setIsLoading(false);
       }
-    }, 50); // Attend 500ms après la dernière frappe
+    }, 300);
 
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, value]);
+
+  const handleSelect = (item: any) => {
+    setQuery(item.display_name);
+    onSelect({ name: item.display_name, lat: item.lat, lon: item.lon });
+    setSuggestions([]);
+    setIsOpen(false);
+  };
 
   return (
     <div className="relative w-full" ref={wrapperRef}>
@@ -69,8 +74,12 @@ export const LocationInput = ({ placeholder, icon, onSelect, value }: Props) => 
             setQuery(e.target.value);
             setIsOpen(true);
           }}
+          onFocus={() => {
+             if(suggestions.length > 0) setIsOpen(true);
+          }}
           placeholder={placeholder}
-          className="w-full bg-foreground/5 border border-foreground/10 rounded-2xl py-4 pl-12 pr-4 outline-none focus:ring-2 focus:ring-orange-btn text-foreground font-medium transition-all"
+          // ICI : bg-background avec une bordure pour le contraste
+          className="w-full bg-background border border-foreground/10 rounded-2xl py-4 pl-12 pr-4 outline-none focus:ring-2 focus:ring-orange-btn text-foreground font-medium transition-all shadow-sm"
         />
       </div>
 
@@ -80,19 +89,16 @@ export const LocationInput = ({ placeholder, icon, onSelect, value }: Props) => 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="absolute top-full left-0 right-0 mt-2 glass border-none shadow-2xl z-[100] max-h-60 overflow-y-auto no-scrollbar p-2"
+            // ICI : Dropdown opaque avec z-index élevé géré par le parent
+            className="absolute top-[calc(100%+8px)] left-0 right-0 bg-background border border-foreground/10 shadow-2xl rounded-2xl max-h-60 overflow-y-auto no-scrollbar"
           >
             {suggestions.map((item, index) => (
               <button
                 key={index}
-                onClick={() => {
-                  setQuery(item.display_name);
-                  onSelect({ name: item.display_name, lat: item.lat, lon: item.lon });
-                  setIsOpen(false);
-                }}
-                className="w-full text-left p-3 hover:bg-orange-btn/10 rounded-xl flex items-start gap-3 transition-colors group"
+                onMouseDown={() => handleSelect(item)}
+                className="w-full text-left p-4 hover:bg-orange-btn/10 border-b border-foreground/5 last:border-0 flex items-start gap-3 transition-colors group"
               >
-                <MapPin size={18} className="text-foreground/30 mt-0.5 group-hover:text-orange-btn" />
+                <MapPin size={16} className="text-foreground/30 mt-0.5 group-hover:text-orange-btn shrink-0" />
                 <span className="text-xs font-bold text-foreground/80 leading-tight">
                   {item.display_name}
                 </span>
