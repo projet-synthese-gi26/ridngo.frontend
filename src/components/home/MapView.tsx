@@ -12,8 +12,9 @@ interface MapProps {
 
 export default function MapView({ pickup, destination, drivers = [] }: MapProps) {
   const mapInstance = useRef<any>(null);
+  // Ref vers l'élément HTML div pour surveiller sa taille
+  const containerRef = useRef<HTMLDivElement>(null);
   
-  // Refs pour les marqueurs
   const routeMarkersRef = useRef<{ pickup: any; dest: any }>({ pickup: null, dest: null });
   const driverMarkersRef = useRef<Map<string, any>>(new Map());
 
@@ -23,54 +24,62 @@ export default function MapView({ pickup, destination, drivers = [] }: MapProps)
     return !isNaN(lat) && !isNaN(lon);
   };
 
-  // --- EFFET 1 : INITIALISATION & ITINÉRAIRE ---
+  // --- EFFET 1 : INITIALISATION & REDIMENSIONNEMENT ---
   useEffect(() => {
     let isMounted = true;
-    let routeTimer: NodeJS.Timeout;
-    let resizeTimer: NodeJS.Timeout;
+    let resizeObserver: ResizeObserver;
 
-    // 1. Initialiser la carte
-    if (!mapInstance.current) {
-      const container = document.getElementById('navigoo-map-container');
-      if (container) {
-        const defaultCenter: [number, number] = [4.05, 9.70];
-        try {
-          mapInstance.current = new NavigooMap('navigoo-map-container', {
-            center: defaultCenter,
-            zoom: 13,
-            zoomControl: false, // On masque les boutons +/- par défaut pour le style
-            attributionControl: false
-          });
+    if (!mapInstance.current && containerRef.current) {
+      const defaultCenter: [number, number] = [4.05, 9.70];
+      try {
+        // Initialisation
+        mapInstance.current = new NavigooMap('navigoo-map-container', {
+          center: defaultCenter,
+          zoom: 13,
+          zoomControl: false,
+          attributionControl: false
+        });
 
-          // FIX: Forcer le redimensionnement de la carte après un court délai
-          // Cela corrige le problème de la zone grise
-          resizeTimer = setTimeout(() => {
-             if (mapInstance.current) {
-                // Si Navigoo expose l'instance Leaflet sous-jacente ou la méthode invalidateSize
-                if (typeof mapInstance.current.invalidateSize === 'function') {
-                   mapInstance.current.invalidateSize();
-                } else {
-                   // Fallback : on déclenche un event resize fenêtre
-                   window.dispatchEvent(new Event('resize'));
-                }
-             }
-          }, 500);
+        // --- FIX SOLIDE POUR L'AFFICHAGE ---
+        // On surveille les changements de taille du conteneur
+        resizeObserver = new ResizeObserver(() => {
+          if (mapInstance.current) {
+            // On force Leaflet à recalculer sa taille
+            if (typeof mapInstance.current.invalidateSize === 'function') {
+               mapInstance.current.invalidateSize();
+            } else {
+               // Fallback si la méthode n'est pas exposée directement par Navigoo
+               window.dispatchEvent(new Event('resize'));
+            }
+          }
+        });
+        
+        resizeObserver.observe(containerRef.current);
 
-        } catch (err) {
-          console.error("Erreur init map:", err);
-        }
+      } catch (err) {
+        console.error("Erreur init map:", err);
       }
     }
 
+    // Cleanup
+    return () => {
+      isMounted = false;
+      if (resizeObserver) resizeObserver.disconnect();
+    };
+  }, []); // [] = Ne s'exécute qu'une fois au montage
+
+
+  // --- EFFET 2 : LOGIQUE MÉTIER (Route & Markers) ---
+  // On sépare la logique métier de l'initialisation pour éviter de recréer la carte
+  useEffect(() => {
     const map = mapInstance.current;
     if (!map) return;
 
-    // 2. Ajout Point de Départ
+    // 1. GESTION PICKUP
     if (isValidCoord(pickup)) {
       if (routeMarkersRef.current.pickup) {
          try { routeMarkersRef.current.pickup.remove(); } catch(e){}
       }
-      
       const pickupData: PointOfInterestData = {
         id: 'pickup-point',
         coords: [parseFloat(pickup.lat), parseFloat(pickup.lon)],
@@ -81,12 +90,11 @@ export default function MapView({ pickup, destination, drivers = [] }: MapProps)
       routeMarkersRef.current.pickup = map.addPointOfInterest(pickupData);
     }
 
-    // 3. Ajout Destination
+    // 2. GESTION DESTINATION
     if (isValidCoord(destination)) {
       if (routeMarkersRef.current.dest) {
          try { routeMarkersRef.current.dest.remove(); } catch(e){}
       }
-
       const destData: PointOfInterestData = {
         id: 'dest-point',
         coords: [parseFloat(destination.lat), parseFloat(destination.lon)],
@@ -97,39 +105,26 @@ export default function MapView({ pickup, destination, drivers = [] }: MapProps)
       routeMarkersRef.current.dest = map.addPointOfInterest(destData);
     }
 
-    // 4. Tracé Route
+    // 3. TRACÉ ROUTE (Avec Debounce 1.5s pour éviter l'erreur 429)
     if (routeMarkersRef.current.pickup && routeMarkersRef.current.dest) {
-      routeTimer = setTimeout(() => {
-        if (isMounted && mapInstance.current) {
-          try {
-            mapInstance.current.showRoute(
-              routeMarkersRef.current.pickup, 
-              routeMarkersRef.current.dest
-            );
-          } catch (e) {
-            console.warn("Erreur Navigoo Route ignorée:", e);
-          }
-        }
+      const timer = setTimeout(() => {
+        try {
+           map.showRoute(routeMarkersRef.current.pickup, routeMarkersRef.current.dest);
+        } catch (e) { console.warn("Erreur route", e); }
       }, 1500);
+      return () => clearTimeout(timer);
     }
-
-    return () => {
-      isMounted = false;
-      if (routeTimer) clearTimeout(routeTimer);
-      if (resizeTimer) clearTimeout(resizeTimer);
-      routeMarkersRef.current = { pickup: null, dest: null };
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickup.lat, pickup.lon, destination.lat, destination.lon]);
 
 
-  // --- EFFET 2 : GESTION DES CHAUFFEURS ---
+  // --- EFFET 3 : CHAUFFEURS ---
   useEffect(() => {
     const map = mapInstance.current;
     if (!map) return;
 
     const currentIds = new Set(drivers.map((d: any) => d.id));
 
+    // Cleanup
     driverMarkersRef.current.forEach((marker, id) => {
       if (!currentIds.has(id)) {
         try { marker.remove(); } catch(e) {}
@@ -137,6 +132,7 @@ export default function MapView({ pickup, destination, drivers = [] }: MapProps)
       }
     });
 
+    // Update
     drivers.forEach((driver: any) => {
       if (isValidCoord(driver)) {
         const coords: [number, number] = [parseFloat(driver.lat), parseFloat(driver.lon)];
@@ -160,8 +156,9 @@ export default function MapView({ pickup, destination, drivers = [] }: MapProps)
   }, [drivers]);
 
   return (
-    <div className="h-full w-full relative z-0">
-       <div id="navigoo-map-container" style={{ height: '100%', width: '100%', borderRadius: 'inherit', zIndex: 0 }} />
+    <div className="h-full w-full relative z-0" ref={containerRef}>
+       {/* L'ID doit correspondre à celui passé dans new NavigooMap() */}
+       <div id="navigoo-map-container" style={{ height: '100%', width: '100%' }} />
     </div>
   );
 }
