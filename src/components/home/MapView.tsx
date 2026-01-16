@@ -1,125 +1,159 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
-import React, { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Polyline, useMap, Tooltip } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
-import { fixLeafletIcon } from '@/lib/leaflet-fix';
-import L from 'leaflet';
+import React, { useEffect, useRef } from 'react';
+import NavigooMap from 'navigoo';
+import type { PointOfInterestData } from 'navigoo';
 
 interface MapProps {
-  pickup: { lat: string; lon: string };
-  destination: { lat: string; lon: string };
+  pickup: { lat: string; lon: string; name?: string };
+  destination: { lat: string; lon: string; name?: string };
   drivers?: any[];
 }
 
-function MapEvents() {
-  const map = useMap();
-  useEffect(() => {
-    setTimeout(() => { map.invalidateSize(); }, 400);
-  }, [map]);
-  return null;
-}
-
-function FitBounds({ pickup, destination, drivers }: MapProps) {
-  const map = useMap();
-  useEffect(() => {
-    const pLat = parseFloat(pickup.lat);
-    const pLon = parseFloat(pickup.lon);
-    const dLat = parseFloat(destination.lat);
-    const dLon = parseFloat(destination.lon);
-
-    if (!isNaN(pLat) && !isNaN(pLon) && !isNaN(dLat) && !isNaN(dLon)) {
-      const bounds = L.latLngBounds([pLat, pLon], [dLat, dLon]);
-      drivers?.forEach(d => {
-        const lat = parseFloat(d.lat);
-        const lon = parseFloat(d.lon);
-        if (!isNaN(lat) && !isNaN(lon)) bounds.extend([lat, lon]);
-      });
-      map.fitBounds(bounds, { padding: [50, 50], animate: true });
-    }
-  }, [pickup, destination, drivers, map]);
-  return null;
-}
-
 export default function MapView({ pickup, destination, drivers = [] }: MapProps) {
-  const [route, setRoute] = useState<[number, number][]>([]);
+  const mapInstance = useRef<any>(null);
+  
+  // Refs pour les marqueurs
+  const routeMarkersRef = useRef<{ pickup: any; dest: any }>({ pickup: null, dest: null });
+  const driverMarkersRef = useRef<Map<string, any>>(new Map());
 
+  const isValidCoord = (point: { lat: string; lon: string }) => {
+    const lat = parseFloat(point.lat);
+    const lon = parseFloat(point.lon);
+    return !isNaN(lat) && !isNaN(lon);
+  };
+
+  // --- EFFET 1 : INITIALISATION & ITINÉRAIRE ---
   useEffect(() => {
-    fixLeafletIcon();
-    const fetchRoute = async () => {
-      const pLat = parseFloat(pickup.lat);
-      const pLon = parseFloat(pickup.lon);
-      const dLat = parseFloat(destination.lat);
-      const dLon = parseFloat(destination.lon);
+    let isMounted = true; // Drapeau pour savoir si le composant est vivant
+    let routeTimer: NodeJS.Timeout;
 
-      if (isNaN(pLat) || isNaN(dLat)) return;
-
-      try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${pLon},${pLat};${dLon},${dLat}?overview=full&geometries=geojson`;
-        const response = await fetch(url);
-        const data = await response.json();
-        if (data.routes && data.routes.length > 0) {
-          const coords = data.routes[0].geometry.coordinates.map((c: any) => [c[1], c[0]]);
-          setRoute(coords);
+    // 1. Initialiser la carte UNIQUEMENT si l'instance est vide
+    if (!mapInstance.current) {
+      // On vérifie que l'élément DOM existe bien avant
+      const container = document.getElementById('navigoo-map-container');
+      if (container) {
+        const defaultCenter: [number, number] = [4.05, 9.70];
+        try {
+          mapInstance.current = new NavigooMap('navigoo-map-container', {
+            center: defaultCenter,
+            zoom: 13,
+          });
+        } catch (err) {
+          console.error("Erreur init map:", err);
         }
-      } catch (error) { console.error("Routage error:", error); }
+      }
+    }
+
+    const map = mapInstance.current;
+    if (!map) return; // Sécurité si l'init a échoué
+
+    // 2. Ajout Point de Départ
+    if (isValidCoord(pickup)) {
+      // Si un marker existait déjà (cas rare de re-render rapide), on le supprime proprement
+      if (routeMarkersRef.current.pickup) {
+         try { routeMarkersRef.current.pickup.remove(); } catch(e){}
+      }
+      
+      const pickupData: PointOfInterestData = {
+        id: 'pickup-point',
+        coords: [parseFloat(pickup.lat), parseFloat(pickup.lon)],
+        name: pickup.name || 'Départ',
+        category: 'Pickup',
+        description: 'Point de départ',
+      };
+      routeMarkersRef.current.pickup = map.addPointOfInterest(pickupData);
+    }
+
+    // 3. Ajout Destination
+    if (isValidCoord(destination)) {
+      if (routeMarkersRef.current.dest) {
+         try { routeMarkersRef.current.dest.remove(); } catch(e){}
+      }
+
+      const destData: PointOfInterestData = {
+        id: 'dest-point',
+        coords: [parseFloat(destination.lat), parseFloat(destination.lon)],
+        name: destination.name || 'Arrivée',
+        category: 'Destination',
+        description: 'Destination',
+      };
+      routeMarkersRef.current.dest = map.addPointOfInterest(destData);
+    }
+
+    // 4. Tracé de la route avec DÉLAI DE SÉCURITÉ
+    // Le setTimeout permet au moteur Leaflet de finir son rendu interne avant de tracer
+    if (routeMarkersRef.current.pickup && routeMarkersRef.current.dest) {
+      routeTimer = setTimeout(() => {
+        // On vérifie que le composant est toujours monté et que la map existe
+        if (isMounted && mapInstance.current) {
+          try {
+            mapInstance.current.showRoute(
+              routeMarkersRef.current.pickup, 
+              routeMarkersRef.current.dest
+            );
+          } catch (e) {
+            console.warn("Erreur Navigoo Route ignorée:", e);
+          }
+        }
+      }, 200); // 200ms de délai suffisent pour stabiliser le DOM
+    }
+
+    // CLEANUP : Quand le composant est détruit
+    return () => {
+      isMounted = false;
+      if (routeTimer) clearTimeout(routeTimer);
+      
+      // On ne détruit pas forcément mapInstance.current ici car Navigoo n'a pas de méthode destroy() documentée,
+      // mais on nettoie les marqueurs pour éviter les fuites de mémoire.
+      routeMarkersRef.current = { pickup: null, dest: null };
     };
-    fetchRoute();
-  }, [pickup, destination]);
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pickup.lat, pickup.lon, destination.lat, destination.lon]);
+
+
+  // --- EFFET 2 : GESTION DES CHAUFFEURS ---
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!map) return;
+
+    const currentIds = new Set(drivers.map((d: any) => d.id));
+
+    // Cleanup anciens chauffeurs
+    driverMarkersRef.current.forEach((marker, id) => {
+      if (!currentIds.has(id)) {
+        try { marker.remove(); } catch(e) {}
+        driverMarkersRef.current.delete(id);
+      }
+    });
+
+    // Ajout/Update
+    drivers.forEach((driver: any) => {
+      if (isValidCoord(driver)) {
+        const coords: [number, number] = [parseFloat(driver.lat), parseFloat(driver.lon)];
+        const existingMarker = driverMarkersRef.current.get(driver.id);
+
+        if (existingMarker) {
+          existingMarker.setLatLng(coords);
+        } else {
+          const driverData: PointOfInterestData = {
+            id: driver.id,
+            coords: coords,
+            name: driver.name || 'Chauffeur',
+            category: 'Driver',
+            description: `Chauffeur ${driver.name}`,
+          };
+          const newMarker = map.addPointOfInterest(driverData);
+          driverMarkersRef.current.set(driver.id, newMarker);
+        }
+      }
+    });
+  }, [drivers]);
 
   return (
-    <div className="h-full w-full bg-slate-200">
-      <MapContainer center={[3.84, 11.50]} zoom={13} scrollWheelZoom={true} className="h-full w-full" zoomControl={false}>
-        <TileLayer
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
-          attribution='&copy; Esri'
-        />
-        
-        <MapEvents />
-
-        {/* MARQUEUR DEPART */}
-        {!isNaN(parseFloat(pickup.lat)) && !isNaN(parseFloat(pickup.lon)) && (
-          <Marker position={[parseFloat(pickup.lat), parseFloat(pickup.lon)]} icon={L.divIcon({
-            className: '',
-            html: `<div class="w-4 h-4 bg-orange-btn rounded-full border-2 border-white shadow-lg ring-4 ring-orange-500/20"></div>`,
-            iconSize: [16, 16], iconAnchor: [8, 8]
-          })} />
-        )}
-        
-        {/* MARQUEUR ARRIVEE */}
-        {!isNaN(parseFloat(destination.lat)) && !isNaN(parseFloat(destination.lon)) && (
-          <Marker position={[parseFloat(destination.lat), parseFloat(destination.lon)]} icon={L.divIcon({
-            className: '',
-            html: `<div class="w-6 h-6 bg-bleu-nuit rounded-full border-2 border-white shadow-lg flex items-center justify-center text-[10px] text-white font-black italic">R</div>`,
-            iconSize: [24, 24], iconAnchor: [12, 12]
-          })} />
-        )}
-
-        {/* MARQUEURS CHAUFFEURS (FAKE) SÉCURISÉS */}
-        {drivers.filter(d => !isNaN(parseFloat(d.lat)) && !isNaN(parseFloat(d.lon))).map((driver, idx) => (
-          <Marker 
-            key={driver.id || idx} 
-            position={[parseFloat(driver.lat), parseFloat(driver.lon)]}
-            icon={L.divIcon({
-              className: '',
-              html: `<div class="w-10 h-10 bg-white rounded-xl shadow-2xl flex items-center justify-center border-2 border-orange-btn transition-all hover:scale-110">
-                       <div class="text-orange-btn">
-                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9C2 11.3 2 11.7 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
-                       </div>
-                     </div>`,
-              iconSize: [40, 40], iconAnchor: [20, 20]
-            })}
-          >
-            <Tooltip direction="top" offset={[0, -20]} opacity={1}>
-              <span className="font-black text-[10px] uppercase tracking-tight text-bleu-nuit">{driver.name}</span>
-            </Tooltip>
-          </Marker>
-        ))}
-
-        {route.length > 0 && <Polyline positions={route} color="#FF8C00" weight={6} opacity={1} lineCap="round" lineJoin="round" />}
-
-        <FitBounds pickup={pickup} destination={destination} drivers={drivers} />
-      </MapContainer>
+    <div className="h-full w-full relative">
+       <div id="navigoo-map-container" style={{ height: '100%', width: '100%', borderRadius: 'inherit' }} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client"
 import Link from 'next/link';
-import { Sun, Moon, LogOut, Menu, X, ShieldAlert } from 'lucide-react';
+import { Sun, Moon, LogOut, Menu, X, ShieldAlert, Bell } from 'lucide-react';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const Navbar = ({ t, lang, setLang, theme, setTheme, user, handleLogout, isMenuOpen, setIsMenuOpen }: any) => {
@@ -37,13 +37,26 @@ export const Navbar = ({ t, lang, setLang, theme, setTheme, user, handleLogout, 
             </Link>
           </div>
         ) : (
-          <div className="flex items-center gap-3 bg-foreground/5 px-4 py-2 rounded-full border border-foreground/5 ml-4">
-            <div className="w-8 h-8 rounded-full bg-orange-btn flex items-center justify-center text-white font-black text-xs">{user.name[0]}</div>
-            <div className="flex flex-col -space-y-1">
-               <span className="text-[11px] font-black text-foreground">{user.name}</span>
-               <span className="text-[9px] font-bold text-orange-btn uppercase">{user.role}</span>
-            </div>
-            <button onClick={handleLogout} className="text-foreground/20 hover:text-orange-btn ml-2 transition-colors"><LogOut size={16}/></button>
+          <div className="flex items-center gap-3 ml-4">
+            
+            {/* Bouton Notification Rapide */}
+            <Link href="/notifications" className="w-10 h-10 rounded-full bg-foreground/5 flex items-center justify-center text-foreground/60 hover:bg-orange-btn hover:text-white transition-all relative">
+              <Bell size={18} />
+              <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border border-background"></span>
+            </Link>
+
+            {/* Menu Utilisateur Dropdown Simple (ou lien direct vers profil si on veut faire simple) */}
+            <Link href="/profile" className="flex items-center gap-3 bg-foreground/5 pl-2 pr-4 py-1.5 rounded-full border border-foreground/5 hover:bg-foreground/10 transition-all group">
+              <div className="w-8 h-8 rounded-full bg-orange-btn flex items-center justify-center text-white font-black text-xs group-hover:scale-110 transition-transform">{user.name[0]}</div>
+              <div className="hidden sm:flex flex-col -space-y-1 text-left">
+                 <span className="text-[11px] font-black text-foreground">{user.name}</span>
+                 <span className="text-[9px] font-bold text-orange-btn uppercase">{user.role}</span>
+              </div>
+            </Link>
+            
+            <button onClick={handleLogout} className="w-10 h-10 rounded-full bg-foreground/5 flex items-center justify-center text-foreground/40 hover:text-red-500 transition-colors" title="Déconnexion">
+              <LogOut size={18}/>
+            </button>
           </div>
         )}
 

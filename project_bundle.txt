@@ -26,7 +26,7 @@ echo "Génération du bundle dans $OUTPUT_FILE..."
 
 # Liste des fichiers à exclure (regex)
 # On exclut les dossiers de build, les secrets, les images et les lockfiles
-EXCLUDE_PATTERN="node_modules|\.next|\.git|package-lock\.json|yarn\.lock|\.env|dist|\.cache|\.ico|\.png|\.jpg|fonts|public|mfe-client"
+EXCLUDE_PATTERN="node_modules|\.next|\.git|package-lock\.json|yarn\.lock|\.env|dist|\.cache|\.ico|\.png|\.jpg|fonts|public|mfe-client|LICENSE|project_bundle\.txt"
 
 # Parcourir les fichiers
 # On cherche les fichiers textes (ts, tsx, js, jsx, json, css, md, etc.)
@@ -40,32 +40,6 @@ find . -type f -not -path '*/.*' | grep -vE "$EXCLUDE_PATTERN" | while read -r f
 done
 
 echo "Terminé ! Vous pouvez envoyer $OUTPUT_FILE à l'IA."
-
-
-================================================
-FILE: ./LICENSE
-================================================
-MIT License
-
-Copyright (c) 2025 JORDAN OUENDEU
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 
 
 ================================================
@@ -178,7 +152,7 @@ FILE: ./src/dictionaries/fr.json
     "home": "Accueil",
     "features": "Avantages",
     "howItWorks": "Comment ça marche",
-    "calculator": "Calculateur",
+    "ride": "Rechercher un trajet",
     "help": "Aide",
     "login": "Connexion",
     "register": "Inscription",
@@ -205,7 +179,9 @@ FILE: ./src/dictionaries/fr.json
     "waitingDriver": "Confirmation du chauffeur...",
     "rideStarted": "Course en cours !",
     "finishRide": "TERMINER LA COURSE",
-    "tabRide": "Course"
+    "tabRide": "Course",
+    "rideCompleted": "Course terminée avec succès !",
+    "backHome": "Retour à l'accueil"
   },
   "features": {
     "tag": "Pourquoi Ride&Go ?",
@@ -228,7 +204,7 @@ FILE: ./src/dictionaries/fr.json
   },
   "appPromo": {
     "title": "Ride&Go dans votre poche",
-    "subtitle": "Téléchargez l'application mobile pour une expérience encore plus fluide et un suivi en temps réel.",
+    "subtitle": "Téléchargez l'application mobile pour une expérience encore plus fluide et un suivi en temps réel sur carte.",
     "download": "Télécharger l'app"
   },
   "testimonials": {
@@ -244,31 +220,6 @@ FILE: ./src/dictionaries/fr.json
     "support": "Support 24/7",
     "vehicles": "Véhicules Vérifiés"
   },
-  "auth": {
-    "loginTitle": "Bon retour !",
-    "loginSubtitle": "Connectez-vous pour accéder à votre espace.",
-    "registerTitle": "Rejoignez Ride&Go",
-    "registerDriverTitle": "Devenir Chauffeur",
-    "registerSubtitle": "Créez un compte pour commencer l'aventure.",
-    "fullName": "Nom complet",
-    "email": "Email",
-    "password": "Mot de passe",
-    "btnLogin": "Se connecter",
-    "btnRegister": "S'inscrire",
-    "asDriver": "Mode Chauffeur",
-    "asClient": "Mode Client",
-    "noAccount": "Pas encore de compte ?",
-    "alreadyAccount": "Déjà inscrit ?",
-    "backHome": "Retour à l'accueil",
-    "error": "Identifiants invalides",
-    "mockInfo": "Comptes démo : client@ridego.com, driver@ridego.com, superadmin@ridego.com"
-  },
-  "footer": {
-    "policy": "Politique",
-    "terms": "Conditions",
-    "contact": "Contact",
-    "rights": "Tous droits réservés. ENSPY 2025."
-  },
   "driver": {
     "welcome": "Espace Chauffeur",
     "statusOnline": "En ligne",
@@ -280,6 +231,8 @@ FILE: ./src/dictionaries/fr.json
     "viewClientMap": "Localisation du client",
     "price": "Prix proposé",
     "waitingSelection": "En attente du client...",
+    "rideFinished": "COURSE TERMINÉE",
+    "backToRadar": "RETOURNER AU RADAR",
     "tabs": {
       "dashboard": "Activités",
       "history": "Historique",
@@ -310,83 +263,6 @@ FILE: ./src/dictionaries/fr.json
     "chartRevenue": "Revenus (FCFA)",
     "addSuccess": "Nouvel administrateur ajouté avec succès !",
     "passDefault": "Le mot de passe par défaut sera identique à l'email."
-  }
-}
-
-
-================================================
-FILE: ./src/dictionaries/en.json
-================================================
-{
-  "nav": {
-    "home": "Accueil",
-    "features": "Avantages",
-    "howItWorks": "Comment ça marche",
-    "calculator": "Calculateur",
-    "help": "Aide",
-    "login": "Connexion",
-    "register": "Inscription",
-    "driver": "Devenir Chauffeur",
-    "logout": "Déconnexion",
-    "dashboard": "Dashboard",
-    "admin": "Administration"
-  },
-  "hero": {
-    "title": "Bougez en toute",
-    "highlight": "liberté",
-    "subtitle": "Le premier service de transport qui vous laisse fixer votre propre prix. Sûr, local et fiable.",
-    "from": "Point de départ",
-    "to": "Destination",
-    "placeholderFrom": "Ex: Akwa, Douala",
-    "placeholderTo": "Où allez-vous ?",
-    "btnSearch": "ESTIMER LE PRIX",
-    "calculating": "Estimation...",
-    "recommendedPrice": "Prix recommandé",
-    "yourPrice": "Votre offre",
-    "publishOffer": "PUBLIER MON OFFRE",
-    "findingDrivers": "Recherche de chauffeurs...",
-    "selectDriver": "Sélectionner",
-    "waitingDriver": "Confirmation du chauffeur...",
-    "rideStarted": "Course en cours !",
-    "finishRide": "TERMINER LA COURSE",
-    "tabRide": "Course"
-  },
-  "features": {
-    "tag": "Pourquoi Ride&Go ?",
-    "title": "La révolution du transport urbain",
-    "priceTitle": "Prix Équitable",
-    "priceDesc": "Pas d'algorithme caché. Vous proposez, le chauffeur accepte ou contre-propose.",
-    "safetyTitle": "Sécurité Maximale",
-    "safetyDesc": "Tous nos chauffeurs sont vérifiés par les syndicats locaux et suivis par GPS.",
-    "speedTitle": "Rapidité",
-    "speedDesc": "Trouvez un véhicule en moins de 3 minutes dans les grandes métropoles."
-  },
-  "howItWorks": {
-    "title": "Commander en 3 étapes",
-    "step1": "Simulez votre trajet",
-    "step1Desc": "Entrez vos adresses pour obtenir une estimation tarifaire juste.",
-    "step2": "Fixez votre prix",
-    "step2Desc": "Publiez votre offre et recevez les propositions des chauffeurs autour de vous.",
-    "step3": "Voyagez sereinement",
-    "step3Desc": "Sélectionnez votre chauffeur selon sa note et son véhicule, puis partez !"
-  },
-  "appPromo": {
-    "title": "Ride&Go dans votre poche",
-    "subtitle": "Téléchargez l'application mobile pour une expérience encore plus fluide et un suivi en temps réel.",
-    "download": "Télécharger l'app"
-  },
-  "testimonials": {
-    "title": "Ils nous font confiance",
-    "user1": "Grâce à Ride&Go, je maîtrise enfin mon budget transport mensuel à Yaoundé.",
-    "user2": "La sécurité est au top. Je sais exactement qui vient me chercher.",
-    "client": "Client régulier",
-    "student": "Étudiante"
-  },
-  "values": {
-    "safety": "Sûreté Garantie",
-    "price": "Prix Négociables",
-    "support": "Support 24/7",
-    "vehicles": "Véhicules Vérifiés"
   },
   "auth": {
     "loginTitle": "Bon retour !",
@@ -412,6 +288,85 @@ FILE: ./src/dictionaries/en.json
     "terms": "Conditions",
     "contact": "Contact",
     "rights": "Tous droits réservés. ENSPY 2025."
+  }
+}
+
+
+================================================
+FILE: ./src/dictionaries/en.json
+================================================
+{
+  "nav": {
+    "home": "Home",
+    "features": "Benefits",
+    "howItWorks": "How it works",
+    "ride": "Find a Ride",
+    "help": "Help",
+    "login": "Login",
+    "register": "Register",
+    "driver": "Become a Driver",
+    "logout": "Logout",
+    "dashboard": "Dashboard",
+    "admin": "Admin"
+  },
+  "hero": {
+    "title": "Move with total",
+    "highlight": "freedom",
+    "subtitle": "The first transport service that lets you set your own price. Safe, local, and reliable.",
+    "from": "Pickup point",
+    "to": "Destination",
+    "placeholderFrom": "e.g. Akwa, Douala",
+    "placeholderTo": "Where are you going?",
+    "btnSearch": "ESTIMATE PRICE",
+    "calculating": "Estimating...",
+    "recommendedPrice": "Recommended price",
+    "yourPrice": "Your offer",
+    "publishOffer": "PUBLISH MY OFFER",
+    "findingDrivers": "Finding drivers...",
+    "selectDriver": "Select",
+    "waitingDriver": "Driver confirming...",
+    "rideStarted": "Ride in progress!",
+    "finishRide": "FINISH RIDE",
+    "tabRide": "Ride",
+    "rideCompleted": "Ride completed successfully!",
+    "backHome": "Back to Home"
+  },
+  "features": {
+    "tag": "Why Ride&Go?",
+    "title": "The urban transport revolution",
+    "priceTitle": "Fair Price",
+    "priceDesc": "No hidden algorithm. You propose, the driver accepts or counter-offers.",
+    "safetyTitle": "Maximum Safety",
+    "safetyDesc": "All our drivers are verified by local unions and GPS tracked.",
+    "speedTitle": "Speed",
+    "speedDesc": "Find a vehicle in less than 3 minutes in major cities."
+  },
+  "howItWorks": {
+    "title": "Order in 3 steps",
+    "step1": "Simulate your trip",
+    "step1Desc": "Enter your addresses to get a fair price estimate.",
+    "step2": "Set your price",
+    "step2Desc": "Publish your offer and receive proposals from nearby drivers.",
+    "step3": "Travel peacefully",
+    "step3Desc": "Select your driver based on rating and vehicle, then go!"
+  },
+  "appPromo": {
+    "title": "Ride&Go in your pocket",
+    "subtitle": "Download the mobile app for an even smoother experience and real-time map tracking.",
+    "download": "Download App"
+  },
+  "testimonials": {
+    "title": "They trust us",
+    "user1": "Thanks to Ride&Go, I finally control my monthly transport budget in Yaoundé.",
+    "user2": "Safety is top-notch. I know exactly who is picking me up.",
+    "client": "Regular Customer",
+    "student": "Student"
+  },
+  "values": {
+    "safety": "Guaranteed Safety",
+    "price": "Negotiable Prices",
+    "support": "24/7 Support",
+    "vehicles": "Verified Vehicles"
   },
   "driver": {
     "welcome": "Driver Space",
@@ -424,6 +379,8 @@ FILE: ./src/dictionaries/en.json
     "viewClientMap": "Client Location",
     "price": "Offered Price",
     "waitingSelection": "Waiting for client...",
+    "rideFinished": "RIDE FINISHED",
+    "backToRadar": "BACK TO RADAR",
     "tabs": {
       "dashboard": "Activity",
       "history": "History",
@@ -454,6 +411,31 @@ FILE: ./src/dictionaries/en.json
     "chartRevenue": "Revenue (FCFA)",
     "addSuccess": "New administrator added successfully!",
     "passDefault": "Default password will be the same as the email."
+  },
+  "auth": {
+    "loginTitle": "Welcome back!",
+    "loginSubtitle": "Login to access your workspace.",
+    "registerTitle": "Join Ride&Go",
+    "registerDriverTitle": "Become a Driver",
+    "registerSubtitle": "Create an account to start.",
+    "fullName": "Full Name",
+    "email": "Email",
+    "password": "Password",
+    "btnLogin": "Login",
+    "btnRegister": "Register",
+    "asDriver": "Driver Mode",
+    "asClient": "Client Mode",
+    "noAccount": "No account yet?",
+    "alreadyAccount": "Already registered?",
+    "backHome": "Back Home",
+    "error": "Invalid credentials",
+    "mockInfo": "Demo accounts: client@ridego.com, driver@ridego.com, superadmin@ridego.com"
+  },
+  "footer": {
+    "policy": "Policy",
+    "terms": "Terms",
+    "contact": "Contact",
+    "rights": "All rights reserved. ENSPY 2025."
   }
 }
 
@@ -474,10 +456,10 @@ export function ThemeProvider({ children, ...props }: React.ComponentProps<typeo
 FILE: ./src/components/layout/Navbar.tsx
 ================================================
 "use client"
-import React from 'react';
 import Link from 'next/link';
-import { HelpCircle, ChevronDown, Sun, Moon, User, LogOut, Menu, X, ShieldAlert } from 'lucide-react';
+import { Sun, Moon, LogOut, Menu, X, ShieldAlert } from 'lucide-react';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const Navbar = ({ t, lang, setLang, theme, setTheme, user, handleLogout, isMenuOpen, setIsMenuOpen }: any) => {
   return (
     <nav className="flex items-center justify-between px-6 md:px-12 py-5 bg-background/80 backdrop-blur-md border-b border-foreground/5 sticky top-0 z-50">
@@ -488,7 +470,7 @@ export const Navbar = ({ t, lang, setLang, theme, setTheme, user, handleLogout, 
       
       <div className="hidden lg:flex items-center gap-8 text-[14px] font-black uppercase tracking-widest text-foreground/60">
         <Link href="/" className="hover:text-orange-btn transition-colors">{t.nav.home}</Link>
-        <a href="#" className="hover:text-orange-btn transition-colors">{t.nav.calculator}</a>
+        <a href="#" className="hover:text-orange-btn transition-colors">{t.nav.ride}</a>
         {user?.role === 'ADMIN' && (
            <Link href="/admin/dashboard" className="text-orange-btn flex items-center gap-1"><ShieldAlert size={14}/> {t.nav.admin}</Link>
         )}
@@ -535,8 +517,8 @@ export const Navbar = ({ t, lang, setLang, theme, setTheme, user, handleLogout, 
 FILE: ./src/components/layout/Footer.tsx
 ================================================
 "use client"
-import React from 'react';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const Footer = ({ t }: { t: any }) => {
   return (
     <footer className="py-16 border-t border-foreground/5 text-center text-foreground/40 font-medium px-6">
@@ -554,6 +536,7 @@ export const Footer = ({ t }: { t: any }) => {
 ================================================
 FILE: ./src/components/home/MobileMenu.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React from 'react';
 import Link from 'next/link';
@@ -593,6 +576,7 @@ export const MobileMenu = ({ t, user, handleLogout }: MobileMenuProps) => {
 ================================================
 FILE: ./src/components/home/LocationInput.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Loader2, Search } from 'lucide-react';
@@ -645,7 +629,7 @@ export const LocationInput = ({ placeholder, icon, onSelect, value }: Props) => 
       } finally {
         setIsLoading(false);
       }
-    }, 500); // Attend 500ms après la dernière frappe
+    }, 50); // Attend 500ms après la dernière frappe
 
     return () => clearTimeout(timer);
   }, [query]);
@@ -704,10 +688,10 @@ export const LocationInput = ({ placeholder, icon, onSelect, value }: Props) => 
 FILE: ./src/components/home/ServicesSection.tsx
 ================================================
 "use client"
-import React from 'react';
 import { motion } from 'framer-motion';
 import { Car, Bus, Key } from 'lucide-react';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const ServicesSection = ({ t }: { t: any }) => {
   // On utilise une vérification de sécurité pour éviter les crashs si t.services est manquant
   if (!t.services) return null;
@@ -745,9 +729,10 @@ export const ServicesSection = ({ t }: { t: any }) => {
 ================================================
 FILE: ./src/components/home/MapView.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Polyline, useMap, Tooltip } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { fixLeafletIcon } from '@/lib/leaflet-fix';
 import L from 'leaflet';
@@ -755,116 +740,116 @@ import L from 'leaflet';
 interface MapProps {
   pickup: { lat: string; lon: string };
   destination: { lat: string; lon: string };
+  drivers?: any[];
 }
 
-// 1. Force la carte à recalculer sa taille et à charger les tuiles immédiatement
 function MapEvents() {
   const map = useMap();
   useEffect(() => {
-    setTimeout(() => {
-      map.invalidateSize();
-    }, 400); // Délai pour laisser l'animation CSS se terminer
+    setTimeout(() => { map.invalidateSize(); }, 400);
   }, [map]);
   return null;
 }
 
-// 2. Recentrage automatique sur le trajet
-function FitBounds({ pickup, destination }: MapProps) {
+function FitBounds({ pickup, destination, drivers }: MapProps) {
   const map = useMap();
   useEffect(() => {
-    if (pickup.lat && destination.lat) {
-      const bounds = L.latLngBounds(
-        [parseFloat(pickup.lat), parseFloat(pickup.lon)],
-        [parseFloat(destination.lat), parseFloat(destination.lon)]
-      );
+    const pLat = parseFloat(pickup.lat);
+    const pLon = parseFloat(pickup.lon);
+    const dLat = parseFloat(destination.lat);
+    const dLon = parseFloat(destination.lon);
+
+    if (!isNaN(pLat) && !isNaN(pLon) && !isNaN(dLat) && !isNaN(dLon)) {
+      const bounds = L.latLngBounds([pLat, pLon], [dLat, dLon]);
+      drivers?.forEach(d => {
+        const lat = parseFloat(d.lat);
+        const lon = parseFloat(d.lon);
+        if (!isNaN(lat) && !isNaN(lon)) bounds.extend([lat, lon]);
+      });
       map.fitBounds(bounds, { padding: [50, 50], animate: true });
     }
-  }, [pickup, destination, map]);
+  }, [pickup, destination, drivers, map]);
   return null;
 }
 
-export default function MapView({ pickup, destination }: MapProps) {
+export default function MapView({ pickup, destination, drivers = [] }: MapProps) {
   const [route, setRoute] = useState<[number, number][]>([]);
 
   useEffect(() => {
     fixLeafletIcon();
-    
     const fetchRoute = async () => {
-      if (!pickup.lat || !destination.lat) return;
+      const pLat = parseFloat(pickup.lat);
+      const pLon = parseFloat(pickup.lon);
+      const dLat = parseFloat(destination.lat);
+      const dLon = parseFloat(destination.lon);
+
+      if (isNaN(pLat) || isNaN(dLat)) return;
+
       try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${pickup.lon},${pickup.lat};${destination.lon},${destination.lat}?overview=full&geometries=geojson`;
+        const url = `https://router.project-osrm.org/route/v1/driving/${pLon},${pLat};${dLon},${dLat}?overview=full&geometries=geojson`;
         const response = await fetch(url);
         const data = await response.json();
-        
         if (data.routes && data.routes.length > 0) {
           const coords = data.routes[0].geometry.coordinates.map((c: any) => [c[1], c[0]]);
           setRoute(coords);
         }
-      } catch (error) {
-        console.error("Erreur routage:", error);
-      }
+      } catch (error) { console.error("Routage error:", error); }
     };
-
     fetchRoute();
   }, [pickup, destination]);
 
   return (
     <div className="h-full w-full bg-slate-200">
-      <MapContainer 
-        center={[3.848, 11.502]} // Yaoundé
-        zoom={13} 
-        scrollWheelZoom={true}
-        className="h-full w-full"
-        zoomControl={false}
-      >
-        {/* 
-            SERVEUR ESRI WORLD STREET MAP :
-            C'est le plus rapide et le plus net pour les zones urbaines en Afrique.
-            Il affiche les quartiers et les noms de rues très clairement.
-        */}
+      <MapContainer center={[3.84, 11.50]} zoom={13} scrollWheelZoom={true} className="h-full w-full" zoomControl={false}>
         <TileLayer
           url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
-          attribution='&copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ'
+          attribution='&copy; Esri'
         />
         
         <MapEvents />
 
-        {pickup.lat && (
-          <Marker 
-            position={[parseFloat(pickup.lat), parseFloat(pickup.lon)]}
-            icon={L.divIcon({
-              className: '',
-              html: `<div class="w-4 h-4 bg-orange-btn rounded-full border-2 border-white shadow-lg ring-4 ring-orange-500/20"></div>`,
-              iconSize: [16, 16],
-              iconAnchor: [8, 8]
-            })}
-          />
+        {/* MARQUEUR DEPART */}
+        {!isNaN(parseFloat(pickup.lat)) && !isNaN(parseFloat(pickup.lon)) && (
+          <Marker position={[parseFloat(pickup.lat), parseFloat(pickup.lon)]} icon={L.divIcon({
+            className: '',
+            html: `<div class="w-4 h-4 bg-orange-btn rounded-full border-2 border-white shadow-lg ring-4 ring-orange-500/20"></div>`,
+            iconSize: [16, 16], iconAnchor: [8, 8]
+          })} />
         )}
         
-        {destination.lat && (
+        {/* MARQUEUR ARRIVEE */}
+        {!isNaN(parseFloat(destination.lat)) && !isNaN(parseFloat(destination.lon)) && (
+          <Marker position={[parseFloat(destination.lat), parseFloat(destination.lon)]} icon={L.divIcon({
+            className: '',
+            html: `<div class="w-6 h-6 bg-bleu-nuit rounded-full border-2 border-white shadow-lg flex items-center justify-center text-[10px] text-white font-black italic">R</div>`,
+            iconSize: [24, 24], iconAnchor: [12, 12]
+          })} />
+        )}
+
+        {/* MARQUEURS CHAUFFEURS (FAKE) SÉCURISÉS */}
+        {drivers.filter(d => !isNaN(parseFloat(d.lat)) && !isNaN(parseFloat(d.lon))).map((driver, idx) => (
           <Marker 
-            position={[parseFloat(destination.lat), parseFloat(destination.lon)]}
+            key={driver.id || idx} 
+            position={[parseFloat(driver.lat), parseFloat(driver.lon)]}
             icon={L.divIcon({
               className: '',
-              html: `<div class="w-6 h-6 bg-bleu-nuit rounded-full border-2 border-white shadow-lg flex items-center justify-center text-[10px] text-white font-black italic">R</div>`,
-              iconSize: [24, 24],
-              iconAnchor: [12, 12]
+              html: `<div class="w-10 h-10 bg-white rounded-xl shadow-2xl flex items-center justify-center border-2 border-orange-btn transition-all hover:scale-110">
+                       <div class="text-orange-btn">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9C2 11.3 2 11.7 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+                       </div>
+                     </div>`,
+              iconSize: [40, 40], iconAnchor: [20, 20]
             })}
-          />
-        )}
+          >
+            <Tooltip direction="top" offset={[0, -20]} opacity={1}>
+              <span className="font-black text-[10px] uppercase tracking-tight text-bleu-nuit">{driver.name}</span>
+            </Tooltip>
+          </Marker>
+        ))}
 
-        {route.length > 0 && (
-          <Polyline 
-            positions={route} 
-            color="#FF8C00" 
-            weight={6} 
-            opacity={1}
-            lineCap="round"
-            lineJoin="round"
-          />
-        )}
+        {route.length > 0 && <Polyline positions={route} color="#FF8C00" weight={6} opacity={1} lineCap="round" lineJoin="round" />}
 
-        <FitBounds pickup={pickup} destination={destination} />
+        <FitBounds pickup={pickup} destination={destination} drivers={drivers} />
       </MapContainer>
     </div>
   );
@@ -874,12 +859,13 @@ export default function MapView({ pickup, destination }: MapProps) {
 ================================================
 FILE: ./src/components/home/Hero.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { 
   MapPin, Navigation, CheckCircle2, Loader2, 
-  Minus, Plus, Star, Map as MapIcon 
+  Minus, Plus, Star, Map as MapIcon, Smartphone
 } from 'lucide-react';
 import { rideService } from '@/lib/rideService';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -891,13 +877,13 @@ const MapView = dynamic(() => import('./MapView'), {
   loading: () => (
     <div className="h-full w-full bg-foreground/5 animate-pulse flex flex-col items-center justify-center space-y-3 rounded-3xl">
       <Loader2 className="animate-spin text-orange-btn/20" size={40} />
-      <p className="text-[10px] font-black uppercase tracking-widest opacity-20">Chargement de la carte...</p>
+      <p className="text-[10px] font-black uppercase tracking-widest opacity-20 text-foreground">Chargement de la carte...</p>
     </div>
   )
 });
 
 export const Hero = ({ t, theme }: { t: any, theme: string | undefined }) => {
-  const [step, setStep] = useState(1); 
+  const [step, setStep] = useState(1); // 1: Search, 1.5: Loading, 2: Price, 3: Drivers, 4: Tracking, 5: Success
   const [pickup, setPickup] = useState({ name: '', lat: '', lon: '' });
   const [destination, setDestination] = useState({ name: '', lat: '', lon: '' });
   const [price, setPrice] = useState(500);
@@ -912,8 +898,8 @@ export const Hero = ({ t, theme }: { t: any, theme: string | undefined }) => {
           setCurrentRide(updated);
           // Si le chauffeur a confirmé (ACCEPTED), on passe au tracking
           if (step === 3 && updated.status === 'ACCEPTED') setStep(4);
-          // Si la course est finie
-          if (updated.status === 'COMPLETED') { setCurrentRide(null); setStep(1); }
+          // Si le chauffeur ou le client termine la course depuis le service
+          if (updated.status === 'COMPLETED' && step === 4) setStep(5);
         }
       }, 1500);
       return () => clearInterval(interval);
@@ -922,7 +908,7 @@ export const Hero = ({ t, theme }: { t: any, theme: string | undefined }) => {
 
   const handleEstimate = () => {
     if (pickup.name && destination.name) {
-      setStep(1.5); // Écran de chargement
+      setStep(1.5); 
       // Simule le temps de calcul du prix pendant que la carte charge l'itinéraire
       setTimeout(() => setStep(2), 3000);
     }
@@ -931,13 +917,15 @@ export const Hero = ({ t, theme }: { t: any, theme: string | undefined }) => {
   const handlePublish = async () => {
     const stored = localStorage.getItem('user');
     const user = stored ? JSON.parse(stored) : { id: "guest", name: "Client" };
-    const ride = await rideService.createRide(user.id, user.name, pickup.name, destination.name, price);
+    // On passe pickup pour que le service puisse placer les chauffeurs autour du client
+    const ride = await rideService.createRide(user.id, user.name, pickup.name, destination.name, price, pickup);
     setCurrentRide(ride);
     setStep(3);
   };
 
   const handleSelectDriver = async (driverId: string) => {
     await rideService.selectDriver(currentRide.id, driverId);
+    // On reste au step 3, l'UI affichera le loader de confirmation grâce au polling
   };
 
   const handleFinishRide = async () => {
@@ -950,6 +938,7 @@ export const Hero = ({ t, theme }: { t: any, theme: string | undefined }) => {
     setStep(1);
     setPickup({ name: '', lat: '', lon: '' });
     setDestination({ name: '', lat: '', lon: '' });
+    setPrice(500);
   };
 
   return (
@@ -1000,13 +989,14 @@ export const Hero = ({ t, theme }: { t: any, theme: string | undefined }) => {
           {(step >= 1.5 && step <= 3) && (
             <motion.div key="split-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch h-full w-full">
               
-              {/* CÔTÉ GAUCHE : LA CARTE (Tracé en rouge/orange) */}
+              {/* CÔTÉ GAUCHE : LA CARTE (Tracé + Driver positions) */}
               <div className="glass overflow-hidden h-[350px] lg:h-[550px] border-none shadow-2xl relative order-2 lg:order-1">
-                 <MapView pickup={pickup} destination={destination} />
-                 {/* Badge d'info sur le trajet */}
-                 <div className="absolute top-4 left-4 z-[400] glass px-4 py-2 border-none shadow-lg">
+                 {/* MapView reçoit maintenant la liste des propositions pour afficher les drivers fakes */}
+                 <MapView pickup={pickup} destination={destination} drivers={currentRide?.proposals || []} />
+                 
+                 <div className="absolute top-4 left-4 z-[400] glass px-4 py-2 border-none shadow-lg text-foreground">
                     <p className="text-[10px] font-black uppercase text-orange-btn tracking-widest leading-none">Itinéraire</p>
-                    <p className="text-xs font-bold mt-1">{pickup.name.split(',')[0]} → {destination.name.split(',')[0]}</p>
+                    <p className="text-xs font-bold mt-1 tracking-tight">{pickup.name.split(',')[0]} → {destination.name.split(',')[0]}</p>
                  </div>
               </div>
 
@@ -1018,50 +1008,51 @@ export const Hero = ({ t, theme }: { t: any, theme: string | undefined }) => {
                     <motion.div key="sub-loading" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="glass p-12 text-center shadow-2xl border-none">
                       <Loader2 className="animate-spin text-orange-btn mx-auto mb-6" size={56} />
                       <p className="text-2xl font-black uppercase tracking-tighter italic">{t.hero.calculating}</p>
-                      <p className="text-xs opacity-40 mt-3 font-bold uppercase tracking-widest">Analyse du trafic en temps réel...</p>
                     </motion.div>
                   )}
 
                   {/* SOUS-ÉTAPE 2 : NÉGOCIATION PRIX */}
                   {step === 2 && (
-                    <motion.div key="sub-price" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="glass p-10 shadow-2xl border-none space-y-8">
+                    <motion.div key="sub-price" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="glass p-10 shadow-2xl border-none space-y-8 text-foreground">
                       <div className="text-center space-y-2">
                         <h2 className="text-xl font-black uppercase tracking-widest opacity-40">{t.hero.recommendedPrice}</h2>
-                        <p className="text-6xl font-black text-orange-btn italic tracking-tighter">550 FCFA</p>
+                        <p className="text-6xl font-black text-orange-btn italic tracking-tighter">550 F</p>
                       </div>
                       
                       <div className="flex items-center justify-between bg-foreground/5 p-4 rounded-[32px] border border-foreground/5 shadow-inner">
-                        <button onClick={()=>setPrice(Math.max(100, price - 50))} className="w-14 h-14 bg-orange-btn text-white rounded-2xl shadow-lg flex items-center justify-center hover:scale-110 active:scale-90 transition-all"><Minus size={24}/></button>
+                        <button onClick={()=>setPrice(Math.max(100, price - 50))} className="w-14 h-14 bg-orange-btn text-white rounded-2xl shadow-lg flex items-center justify-center hover:scale-110 active:scale-90 transition-all font-black text-xl">－</button>
                         <div className="text-center">
-                           <span className="text-3xl font-black tracking-tighter">{price} FCFA</span>
-                           <p className="text-[10px] font-bold opacity-30 uppercase tracking-widest">Votre offre</p>
+                           <span className="text-3xl font-black tracking-tighter">{price} F</span>
+                           <p className="text-[10px] font-bold opacity-30 uppercase tracking-widest">Offre</p>
                         </div>
-                        <button onClick={()=>setPrice(price + 50)} className="w-14 h-14 bg-orange-btn text-white rounded-2xl shadow-lg flex items-center justify-center hover:scale-110 active:scale-90 transition-all"><Plus size={24}/></button>
+                        <button onClick={()=>setPrice(price + 50)} className="w-14 h-14 bg-orange-btn text-white rounded-2xl shadow-lg flex items-center justify-center hover:scale-110 active:scale-90 transition-all font-black text-xl">＋</button>
                       </div>
 
                       <button onClick={handlePublish} className="w-full bg-orange-btn text-white py-6 rounded-[24px] font-black text-xl shadow-xl shadow-orange-btn/20 hover:scale-[1.02] active:scale-95 transition-all uppercase tracking-widest">
                         {t.hero.publishOffer}
                       </button>
                       
-                      <button onClick={()=>setStep(1)} className="w-full text-[10px] font-black opacity-20 hover:opacity-100 uppercase tracking-[0.3em] transition-opacity">Annuler la demande</button>
+                      <button onClick={()=>setStep(1)} className="w-full text-[10px] font-black opacity-20 hover:opacity-100 uppercase tracking-[0.3em] transition-opacity">Annuler</button>
                     </motion.div>
                   )}
 
                   {/* SOUS-ÉTAPE 3 : LISTE DES CHAUFFEURS PROPOSÉS */}
                   {step === 3 && (
                     <motion.div key="sub-drivers" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-4 h-full">
-                       <div className="glass p-6 border-none mb-4 flex items-center justify-between shadow-xl">
+                       <div className="glass p-6 border-none mb-4 flex items-center justify-between shadow-xl text-foreground">
                           <div className="flex items-center gap-4">
                              <div className="w-10 h-10 bg-orange-btn/20 rounded-full flex items-center justify-center"><Loader2 className="animate-spin text-orange-btn" size={20}/></div>
-                             <p className="font-black uppercase text-sm tracking-tight">{currentRide?.status === 'WAITING_CONFIRMATION' ? t.hero.waitingDriver : t.hero.findingDrivers}</p>
+                             <p className="font-black uppercase text-sm tracking-tight">
+                               {currentRide?.status === 'WAITING_CONFIRMATION' ? t.hero.waitingDriver : t.hero.findingDrivers}
+                             </p>
                           </div>
                           <span className="text-xl font-black text-orange-btn">{price} F</span>
                        </div>
 
                        <div className="space-y-3 max-h-[400px] overflow-y-auto no-scrollbar pr-1">
                           {currentRide?.proposals?.length === 0 && (
-                            <div className="p-12 glass border-none text-center opacity-30 italic font-bold">
-                              En attente des premières propositions...
+                            <div className="p-12 glass border-none text-center opacity-30 italic font-bold text-foreground">
+                              Attente des chauffeurs...
                             </div>
                           )}
                           {currentRide?.proposals?.map((driver:any) => (
@@ -1095,23 +1086,27 @@ export const Hero = ({ t, theme }: { t: any, theme: string | undefined }) => {
           {/* STEP 4 : TRACKING GPS COURSE ACTIVE */}
           {step === 4 && (
             <motion.div key="step4" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-2xl mx-auto glass p-8 shadow-2xl border-none">
-              <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center justify-between mb-8 text-foreground">
                 <div className="flex items-center gap-5 text-foreground">
                   <div className="w-16 h-16 bg-orange-btn rounded-3xl flex items-center justify-center text-white font-black text-3xl shadow-xl italic">R</div>
                   <div>
                     <h3 className="text-2xl font-black leading-tight">{t.hero.rideStarted}</h3>
-                    <p className="text-orange-btn font-black italic tracking-tighter text-lg">{currentRide.price} FCFA</p>
+                    <p className="text-orange-btn font-black italic tracking-tighter text-lg">{currentRide.price} F</p>
                   </div>
                 </div>
                 <div className="bg-green-500/10 text-green-500 px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border border-green-500/20 shadow-sm animate-pulse">LIVE TRACKING</div>
               </div>
               
               <div className="h-72 bg-foreground/5 rounded-[40px] mb-8 flex items-center justify-center relative overflow-hidden shadow-inner border border-foreground/5">
-                <MapView pickup={pickup} destination={destination} />
-                {/* Marqueur de voiture simulant le mouvement par-dessus Leaflet si besoin, ou utiliser le Marker du MapView */}
-                <div className="absolute top-4 right-4 z-[400] glass px-4 py-2 border-none">
-                   <p className="text-[10px] font-black text-orange-btn uppercase tracking-widest">Arrivée prévue</p>
-                   <p className="font-bold text-xs">8 min</p>
+                {/* On n'affiche plus qu'un seul driver sur la carte pendant le trajet : celui sélectionné */}
+                <MapView
+                  pickup={pickup} 
+                  destination={destination} 
+                  drivers={currentRide.proposals.filter((p:any) => p.id === currentRide.driverId)} 
+                />
+                <div className="absolute top-4 right-4 z-[400] glass px-4 py-2 border-none text-foreground">
+                   <p className="text-[10px] font-black text-orange-btn uppercase tracking-widest leading-none">Arrivée prévue</p>
+                   <p className="font-bold text-xs mt-1">8 min</p>
                 </div>
               </div>
 
@@ -1142,6 +1137,7 @@ export const Hero = ({ t, theme }: { t: any, theme: string | undefined }) => {
 ================================================
 FILE: ./src/app/register/page.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
@@ -1161,6 +1157,7 @@ function RegisterForm() {
   const [formData, setFormData] = useState({ fullName: '', email: '', password: '' });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (searchParams.get('role') === 'driver') setRole('DRIVER');
   }, [searchParams]);
 
@@ -1268,6 +1265,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ================================================
 FILE: ./src/app/login/page.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -1299,7 +1297,7 @@ export default function LoginPage() {
       <div className="hidden md:block md:w-1/2 relative">
         <div className="absolute inset-0 bg-orange-btn/20 mix-blend-multiply z-10" />
         <div className="absolute bottom-12 left-12 z-20 text-white max-w-md">
-          <h2 className="text-5xl font-black mb-4">L'Afrique en mouvement.</h2>
+          <h2 className="text-5xl font-black mb-4">L&apos;Afrique en mouvement.</h2>
           <p className="text-lg opacity-90">{t.hero.subtitle}</p>
         </div>
         <img src="/auth.png" alt="RideGo" className="w-full h-full object-cover" />
@@ -1352,13 +1350,13 @@ export default function LoginPage() {
 ================================================
 FILE: ./src/app/admin/dashboard/page.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { 
   Users, Car, TrendingUp, AlertTriangle, LogOut, 
-  ShieldCheck, Search, Filter, ShieldAlert, Plus, 
-  CheckCircle2, XCircle, ChevronRight, PieChart, 
+  ShieldCheck, Search, Filter, ShieldAlert, Plus,
   Mail, ShieldPlus, ArrowUpRight
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -1387,6 +1385,7 @@ export default function AdminDashboard() {
   const [newAdmin, setNewAdmin] = useState({ fullName: '', email: '' });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     const stored = localStorage.getItem('user');
     if (!stored || JSON.parse(stored).role !== 'ADMIN') {
@@ -1684,6 +1683,7 @@ body {
 ================================================
 FILE: ./src/app/driver/dashboard/page.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -1711,6 +1711,7 @@ export default function DriverDashboard() {
   const t = lang === 'fr' ? fr : en;
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     const stored = localStorage.getItem('user');
     if (!stored || JSON.parse(stored).role !== 'DRIVER') {
@@ -1996,7 +1997,7 @@ export default function DriverDashboard() {
                     
                     <div className="flex items-center gap-4 mb-10">
                        <ShieldCheck size={48} className="text-white/40" />
-                       <p className="text-sm leading-relaxed font-bold italic">Votre accès prioritaire au réseau Ride&Go est garanti jusqu'au 15/11/2025.</p>
+                       <p className="text-sm leading-relaxed font-bold italic">Votre accès prioritaire au réseau Ride&Go est garanti jusqu&apos;au 15/11/2025.</p>
                     </div>
 
                     <button className="w-full bg-white text-orange-btn py-5 rounded-2xl font-black shadow-2xl hover:scale-105 transition-all uppercase text-xs tracking-[0.3em]">
@@ -2063,6 +2064,7 @@ export default function DriverDashboard() {
 ================================================
 FILE: ./src/app/page.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
 import { useTheme } from 'next-themes';
@@ -2088,6 +2090,7 @@ export default function LandingPage() {
   const t = lang === 'fr' ? fr : en;
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     const savedUser = localStorage.getItem('user');
     if (savedUser) setUser(JSON.parse(savedUser));
@@ -2261,7 +2264,7 @@ export default function LandingPage() {
                 <div className="flex gap-1 mb-6 text-orange-btn">
                   {[1,2,3,4,5].map(star => <Star key={star} size={16} fill="currentColor"/>)}
                 </div>
-                <p className="text-xl font-medium italic mb-8 opacity-80 leading-relaxed text-foreground">"{testi.text}"</p>
+                <p className="text-xl font-medium italic mb-8 opacity-80 leading-relaxed text-foreground">&quot;{testi.text}&quot;</p>
                 <div className="flex items-center gap-4">
                    <div className="w-12 h-12 bg-orange-btn rounded-full flex items-center justify-center font-black text-white shadow-lg">{testi.author[0]}</div>
                    <div>
@@ -2362,7 +2365,7 @@ import { RideStatus } from '@/types';
 const RIDES_KEY = 'ride_go_rides_v2';
 
 export const rideService = {
-  createRide: async (passengerId: string, passengerName: string, from: string, to: string, price: number): Promise<any> => {
+  createRide: async (passengerId: string, passengerName: string, from: string, to: string, price: number, pickupCoords?: {lat: string, lon: string}): Promise<any> => {
     const rides = rideService.getAllRides();
     const newRide = {
       id: Math.random().toString(36).substr(2, 9),
@@ -2371,9 +2374,13 @@ export const rideService = {
       from,
       to,
       price,
-      status: 'SEARCHING',
+      status: 'SEARCHING' as RideStatus,
       proposals: [],
       driverId: null,
+      pickupCoords: {
+        lat: pickupCoords?.lat || "3.84",
+        lon: pickupCoords?.lon || "11.50"
+      },
       createdAt: new Date().toISOString(),
     };
     localStorage.setItem(RIDES_KEY, JSON.stringify([...rides, newRide]));
@@ -2395,9 +2402,25 @@ export const rideService = {
     const rides = rideService.getAllRides();
     const index = rides.findIndex(r => r.id === rideId);
     if (index !== -1) {
-      const alreadyProposed = rides[index].proposals.some((p: any) => p.id === driver.id);
+      const ride = rides[index];
+      const alreadyProposed = ride.proposals.some((p: any) => p.id === driver.id);
+      
       if (!alreadyProposed) {
-        rides[index].proposals.push({ ...driver, lat: 3.84, lng: 11.50 });
+        const baseLat = parseFloat(ride.pickupCoords?.lat || "3.84");
+        const baseLon = parseFloat(ride.pickupCoords?.lon || "11.50");
+        
+        // Sécurité contre les inputs vides qui génèrent du NaN
+        const safeLat = isNaN(baseLat) ? 3.84 : baseLat;
+        const safeLon = isNaN(baseLon) ? 11.50 : baseLon;
+
+        const randomLat = safeLat + (Math.random() - 0.5) * 0.02;
+        const randomLon = safeLon + (Math.random() - 0.5) * 0.02;
+
+        ride.proposals.push({ 
+          ...driver, 
+          lat: randomLat.toFixed(6), 
+          lon: randomLon.toFixed(6) 
+        });
         localStorage.setItem(RIDES_KEY, JSON.stringify(rides));
       }
     }
@@ -2435,19 +2458,12 @@ export const rideService = {
     }
   },
 
-  // Supprimer la course du radar après complétion mutuelle
   clearRide: (rideId: string) => {
     const rides = rideService.getAllRides();
     const filtered = rides.filter(r => r.id !== rideId);
     localStorage.setItem(RIDES_KEY, JSON.stringify(filtered));
   }
 };
-
-
-================================================
-FILE: ./project_bundle.txt
-================================================
-
 
 
 ================================================
@@ -2578,7 +2594,7 @@ FILE: ./next-env.d.ts
 ================================================
 /// <reference types="next" />
 /// <reference types="next/image-types/global" />
-import "./.next/types/routes.d.ts";
+import "./.next/dev/types/routes.d.ts";
 
 // NOTE: This file should not be edited
 // see https://nextjs.org/docs/app/api-reference/config/typescript for more information.

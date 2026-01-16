@@ -16,7 +16,7 @@ const MapView = dynamic(() => import('./MapView'), {
   loading: () => (
     <div className="h-full w-full bg-foreground/5 animate-pulse flex flex-col items-center justify-center space-y-3 rounded-3xl">
       <Loader2 className="animate-spin text-orange-btn/20" size={40} />
-      <p className="text-[10px] font-black uppercase tracking-widest opacity-20 text-foreground">Chargement de la carte...</p>
+      <p className="text-[10px] font-black uppercase tracking-widest opacity-20 text-foreground">Chargement de Navigoo...</p>
     </div>
   )
 });
