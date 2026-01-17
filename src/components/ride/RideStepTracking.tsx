@@ -30,7 +30,7 @@ export const RideStepTracking = ({ onFinish }: Props) => {
       </div>
 
       <button onClick={onFinish} className="w-full py-4 bg-foreground text-background rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-orange-btn hover:text-white transition-all shadow-xl">
-         Simuler "Arrivée"
+         Simuler &quot;Arrivée&quot;
       </button>
     </motion.div>
   );

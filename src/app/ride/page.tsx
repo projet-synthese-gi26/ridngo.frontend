@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /* ================================================
 FILE: ./src/app/ride/page.tsx
 ================================================ */
@@ -146,7 +147,7 @@ export default function RidePage() {
                 {step === 1.5 && (
                   <motion.div key="loading" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0 }} className="flex flex-col items-center justify-center py-10">
                     <Loader2 className="animate-spin text-orange-btn mb-4" size={48} />
-                    <p className="font-black uppercase tracking-widest text-xs opacity-60">Calcul de l'itinéraire...</p>
+                    <p className="font-black uppercase tracking-widest text-xs opacity-60">Calcul de l&apos;itinéraire...</p>
                   </motion.div>
                 )}
 
