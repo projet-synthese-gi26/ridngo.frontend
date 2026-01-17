@@ -608,34 +608,33 @@ interface Props {
   icon: React.ReactNode;
   onSelect: (location: { name: string; lat: string; lon: string }) => void;
   value: string;
+  onSuggestionsUpdate?: (suggestions: any[]) => void;
+  onFocus?: () => void;
+  disableDropdown?: boolean;
 }
 
-export const LocationInput = ({ placeholder, icon, onSelect, value }: Props) => {
+export const LocationInput = ({ placeholder, icon, onSelect, value, onSuggestionsUpdate, onFocus, disableDropdown = false }: Props) => {
   const [query, setQuery] = useState(value);
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  // Fermer si on clique ailleurs
+  // Synchronisation si la valeur change depuis l'extérieur (ex: setPickup depuis la map)
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    setQuery(value);
+  }, [value]);
 
-  // Recherche avec Debounce
+  // Logique de recherche (Correction boucle infinie)
   useEffect(() => {
-    if (query.length < 3) {
+    // Si la requête est vide ou trop courte
+    if (!query || query.length < 3) {
       setSuggestions([]);
+      if (onSuggestionsUpdate) onSuggestionsUpdate([]);
       return;
     }
     
-    // Si la requête correspond exactement à la valeur sélectionnée, on ne recherche pas
+    // Si la requête correspond déjà à la valeur sélectionnée (évite de re-chercher ce qu'on vient de cliquer)
     if (query === value) return;
 
     const timer = setTimeout(async () => {
@@ -646,70 +645,81 @@ export const LocationInput = ({ placeholder, icon, onSelect, value }: Props) => 
         );
         const data = await response.json();
         setSuggestions(data);
+        
+        // Envoi des résultats au parent
+        if (onSuggestionsUpdate) onSuggestionsUpdate(data);
+        
         setIsOpen(true);
       } catch (error) {
         console.error("Erreur Geocoding:", error);
       } finally {
         setIsLoading(false);
       }
-    }, 300); // 300ms de délai pour éviter trop de requêtes
+    }, 500); // Délai augmenté à 500ms pour éviter de spammer l'API
 
     return () => clearTimeout(timer);
-  }, [query, value]);
+    
+    // IMPORTANT : On retire 'onSuggestionsUpdate' et 'value' des dépendances pour casser la boucle
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]); 
 
-  // Handler de sélection sécurisé
   const handleSelect = (item: any) => {
     setQuery(item.display_name);
     onSelect({ name: item.display_name, lat: item.lat, lon: item.lon });
-    setSuggestions([]); // On vide la liste
-    setIsOpen(false);   // On ferme le menu
+    setSuggestions([]);
+    if (onSuggestionsUpdate) onSuggestionsUpdate([]);
+    setIsOpen(false);
   };
 
   return (
-    <div className="relative w-full z-50" ref={wrapperRef}>
-      <div className="relative group">
-        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-orange-btn z-10">
-          {isLoading ? <Loader2 className="animate-spin" size={20} /> : icon}
-        </div>
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setIsOpen(true);
-          }}
-          onFocus={() => {
-             if(suggestions.length > 0) setIsOpen(true);
-          }}
-          placeholder={placeholder}
-          className="w-full bg-foreground/5 border border-foreground/10 rounded-2xl py-4 pl-12 pr-4 outline-none focus:ring-2 focus:ring-orange-btn text-foreground font-medium transition-all"
-        />
+    <div className="relative w-full group" ref={wrapperRef}>
+      <div className="absolute left-4 top-1/2 -translate-y-1/2 text-orange-btn z-10">
+        {isLoading ? <Loader2 className="animate-spin" size={20} /> : icon}
       </div>
+      <input
+        type="text"
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setIsOpen(true);
+        }}
+        onFocus={() => {
+           if (onFocus) onFocus();
+           // On ne relance pas de recherche ici, on réaffiche juste si on a déjà des résultats
+           if(suggestions.length > 0 && onSuggestionsUpdate) {
+             onSuggestionsUpdate(suggestions);
+           }
+        }}
+        placeholder={placeholder}
+        className="w-full bg-background border border-foreground/10 rounded-2xl py-4 pl-12 pr-4 outline-none focus:ring-2 focus:ring-orange-btn text-foreground font-medium transition-all shadow-sm"
+      />
 
-      <AnimatePresence>
-        {isOpen && suggestions.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="absolute top-full left-0 right-0 mt-2 bg-background border border-foreground/10 shadow-2xl rounded-2xl z-[100] max-h-60 overflow-y-auto no-scrollbar"
-          >
-            {suggestions.map((item, index) => (
-              <button
-                key={index}
-                // onMouseDown tire avant onBlur de l'input, c'est plus fiable que onClick
-                onMouseDown={() => handleSelect(item)}
-                className="w-full text-left p-4 hover:bg-orange-btn/10 border-b border-foreground/5 last:border-0 flex items-start gap-3 transition-colors group"
-              >
-                <MapPin size={16} className="text-foreground/30 mt-0.5 group-hover:text-orange-btn shrink-0" />
-                <span className="text-xs font-bold text-foreground/80 leading-tight">
-                  {item.display_name}
-                </span>
-              </button>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Dropdown Interne (Optionnel) */}
+      {!disableDropdown && (
+        <AnimatePresence>
+          {isOpen && suggestions.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="absolute top-full left-0 right-0 mt-2 bg-background border border-foreground/10 shadow-2xl rounded-2xl z-[100] max-h-60 overflow-y-auto no-scrollbar"
+            >
+              {suggestions.map((item, index) => (
+                <button
+                  key={index}
+                  onMouseDown={() => handleSelect(item)}
+                  className="w-full text-left p-4 hover:bg-orange-btn/10 border-b border-foreground/5 last:border-0 flex items-start gap-3 transition-colors group"
+                >
+                  <MapPin size={16} className="text-foreground/30 mt-0.5 group-hover:text-orange-btn shrink-0" />
+                  <span className="text-xs font-bold text-foreground/80 leading-tight">
+                    {item.display_name}
+                  </span>
+                </button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      )}
     </div>
   );
 };
@@ -774,8 +784,9 @@ interface MapProps {
 
 export default function MapView({ pickup, destination, drivers = [] }: MapProps) {
   const mapInstance = useRef<any>(null);
+  // Ref vers l'élément HTML div pour surveiller sa taille
+  const containerRef = useRef<HTMLDivElement>(null);
   
-  // Refs pour les marqueurs
   const routeMarkersRef = useRef<{ pickup: any; dest: any }>({ pickup: null, dest: null });
   const driverMarkersRef = useRef<Map<string, any>>(new Map());
 
@@ -785,54 +796,62 @@ export default function MapView({ pickup, destination, drivers = [] }: MapProps)
     return !isNaN(lat) && !isNaN(lon);
   };
 
-  // --- EFFET 1 : INITIALISATION & ITINÉRAIRE ---
+  // --- EFFET 1 : INITIALISATION & REDIMENSIONNEMENT ---
   useEffect(() => {
     let isMounted = true;
-    let routeTimer: NodeJS.Timeout;
-    let resizeTimer: NodeJS.Timeout;
+    let resizeObserver: ResizeObserver;
 
-    // 1. Initialiser la carte
-    if (!mapInstance.current) {
-      const container = document.getElementById('navigoo-map-container');
-      if (container) {
-        const defaultCenter: [number, number] = [4.05, 9.70];
-        try {
-          mapInstance.current = new NavigooMap('navigoo-map-container', {
-            center: defaultCenter,
-            zoom: 13,
-            zoomControl: false, // On masque les boutons +/- par défaut pour le style
-            attributionControl: false
-          });
+    if (!mapInstance.current && containerRef.current) {
+      const defaultCenter: [number, number] = [4.05, 9.70];
+      try {
+        // Initialisation
+        mapInstance.current = new NavigooMap('navigoo-map-container', {
+          center: defaultCenter,
+          zoom: 13,
+          zoomControl: false,
+          attributionControl: false
+        });
 
-          // FIX: Forcer le redimensionnement de la carte après un court délai
-          // Cela corrige le problème de la zone grise
-          resizeTimer = setTimeout(() => {
-             if (mapInstance.current) {
-                // Si Navigoo expose l'instance Leaflet sous-jacente ou la méthode invalidateSize
-                if (typeof mapInstance.current.invalidateSize === 'function') {
-                   mapInstance.current.invalidateSize();
-                } else {
-                   // Fallback : on déclenche un event resize fenêtre
-                   window.dispatchEvent(new Event('resize'));
-                }
-             }
-          }, 500);
+        // --- FIX SOLIDE POUR L'AFFICHAGE ---
+        // On surveille les changements de taille du conteneur
+        resizeObserver = new ResizeObserver(() => {
+          if (mapInstance.current) {
+            // On force Leaflet à recalculer sa taille
+            if (typeof mapInstance.current.invalidateSize === 'function') {
+               mapInstance.current.invalidateSize();
+            } else {
+               // Fallback si la méthode n'est pas exposée directement par Navigoo
+               window.dispatchEvent(new Event('resize'));
+            }
+          }
+        });
+        
+        resizeObserver.observe(containerRef.current);
 
-        } catch (err) {
-          console.error("Erreur init map:", err);
-        }
+      } catch (err) {
+        console.error("Erreur init map:", err);
       }
     }
 
+    // Cleanup
+    return () => {
+      isMounted = false;
+      if (resizeObserver) resizeObserver.disconnect();
+    };
+  }, []); // [] = Ne s'exécute qu'une fois au montage
+
+
+  // --- EFFET 2 : LOGIQUE MÉTIER (Route & Markers) ---
+  // On sépare la logique métier de l'initialisation pour éviter de recréer la carte
+  useEffect(() => {
     const map = mapInstance.current;
     if (!map) return;
 
-    // 2. Ajout Point de Départ
+    // 1. GESTION PICKUP
     if (isValidCoord(pickup)) {
       if (routeMarkersRef.current.pickup) {
          try { routeMarkersRef.current.pickup.remove(); } catch(e){}
       }
-      
       const pickupData: PointOfInterestData = {
         id: 'pickup-point',
         coords: [parseFloat(pickup.lat), parseFloat(pickup.lon)],
@@ -843,12 +862,11 @@ export default function MapView({ pickup, destination, drivers = [] }: MapProps)
       routeMarkersRef.current.pickup = map.addPointOfInterest(pickupData);
     }
 
-    // 3. Ajout Destination
+    // 2. GESTION DESTINATION
     if (isValidCoord(destination)) {
       if (routeMarkersRef.current.dest) {
          try { routeMarkersRef.current.dest.remove(); } catch(e){}
       }
-
       const destData: PointOfInterestData = {
         id: 'dest-point',
         coords: [parseFloat(destination.lat), parseFloat(destination.lon)],
@@ -859,39 +877,26 @@ export default function MapView({ pickup, destination, drivers = [] }: MapProps)
       routeMarkersRef.current.dest = map.addPointOfInterest(destData);
     }
 
-    // 4. Tracé Route
+    // 3. TRACÉ ROUTE (Avec Debounce 1.5s pour éviter l'erreur 429)
     if (routeMarkersRef.current.pickup && routeMarkersRef.current.dest) {
-      routeTimer = setTimeout(() => {
-        if (isMounted && mapInstance.current) {
-          try {
-            mapInstance.current.showRoute(
-              routeMarkersRef.current.pickup, 
-              routeMarkersRef.current.dest
-            );
-          } catch (e) {
-            console.warn("Erreur Navigoo Route ignorée:", e);
-          }
-        }
-      }, 200);
+      const timer = setTimeout(() => {
+        try {
+           map.showRoute(routeMarkersRef.current.pickup, routeMarkersRef.current.dest);
+        } catch (e) { console.warn("Erreur route", e); }
+      }, 1500);
+      return () => clearTimeout(timer);
     }
-
-    return () => {
-      isMounted = false;
-      if (routeTimer) clearTimeout(routeTimer);
-      if (resizeTimer) clearTimeout(resizeTimer);
-      routeMarkersRef.current = { pickup: null, dest: null };
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickup.lat, pickup.lon, destination.lat, destination.lon]);
 
 
-  // --- EFFET 2 : GESTION DES CHAUFFEURS ---
+  // --- EFFET 3 : CHAUFFEURS ---
   useEffect(() => {
     const map = mapInstance.current;
     if (!map) return;
 
     const currentIds = new Set(drivers.map((d: any) => d.id));
 
+    // Cleanup
     driverMarkersRef.current.forEach((marker, id) => {
       if (!currentIds.has(id)) {
         try { marker.remove(); } catch(e) {}
@@ -899,6 +904,7 @@ export default function MapView({ pickup, destination, drivers = [] }: MapProps)
       }
     });
 
+    // Update
     drivers.forEach((driver: any) => {
       if (isValidCoord(driver)) {
         const coords: [number, number] = [parseFloat(driver.lat), parseFloat(driver.lon)];
@@ -922,8 +928,9 @@ export default function MapView({ pickup, destination, drivers = [] }: MapProps)
   }, [drivers]);
 
   return (
-    <div className="h-full w-full relative z-0">
-       <div id="navigoo-map-container" style={{ height: '100%', width: '100%', borderRadius: 'inherit', zIndex: 0 }} />
+    <div className="h-full w-full relative z-0" ref={containerRef}>
+       {/* L'ID doit correspondre à celui passé dans new NavigooMap() */}
+       <div id="navigoo-map-container" style={{ height: '100%', width: '100%' }} />
     </div>
   );
 }
@@ -1203,6 +1210,313 @@ export const Hero = ({ t, theme }: { t: any, theme: string | undefined }) => {
         </AnimatePresence>
       </div>
     </main>
+  );
+};
+
+
+================================================
+FILE: ./src/components/ride/RideStepDrivers.tsx
+================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client"
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Loader2, Star } from 'lucide-react';
+
+interface Props {
+  price: number;
+  currentRide: any;
+  onSelectDriver: (id: string) => void;
+  onCancel: () => void;
+}
+
+export const RideStepDrivers = ({ price, currentRide, onSelectDriver, onCancel }: Props) => {
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col h-full">
+       <div className="flex items-center justify-between mb-6 pb-6 border-b border-foreground/5">
+          <div className="flex items-center gap-3">
+             <div className="relative">
+               <div className="w-3 h-3 bg-orange-btn rounded-full animate-ping absolute inset-0" />
+               <div className="w-3 h-3 bg-orange-btn rounded-full relative" />
+             </div>
+             <span className="font-black text-sm uppercase tracking-widest animate-pulse">Recherche...</span>
+          </div>
+          <span className="font-black text-orange-btn text-lg">{price} F</span>
+       </div>
+
+       <div className="flex-1 overflow-y-auto no-scrollbar space-y-3 min-h-[200px]">
+          {currentRide?.proposals?.length === 0 && (
+            <div className="flex flex-col items-center justify-center h-full opacity-30 gap-2">
+               <Loader2 className="animate-spin" />
+               <span className="text-[10px] font-bold uppercase tracking-widest">Radar actif</span>
+            </div>
+          )}
+          
+          {currentRide?.proposals?.map((driver:any) => (
+            <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} key={driver.id} className="p-4 bg-foreground/5 dark:bg-white/5 rounded-2xl flex justify-between items-center group hover:bg-orange-btn/5 transition-colors cursor-pointer border border-transparent hover:border-orange-btn/20 shadow-sm">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-white dark:bg-bleu-nuit rounded-xl flex items-center justify-center font-black text-lg shadow-sm">{driver.name[0]}</div>
+                <div>
+                  <p className="font-black text-base">{driver.name}</p>
+                  <p className="text-[10px] opacity-50 font-bold uppercase">Toyota Yaris • 4.9 <Star size={10} className="inline fill-orange-btn text-orange-btn"/></p>
+                </div>
+              </div>
+              {currentRide.status === 'SEARCHING' ? (
+                 <button onClick={() => onSelectDriver(driver.id)} className="px-4 py-2 bg-foreground text-background rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-orange-btn hover:text-white transition-all shadow-lg">
+                   Go
+                 </button>
+              ) : (
+                 <span className="text-[10px] font-black opacity-40 uppercase">Attente...</span>
+              )}
+            </motion.div>
+          ))}
+       </div>
+       
+       <button onClick={onCancel} className="w-full mt-4 py-3 text-red-500 text-xs font-black uppercase tracking-widest hover:bg-red-500/5 rounded-xl transition-colors">
+         Annuler
+       </button>
+    </motion.div>
+  );
+};
+
+
+================================================
+FILE: ./src/components/ride/RideStepInputs.tsx
+================================================
+/* ================================================
+FILE: ./src/components/ride/RideStepInputs.tsx
+================================================ */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client"
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { MapPin, Navigation } from 'lucide-react';
+import { LocationInput } from '@/components/home/LocationInput';
+
+interface Props {
+  pickup: { name: string; lat: string; lon: string };
+  setPickup: (val: any) => void;
+  destination: { name: string; lat: string; lon: string };
+  setDestination: (val: any) => void;
+  onEstimate: () => void;
+}
+
+export const RideStepInputs = ({ pickup, setPickup, destination, setDestination, onEstimate }: Props) => {
+  const [activeResults, setActiveResults] = useState<any[]>([]);
+  const [activeField, setActiveField] = useState<'pickup' | 'dest' | null>(null);
+
+  const handleResultSelect = (item: any) => {
+    const coords = { name: item.display_name, lat: item.lat, lon: item.lon };
+    if (activeField === 'pickup') setPickup(coords);
+    else if (activeField === 'dest') setDestination(coords);
+    setActiveResults([]);
+  };
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }} 
+      animate={{ opacity: 1, y: 0 }} 
+      exit={{ opacity: 0, y: 20 }} 
+      className="flex flex-col h-auto" // CHANGEMENT ICI: h-auto au lieu de h fixed
+    >
+      {/* 1. HEADER */}
+      <div className="flex-none pb-4">
+        <h1 className="text-2xl font-black mb-2 text-foreground">Commander</h1>
+        <p className="text-sm opacity-50 mb-6 font-medium text-foreground">Entrez votre destination pour commencer.</p>
+        
+        <div className="space-y-4"> 
+          <div className="relative z-30">
+            <LocationInput 
+              placeholder="Lieu de départ"
+              icon={<MapPin size={20} />}
+              value={pickup.name}
+              onSelect={setPickup}
+              disableDropdown={true}
+              onFocus={() => setActiveField('pickup')}
+              onSuggestionsUpdate={(data) => {
+                 if (activeField === 'pickup') setActiveResults(data);
+              }}
+            />
+          </div>
+          <div className="relative z-20">
+            <LocationInput 
+              placeholder="Destination"
+              icon={<Navigation size={20} />}
+              value={destination.name}
+              onSelect={setDestination}
+              disableDropdown={true}
+              onFocus={() => setActiveField('dest')}
+              onSuggestionsUpdate={(data) => {
+                 if (activeField === 'dest') setActiveResults(data);
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* 2. ZONE RÉSULTATS : Limite de hauteur ajoutée pour ne pas couvrir toute la map */}
+      <div className="flex-1 min-h-0 overflow-hidden">
+         <AnimatePresence mode="wait">
+            {activeResults.length > 0 && (
+               <motion.div 
+                  initial={{ opacity: 0, height: 0 }} 
+                  animate={{ opacity: 1, height: 'auto' }} 
+                  exit={{ opacity: 0, height: 0 }}
+                  className="py-2 max-h-[40vh] overflow-y-auto custom-scrollbar" // CHANGEMENT: Max height
+               >
+                  <p className="text-[10px] font-black uppercase tracking-widest mb-3 px-1 sticky top-0 bg-background z-10 py-1">
+                     Résultats pour {activeField === 'pickup' ? 'Départ' : 'Destination'}
+                  </p>
+                  <div className="bg-background border border-foreground/5 rounded-2xl overflow-hidden shadow-sm">
+                     {activeResults.map((item, i) => (
+                        <button 
+                           key={i}
+                           onClick={() => handleResultSelect(item)}
+                           className="w-full text-left p-4 hover:bg-orange-btn/10 border-b border-foreground/5 last:border-0 flex items-start gap-3 transition-colors"
+                        >
+                           <MapPin size={16} className="text-foreground/30 mt-0.5 shrink-0" />
+                           <span className="text-xs font-bold text-foreground/80 leading-tight">
+                              {item.display_name}
+                           </span>
+                        </button>
+                     ))}
+                  </div>
+               </motion.div>
+            )}
+         </AnimatePresence>
+      </div>
+
+      {/* 3. FOOTER */}
+      <div className="flex-none pt-4 bg-background"> 
+        <button 
+          onClick={onEstimate} 
+          disabled={!pickup.name || !destination.name} 
+          className="w-full bg-orange-btn text-white py-4 rounded-2xl font-black text-sm shadow-xl shadow-orange-btn/20 hover:scale-[1.01] active:scale-[0.98] disabled:opacity-30 disabled:grayscale transition-all uppercase tracking-widest"
+        >
+          Voir les prix
+        </button>
+      </div>
+    </motion.div>
+  );
+};
+
+
+================================================
+FILE: ./src/components/ride/RideStepSuccess.tsx
+================================================
+"use client"
+import React from 'react';
+import { motion } from 'framer-motion';
+import { CheckCircle2 } from 'lucide-react';
+
+interface Props {
+  price: number;
+  onReset: () => void;
+}
+
+export const RideStepSuccess = ({ price, onReset }: Props) => {
+  return (
+    <motion.div className="flex flex-col h-full justify-center text-center">
+      <div className="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center text-white mx-auto mb-6 shadow-2xl shadow-green-500/30">
+         <CheckCircle2 size={48} />
+      </div>
+      <h2 className="text-3xl font-black mb-2">Vous êtes arrivé !</h2>
+      <p className="opacity-50 text-sm mb-10 max-w-xs mx-auto">Montant réglé : <span className="font-black text-foreground">{price} F</span></p>
+      <button onClick={onReset} className="w-full py-4 bg-orange-btn text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-orange-btn/20 hover:scale-[1.02] transition-transform">
+         Nouvelle course
+      </button>
+    </motion.div>
+  );
+};
+
+
+================================================
+FILE: ./src/components/ride/RideStepTracking.tsx
+================================================
+"use client"
+import React from 'react';
+import { motion } from 'framer-motion';
+import { CheckCircle2 } from 'lucide-react';
+
+interface Props {
+  onFinish: () => void;
+}
+
+export const RideStepTracking = ({ onFinish }: Props) => {
+  return (
+    <motion.div className="flex flex-col h-full justify-center text-center lg:text-left">
+      <div className="bg-green-500/10 p-6 rounded-[30px] border border-green-500/20 mb-8">
+        <div className="flex items-center gap-4 mb-2 justify-center lg:justify-start">
+           <CheckCircle2 className="text-green-500" size={28} />
+           <h3 className="font-black text-xl text-green-700 dark:text-green-400">Course Acceptée !</h3>
+        </div>
+        <p className="text-sm opacity-60 font-medium">Le chauffeur <span className="font-bold text-foreground">Moussa</span> arrive dans 3 min.</p>
+      </div>
+
+      <div className="flex items-center justify-between p-4 bg-foreground/5 shadow-sm border border-foreground/5 rounded-2xl mb-8">
+         <div className="text-left">
+            <p className="text-[10px] font-black opacity-40 uppercase tracking-widest">Véhicule</p>
+            <p className="font-bold">Toyota Corolla</p>
+         </div>
+         <div className="text-right">
+            <p className="text-[10px] font-black opacity-40 uppercase tracking-widest">Plaque</p>
+            <p className="font-black bg-background px-2 py-1 rounded text-xs uppercase">LT-482-XY</p>
+         </div>
+      </div>
+
+      <button onClick={onFinish} className="w-full py-4 bg-foreground text-background rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-orange-btn hover:text-white transition-all shadow-xl">
+         Simuler "Arrivée"
+      </button>
+    </motion.div>
+  );
+};
+
+
+================================================
+FILE: ./src/components/ride/RideStepPrice.tsx
+================================================
+"use client"
+import React from 'react';
+import { motion } from 'framer-motion';
+import { ChevronLeft } from 'lucide-react';
+
+interface Props {
+  price: number;
+  setPrice: (val: number) => void;
+  onPublish: () => void;
+  onBack: () => void;
+}
+
+export const RideStepPrice = ({ price, setPrice, onPublish, onBack }: Props) => {
+  return (
+    <motion.div 
+      initial={{ opacity: 0, x: 20 }} 
+      animate={{ opacity: 1, x: 0 }} 
+      exit={{ opacity: 0, x: -20 }} 
+      className="flex flex-col h-full justify-center"
+    >
+      <button onClick={onBack} className="text-xs font-black opacity-40 hover:opacity-100 uppercase mb-6 flex items-center gap-2 w-fit">
+        <ChevronLeft size={16} /> Modifier le trajet
+      </button>
+      
+      <div className="text-center mb-8">
+        <span className="bg-orange-btn/10 text-orange-btn px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">Prix recommandé</span>
+        <div className="text-6xl font-black mt-4 italic tracking-tighter text-foreground">550 <span className="text-2xl not-italic opacity-50">FCFA</span></div>
+      </div>
+      
+      <div className="flex items-center justify-between bg-foreground/5 p-2 rounded-[24px] mb-8 border border-foreground/5">
+        <button onClick={() => setPrice(Math.max(100, price - 50))} className="w-14 h-14 bg-background rounded-2xl shadow-sm font-black text-2xl hover:bg-orange-btn hover:text-white transition-colors">－</button>
+        <div className="flex flex-col items-center">
+          <span className="text-xl font-black">{price} F</span>
+          <span className="text-[9px] uppercase font-bold opacity-30">Votre Offre</span>
+        </div>
+        <button onClick={() => setPrice(price + 50)} className="w-14 h-14 bg-orange-btn text-white rounded-2xl shadow-sm font-black text-2xl hover:scale-105 transition-transform">＋</button>
+      </div>
+
+      <button onClick={onPublish} className="w-full bg-foreground text-background dark:bg-white dark:text-bleu-nuit py-5 rounded-2xl font-black text-sm shadow-xl hover:bg-orange-btn hover:text-white transition-all uppercase tracking-widest">
+        Chercher un chauffeur
+      </button>
+    </motion.div>
   );
 };
 
@@ -1882,21 +2196,31 @@ FILE: ./src/app/globals.css
 @import "tailwindcss";
 
 @theme {
+  /* Vos couleurs personnalisées */
   --color-bleu-nuit: #1B263B;
   --color-orange-btn: #FF8C00;
   --color-blanc-casse: #FAF3DD;
+
+  /* --- CORRECTION ICI --- */
+  /* On mappe les noms utilitaires (bg-background) vers les variables CSS */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
 }
 
 :root {
-  --background: #FAF3DD; /* blanc-casse */
-  --foreground: #1B263B; /* bleu-nuit */
+  /* LIGHT MODE : Crème */
+  --background: #FAF3DD; 
+  --foreground: #1B263B;
+  
   --glass-bg: rgba(255, 255, 255, 0.7);
   --glass-border: rgba(27, 38, 59, 0.1);
 }
 
 .dark {
+  /* DARK MODE : Bleu Nuit */
   --background: #1B263B;
   --foreground: #FAF3DD;
+  
   --glass-bg: rgba(255, 255, 255, 0.05);
   --glass-border: rgba(255, 255, 255, 0.1);
 }
@@ -1907,6 +2231,7 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* ... le reste (glass, scrollbar) ... */
 .glass {
   background: var(--glass-bg);
   backdrop-filter: blur(12px);
@@ -1921,6 +2246,15 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+#navigoo-map-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
 }
 
 
@@ -2710,23 +3044,30 @@ export default function LandingPage() {
 ================================================
 FILE: ./src/app/ride/page.tsx
 ================================================
+/* ================================================
+FILE: ./src/app/ride/page.tsx
+================================================ */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { 
-  MapPin, Navigation, Loader2, Star, CheckCircle2, ChevronLeft
-} from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { rideService } from '@/lib/rideService';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LocationInput } from '@/components/home/LocationInput';
 import { Navbar } from '@/components/layout/Navbar'; 
 import { useTheme } from 'next-themes';
+
+// Import des sous-composants
+import { RideStepInputs } from '@/components/ride/RideStepInputs';
+import { RideStepPrice } from '@/components/ride/RideStepPrice';
+import { RideStepDrivers } from '@/components/ride/RideStepDrivers';
+import { RideStepTracking } from '@/components/ride/RideStepTracking';
+import { RideStepSuccess } from '@/components/ride/RideStepSuccess';
 
 const MapView = dynamic(() => import('@/components/home/MapView'), { 
   ssr: false,
   loading: () => (
-    <div className="h-full w-full bg-foreground/5 animate-pulse flex flex-col items-center justify-center space-y-3">
+    <div className="h-full w-full bg-background animate-pulse flex flex-col items-center justify-center space-y-3">
       <Loader2 className="animate-spin text-orange-btn/20" size={40} />
     </div>
   )
@@ -2738,6 +3079,7 @@ export default function RidePage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { theme, setTheme } = useTheme();
 
+  // États du flux
   const [step, setStep] = useState(1);
   const [pickup, setPickup] = useState({ name: '', lat: '', lon: '' });
   const [destination, setDestination] = useState({ name: '', lat: '', lon: '' });
@@ -2754,6 +3096,7 @@ export default function RidePage() {
     }
   }, []);
 
+  // Polling
   useEffect(() => {
     if ((step === 3 || step === 4) && currentRide) {
       const interval = setInterval(() => {
@@ -2768,6 +3111,7 @@ export default function RidePage() {
     }
   }, [step, currentRide]);
 
+  // Handlers Logique
   const handleEstimate = () => {
     if (pickup.name && destination.name) {
       setStep(1.5);
@@ -2816,181 +3160,74 @@ export default function RidePage() {
       {/* LAYOUT PRINCIPAL */}
       <main className="flex-1 relative flex flex-col lg:flex-row overflow-hidden">
         
-        {/* --- ZONE 1 : FORMULAIRE (Sidebar) --- */}
+        {/* --- ZONE 1 : FORMULAIRE (Sidebar/Sheet) --- */}
         <div className={`
           order-2 lg:order-1 
           w-full lg:w-[450px] 
-          bg-background text-foreground  /* Couleur de fond solide explicite */
+          bg-background/95 backdrop-blur-xl border-t border-foreground/10
           z-20 
-          lg:h-full lg:border-r border-foreground/10 shadow-[0_-10px_40px_rgba(0,0,0,0.1)] lg:shadow-xl
-          absolute bottom-0 lg:relative
+          lg:h-full lg:border-r lg:border-t-0 shadow-[0_-10px_40px_rgba(0,0,0,0.1)] lg:shadow-xl
+          absolute bottom-0 
+          h-auto max-h-[85vh] lg:relative lg:max-h-full
           rounded-t-[30px] lg:rounded-none
-          max-h-[85vh] lg:max-h-full
-          overflow-y-auto no-scrollbar
+          flex flex-col
           transition-all duration-500 ease-in-out
         `}>
-           <div className="p-6 pb-10 lg:p-8 min-h-[50vh] lg:min-h-full flex flex-col">
+           <div className="p-6 pb-safe lg:p-8 flex flex-col h-full lg:justify-start">
               
               {/* Poignée Mobile */}
-              <div className="w-12 h-1.5 bg-foreground/10 rounded-full mx-auto mb-6 lg:hidden" />
+              <div className="w-12 h-1.5 bg-foreground/10 rounded-full mx-auto mb-6 lg:hidden shrink-0" />
 
               <AnimatePresence mode="wait">
                 
-                {/* STEP 1 : INPUTS */}
                 {step === 1 && (
-                  <motion.div key="step1" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex flex-col h-full justify-center">
-                    <h1 className="text-2xl font-black mb-2">Commander</h1>
-                    <p className="text-sm opacity-50 mb-8 font-medium">Entrez votre destination pour commencer.</p>
-                    
-                    <div className="space-y-4 mb-8 relative z-50"> 
-                      {/* z-50 ici pour que les suggestions passent au dessus des boutons */}
-                      <LocationInput 
-                        placeholder="Lieu de départ"
-                        icon={<MapPin size={20} />}
-                        value={pickup.name}
-                        onSelect={setPickup}
-                      />
-                      <LocationInput 
-                        placeholder="Destination"
-                        icon={<Navigation size={20} />}
-                        value={destination.name}
-                        onSelect={setDestination}
-                      />
-                    </div>
-
-                    <button 
-                      onClick={handleEstimate} 
-                      disabled={!pickup.name || !destination.name} 
-                      className="w-full bg-orange-btn text-white py-4 rounded-2xl font-black text-sm shadow-xl shadow-orange-btn/20 hover:scale-[1.02] disabled:opacity-50 transition-all uppercase tracking-widest z-0"
-                    >
-                      Voir les prix
-                    </button>
-                  </motion.div>
+                  <RideStepInputs 
+                    key="step1"
+                    pickup={pickup} setPickup={setPickup}
+                    destination={destination} setDestination={setDestination}
+                    onEstimate={handleEstimate}
+                  />
                 )}
 
-                {/* STEP 1.5 : LOADING */}
                 {step === 1.5 && (
-                  <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center justify-center py-20 lg:h-full">
+                  <motion.div key="loading" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0 }} className="flex flex-col items-center justify-center py-10">
                     <Loader2 className="animate-spin text-orange-btn mb-4" size={48} />
                     <p className="font-black uppercase tracking-widest text-xs opacity-60">Calcul de l'itinéraire...</p>
                   </motion.div>
                 )}
 
-                {/* STEP 2 : PRICE */}
                 {step === 2 && (
-                  <motion.div key="price" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex flex-col h-full justify-center">
-                    <button onClick={()=>setStep(1)} className="text-xs font-black opacity-40 hover:opacity-100 uppercase mb-6 flex items-center gap-2 w-fit">
-                      <ChevronLeft size={16} /> Modifier le trajet
-                    </button>
-                    
-                    <div className="text-center mb-8">
-                      <span className="bg-orange-btn/10 text-orange-btn px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">Prix recommandé</span>
-                      <div className="text-6xl font-black mt-4 italic tracking-tighter text-foreground">550 <span className="text-2xl not-italic opacity-50">FCFA</span></div>
-                    </div>
-                    
-                    <div className="flex items-center justify-between bg-foreground/5 p-2 rounded-[24px] mb-8">
-                      <button onClick={()=>setPrice(Math.max(100, price - 50))} className="w-14 h-14 bg-background rounded-2xl shadow-sm font-black text-2xl hover:bg-white hover:text-orange-btn transition-colors">－</button>
-                      <div className="flex flex-col items-center">
-                        <span className="text-xl font-black">{price} F</span>
-                        <span className="text-[9px] uppercase font-bold opacity-30">Votre Offre</span>
-                      </div>
-                      <button onClick={()=>setPrice(price + 50)} className="w-14 h-14 bg-orange-btn text-white rounded-2xl shadow-sm font-black text-2xl hover:scale-105 transition-transform">＋</button>
-                    </div>
-
-                    <button onClick={handlePublish} className="w-full bg-foreground text-background dark:bg-white dark:text-bleu-nuit py-5 rounded-2xl font-black text-sm shadow-xl hover:bg-orange-btn hover:text-white transition-all uppercase tracking-widest">
-                      Chercher un chauffeur
-                    </button>
-                  </motion.div>
+                  <RideStepPrice 
+                    key="price"
+                    price={price} setPrice={setPrice}
+                    onPublish={handlePublish}
+                    onBack={() => setStep(1)}
+                  />
                 )}
 
-                {/* STEP 3 : SEARCHING */}
                 {step === 3 && (
-                  <motion.div key="drivers" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col h-full">
-                     <div className="flex items-center justify-between mb-6 pb-6 border-b border-foreground/5">
-                        <div className="flex items-center gap-3">
-                           <div className="relative">
-                             <div className="w-3 h-3 bg-orange-btn rounded-full animate-ping absolute inset-0" />
-                             <div className="w-3 h-3 bg-orange-btn rounded-full relative" />
-                           </div>
-                           <span className="font-black text-sm uppercase tracking-widest animate-pulse">Recherche...</span>
-                        </div>
-                        <span className="font-black text-orange-btn text-lg">{price} F</span>
-                     </div>
-
-                     <div className="flex-1 overflow-y-auto no-scrollbar space-y-3 min-h-[200px]">
-                        {currentRide?.proposals?.length === 0 && (
-                          <div className="flex flex-col items-center justify-center h-full opacity-30 gap-2">
-                             <Loader2 className="animate-spin" />
-                             <span className="text-[10px] font-bold uppercase tracking-widest">Radar actif</span>
-                          </div>
-                        )}
-                        
-                        {currentRide?.proposals?.map((driver:any) => (
-                          <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} key={driver.id} className="p-4 bg-foreground/5 rounded-2xl flex justify-between items-center group hover:bg-orange-btn/5 transition-colors cursor-pointer border border-transparent hover:border-orange-btn/20">
-                            <div className="flex items-center gap-4">
-                              <div className="w-12 h-12 bg-white dark:bg-white/10 rounded-xl flex items-center justify-center font-black text-lg shadow-sm">{driver.name[0]}</div>
-                              <div>
-                                <p className="font-black text-base">{driver.name}</p>
-                                <p className="text-[10px] opacity-50 font-bold uppercase">Toyota Yaris • 4.9 <Star size={10} className="inline fill-orange-btn text-orange-btn"/></p>
-                              </div>
-                            </div>
-                            {currentRide.status === 'SEARCHING' ? (
-                               <button onClick={()=>handleSelectDriver(driver.id)} className="px-4 py-2 bg-foreground text-background rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-orange-btn hover:text-white transition-all shadow-lg">
-                                 Go
-                               </button>
-                            ) : (
-                               <span className="text-[10px] font-black opacity-40 uppercase">Attente...</span>
-                            )}
-                          </motion.div>
-                        ))}
-                     </div>
-                     
-                     <button onClick={resetAll} className="w-full mt-4 py-3 text-red-500 text-xs font-black uppercase tracking-widest hover:bg-red-500/5 rounded-xl transition-colors">
-                       Annuler
-                     </button>
-                  </motion.div>
+                  <RideStepDrivers 
+                    key="drivers"
+                    price={price}
+                    currentRide={currentRide}
+                    onSelectDriver={handleSelectDriver}
+                    onCancel={resetAll}
+                  />
                 )}
 
-                {/* STEP 4 : ON RIDE */}
                 {step === 4 && (
-                   <motion.div key="tracking" className="flex flex-col h-full justify-center text-center lg:text-left">
-                      <div className="bg-green-500/10 p-6 rounded-[30px] border border-green-500/20 mb-8">
-                        <div className="flex items-center gap-4 mb-2 justify-center lg:justify-start">
-                           <CheckCircle2 className="text-green-500" size={28} />
-                           <h3 className="font-black text-xl text-green-700 dark:text-green-400">Course Acceptée !</h3>
-                        </div>
-                        <p className="text-sm opacity-60 font-medium">Le chauffeur <span className="font-bold text-foreground">Moussa</span> arrive dans 3 min.</p>
-                      </div>
-
-                      <div className="flex items-center justify-between p-4 bg-foreground/5 rounded-2xl mb-8">
-                         <div className="text-left">
-                            <p className="text-[10px] font-black opacity-40 uppercase tracking-widest">Véhicule</p>
-                            <p className="font-bold">Toyota Corolla</p>
-                         </div>
-                         <div className="text-right">
-                            <p className="text-[10px] font-black opacity-40 uppercase tracking-widest">Plaque</p>
-                            <p className="font-black bg-white dark:bg-black px-2 py-1 rounded text-xs uppercase">LT-482-XY</p>
-                         </div>
-                      </div>
-
-                      <button onClick={handleFinishRide} className="w-full py-4 bg-foreground text-background rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-orange-btn hover:text-white transition-all shadow-xl">
-                         Simuler "Arrivée"
-                      </button>
-                   </motion.div>
+                  <RideStepTracking 
+                    key="tracking"
+                    onFinish={handleFinishRide}
+                  />
                 )}
 
-                {/* STEP 5 : FINISHED */}
                 {step === 5 && (
-                   <motion.div key="success" className="flex flex-col h-full justify-center text-center">
-                      <div className="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center text-white mx-auto mb-6 shadow-2xl shadow-green-500/30">
-                         <CheckCircle2 size={48} />
-                      </div>
-                      <h2 className="text-3xl font-black mb-2">Vous êtes arrivé !</h2>
-                      <p className="opacity-50 text-sm mb-10 max-w-xs mx-auto">Montant réglé : <span className="font-black text-foreground">{price} F</span></p>
-                      <button onClick={resetAll} className="w-full py-4 bg-orange-btn text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-orange-btn/20 hover:scale-[1.02] transition-transform">
-                         Nouvelle course
-                      </button>
-                   </motion.div>
+                  <RideStepSuccess 
+                    key="success"
+                    price={price}
+                    onReset={resetAll}
+                  />
                 )}
 
               </AnimatePresence>
@@ -2999,10 +3236,11 @@ export default function RidePage() {
 
         {/* --- ZONE 2 : CARTE --- */}
         <div className="order-1 lg:order-2 flex-1 relative h-full z-0">
-           <div className="absolute inset-0 z-0">
+           {/* La carte prend tout l'écran en background */}
+           <div className="absolute inset-0 z-0 pb-[200px] lg:pb-0"> 
+             {/* Le padding-bottom sur mobile (pb-[200px]) permet de centrer la route un peu plus haut pour ne pas être cachée par la sheet */}
              <MapView pickup={pickup} destination={destination} drivers={currentRide?.proposals || []} />
            </div>
-           {/* Suppression de l'overlay gradient qui créait de la confusion visuelle */}
         </div>
 
       </main>

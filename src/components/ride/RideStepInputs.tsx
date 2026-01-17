@@ -1,3 +1,6 @@
+/* ================================================
+FILE: ./src/components/ride/RideStepInputs.tsx
+================================================ */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState } from 'react';
@@ -26,12 +29,12 @@ export const RideStepInputs = ({ pickup, setPickup, destination, setDestination,
 
   return (
     <motion.div 
-      initial={{ opacity: 0, x: -20 }} 
-      animate={{ opacity: 1, x: 0 }} 
-      exit={{ opacity: 0, x: -20 }} 
-      className="flex flex-col h-[calc(100vh-120px)] max-h-full" // Ajustez la hauteur selon votre layout parent
+      initial={{ opacity: 0, y: 20 }} 
+      animate={{ opacity: 1, y: 0 }} 
+      exit={{ opacity: 0, y: 20 }} 
+      className="flex flex-col h-auto" // CHANGEMENT ICI: h-auto au lieu de h fixed
     >
-      {/* 1. HEADER : Toujours visible, ne rétrécit pas */}
+      {/* 1. HEADER */}
       <div className="flex-none pb-4">
         <h1 className="text-2xl font-black mb-2 text-foreground">Commander</h1>
         <p className="text-sm opacity-50 mb-6 font-medium text-foreground">Entrez votre destination pour commencer.</p>
@@ -66,17 +69,17 @@ export const RideStepInputs = ({ pickup, setPickup, destination, setDestination,
         </div>
       </div>
 
-      {/* 2. ZONE RÉSULTATS : Scrolle si trop de résultats, mais ne dépasse jamais sur le bouton */}
-      <div className="flex-1 overflow-y-auto min-h-0 custom-scrollbar">
+      {/* 2. ZONE RÉSULTATS : Limite de hauteur ajoutée pour ne pas couvrir toute la map */}
+      <div className="flex-1 min-h-0 overflow-hidden">
          <AnimatePresence mode="wait">
             {activeResults.length > 0 && (
                <motion.div 
-                  initial={{ opacity: 0, y: 10 }} 
-                  animate={{ opacity: 1, y: 0 }} 
-                  exit={{ opacity: 0, y: 10 }}
-                  className="py-2"
+                  initial={{ opacity: 0, height: 0 }} 
+                  animate={{ opacity: 1, height: 'auto' }} 
+                  exit={{ opacity: 0, height: 0 }}
+                  className="py-2 max-h-[40vh] overflow-y-auto custom-scrollbar" // CHANGEMENT: Max height
                >
-                  <p className="text-[10px] font-black uppercase tracking-widest opacity-40 mb-3 px-1 sticky top-0 bg-background z-10 py-1">
+                  <p className="text-[10px] font-black uppercase tracking-widest mb-3 px-1 sticky top-0 bg-background z-10 py-1">
                      Résultats pour {activeField === 'pickup' ? 'Départ' : 'Destination'}
                   </p>
                   <div className="bg-background border border-foreground/5 rounded-2xl overflow-hidden shadow-sm">
@@ -98,8 +101,8 @@ export const RideStepInputs = ({ pickup, setPickup, destination, setDestination,
          </AnimatePresence>
       </div>
 
-      {/* 3. FOOTER : Fixé en bas, ne bouge pas */}
-      <div className="flex-none pt-4 pb-safe bg-background"> 
+      {/* 3. FOOTER */}
+      <div className="flex-none pt-4 bg-background"> 
         <button 
           onClick={onEstimate} 
           disabled={!pickup.name || !destination.name} 

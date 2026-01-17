@@ -1,3 +1,6 @@
+/* ================================================
+FILE: ./src/app/ride/page.tsx
+================================================ */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
@@ -115,19 +118,19 @@ export default function RidePage() {
         <div className={`
           order-2 lg:order-1 
           w-full lg:w-[450px] 
-          bg-background
+          bg-background/95 backdrop-blur-xl border-t border-foreground/10
           z-20 
-          lg:h-full lg:border-r border-foreground/10 shadow-[0_-10px_40px_rgba(0,0,0,0.1)] lg:shadow-xl
-          absolute bottom-0 lg:relative
+          lg:h-full lg:border-r lg:border-t-0 shadow-[0_-10px_40px_rgba(0,0,0,0.1)] lg:shadow-xl
+          absolute bottom-0 
+          h-auto max-h-[85vh] lg:relative lg:max-h-full
           rounded-t-[30px] lg:rounded-none
-          max-h-[85vh] lg:max-h-full
-          overflow-y-auto no-scrollbar
+          flex flex-col
           transition-all duration-500 ease-in-out
         `}>
-           <div className="p-6 pb-10 lg:p-8 min-h-[50vh] lg:min-h-full flex flex-col">
+           <div className="p-6 pb-safe lg:p-8 flex flex-col h-full lg:justify-start">
               
               {/* Poignée Mobile */}
-              <div className="w-12 h-1.5 bg-foreground/10 rounded-full mx-auto mb-6 lg:hidden" />
+              <div className="w-12 h-1.5 bg-foreground/10 rounded-full mx-auto mb-6 lg:hidden shrink-0" />
 
               <AnimatePresence mode="wait">
                 
@@ -141,7 +144,7 @@ export default function RidePage() {
                 )}
 
                 {step === 1.5 && (
-                  <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center justify-center py-20 lg:h-full">
+                  <motion.div key="loading" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0 }} className="flex flex-col items-center justify-center py-10">
                     <Loader2 className="animate-spin text-orange-btn mb-4" size={48} />
                     <p className="font-black uppercase tracking-widest text-xs opacity-60">Calcul de l'itinéraire...</p>
                   </motion.div>
@@ -187,7 +190,9 @@ export default function RidePage() {
 
         {/* --- ZONE 2 : CARTE --- */}
         <div className="order-1 lg:order-2 flex-1 relative h-full z-0">
-           <div className="absolute inset-0 z-0">
+           {/* La carte prend tout l'écran en background */}
+           <div className="absolute inset-0 z-0 pb-[200px] lg:pb-0"> 
+             {/* Le padding-bottom sur mobile (pb-[200px]) permet de centrer la route un peu plus haut pour ne pas être cachée par la sheet */}
              <MapView pickup={pickup} destination={destination} drivers={currentRide?.proposals || []} />
            </div>
         </div>
