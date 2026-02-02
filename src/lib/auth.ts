@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import api from './api-client';
 import { AuthResponse, UserRole, UserResponse } from '@/types/api';
 

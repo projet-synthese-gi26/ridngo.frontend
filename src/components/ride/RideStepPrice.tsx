@@ -19,7 +19,7 @@ export const RideStepPrice = ({ price, setPrice, onPublish, onBack }: Props) => 
       className="flex flex-col h-full"
     >
       <button onClick={onBack} className="text-xs font-black opacity-40 hover:opacity-100 uppercase mb-8 flex items-center gap-2 w-fit transition-opacity">
-        <ChevronLeft size={16} /> Modifier l'itinéraire
+        <ChevronLeft size={16} /> Modifier l&apos;itinéraire
       </button>
       
       <div className="text-center mb-10">

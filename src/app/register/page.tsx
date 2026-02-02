@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/set-state-in-effect */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect, Suspense, useRef } from 'react';
 import Link from 'next/link';
@@ -112,7 +114,7 @@ function RegisterForm() {
             </div>
 
             <div className="space-y-2">
-              <label className="label-r">Nom d'utilisateur (Public)</label>
+              <label className="label-r">Nom d&apos;utilisateur (Public)</label>
               <div className="relative">
                 <AtSign className="absolute left-4 top-1/2 -translate-y-1/2 opacity-20" size={18} />
                 <input required type="text" className="input-r" placeholder="john_doe237" onChange={(e) => setFormData({...formData, username: e.target.value})} />

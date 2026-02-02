@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect, use } from 'react';
 import { rideService } from '@/lib/rideService';
@@ -125,7 +126,7 @@ export default function DriverRidePage({ params }: { params: Promise<{ id: strin
                   onClick={() => updateStatus('ONGOING')}
                   className="w-full py-6 bg-orange-btn text-white rounded-[24px] font-black uppercase tracking-[0.2em] shadow-xl shadow-orange-btn/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3"
                 >
-                  {actionLoading ? <Loader2 className="animate-spin" /> : <><Navigation size={20}/> J'ai récupéré le client</>}
+                  {actionLoading ? <Loader2 className="animate-spin" /> : <><Navigation size={20}/> J&apos;ai récupéré le client</>}
                 </button>
               ) : (
                 <button 

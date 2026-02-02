@@ -68,7 +68,7 @@ export const Footer = () => {
           </div>
           
           <div className="text-center md:text-right">
-            <p className="text-xs font-black text-foreground uppercase tracking-widest mb-1">Africa's Freedom Move</p>
+            <p className="text-xs font-black text-foreground uppercase tracking-widest mb-1">Africa&apos;s Freedom Move</p>
             <p className="text-[10px] leading-relaxed opacity-40 uppercase font-bold tracking-tighter">
               © 2026 Yowyob Inc. Ltd.<br />
               All rights reserved.

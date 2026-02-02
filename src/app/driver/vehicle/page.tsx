@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
 import { api } from '@/lib/api-client';
@@ -117,7 +118,7 @@ export default function MyVehiclePage() {
         <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass p-20 text-center bg-background border-none shadow-2xl rounded-[48px] flex flex-col items-center">
           <div className="w-24 h-24 bg-orange-btn/10 text-orange-btn rounded-[40px] flex items-center justify-center mb-8"><Car size={48} /></div>
           <h2 className="text-3xl font-black mb-4">Garage vide</h2>
-          <p className="opacity-50 mb-10 max-w-sm font-medium leading-relaxed">Aucun véhicule n'est associé à votre compte. Enregistrez-en un pour commencer à rouler.</p>
+          <p className="opacity-50 mb-10 max-w-sm font-medium leading-relaxed">Aucun véhicule n&apos;est associé à votre compte. Enregistrez-en un pour commencer à rouler.</p>
           <Link href="/driver/onboarding" className="bg-orange-btn text-white px-12 py-5 rounded-[24px] font-black uppercase text-xs tracking-widest shadow-xl">Enregistrer mon véhicule</Link>
         </motion.div>
       ) : (

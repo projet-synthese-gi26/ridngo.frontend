@@ -31,6 +31,7 @@ function OnboardingContent() {
         
         // Détecte le retour de UGate
         if (searchParams.get('action') === 'verify') {
+          // eslint-disable-next-line react-hooks/immutability
           handleVerifyCompliance();
         }
       } catch (e) { console.error(e); }

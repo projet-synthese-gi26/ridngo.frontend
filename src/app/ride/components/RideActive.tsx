@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -188,8 +189,8 @@ export const RideActive = ({ ride, tracking }: Props) => {
                   <CheckCircle2 size={40} />
                </div>
                <h2 className="text-3xl font-black italic tracking-tighter mb-2">Trajet terminé !</h2>
-               <p className="text-sm opacity-50 mb-8 font-medium">Comment s'est passée votre course avec <span className="text-foreground font-bold">{userData?.firstName || userData?.name?.split(' ')[0]}</span> ?</p>
-               
+               <p className="text-sm opacity-50 mb-8 font-medium">Comment s&apos;est passée votre course avec <span className="text-foreground font-bold">{userData?.firstName || userData?.name?.split(' ')[0]}</span> ?</p>
+      
                {/* SÉLECTION DES ÉTOILES */}
                <div className="flex justify-center gap-2 mb-8">
                   {[1,2,3,4,5].map(s => (

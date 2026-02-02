@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect, use } from 'react';
 import { rideService } from '@/lib/rideService';
@@ -106,7 +107,7 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
     <div className="h-screen flex flex-col items-center justify-center p-10 text-center">
        <AlertCircle size={48} className="text-red-500 mb-4" />
        <h1 className="text-2xl font-black">Offre introuvable</h1>
-       <p className="opacity-50 mb-8">Cette offre n'existe plus ou a été annulée.</p>
+       <p className="opacity-50 mb-8">Cette offre n&apos;existe plus ou a été annulée.</p>
        <Link href="/driver/dashboard" className="bg-foreground text-background px-8 py-4 rounded-2xl font-black uppercase text-xs">Retour au radar</Link>
     </div>
   );

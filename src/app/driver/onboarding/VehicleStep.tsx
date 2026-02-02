@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
 import { api, vehicleApi } from '@/lib/api-client';
@@ -160,7 +161,7 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
             <AlertTriangle className="text-red-500" />
             <div>
                <p className="text-xs font-black uppercase text-red-500">Erreur ({errorStatus})</p>
-               <p className="text-[11px] opacity-70 font-medium">Une erreur est survenue lors de l'envoi. Tester la suite ?</p>
+               <p className="text-[11px] opacity-70 font-medium">Une erreur est survenue lors de l&apos;envoi. Tester la suite ?</p>
             </div>
           </div>
           <button type="button" onClick={onComplete} className="bg-foreground text-background px-6 py-2 rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg hover:bg-orange-btn hover:text-white transition-all">
@@ -274,7 +275,7 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
         </section>
 
         <button disabled={loading} type="submit" className="w-full bg-orange-btn text-white py-6 rounded-3xl font-black uppercase tracking-widest flex items-center justify-center gap-3 shadow-xl hover:scale-[1.01] active:scale-95 transition-all">
-            {loading ? <Loader2 className="animate-spin" /> : <>Confirmer l'inscription véhicule <ChevronRight /></>}
+            {loading ? <Loader2 className="animate-spin" /> : <>Confirmer l&apos;inscription véhicule <ChevronRight /></>}
         </button>
 
         <style jsx>{`

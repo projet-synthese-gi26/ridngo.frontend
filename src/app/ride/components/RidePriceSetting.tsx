@@ -49,7 +49,7 @@ export const RidePriceSetting = ({ price, setPrice, onBack, onPublish }: Props) 
         onClick={onPublish} 
         className="w-full py-5 bg-foreground text-background rounded-2xl font-black uppercase tracking-widest hover:bg-orange-btn hover:text-white transition-all shadow-xl"
       >
-        Publier l'offre
+        Publier l&apos;offre
       </button>
     </motion.div>
   );

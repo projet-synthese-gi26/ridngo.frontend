@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
 import api from '@/lib/api-client';
@@ -341,7 +342,7 @@ export default function ProfilePage() {
             <div className="mt-8 p-6 bg-foreground/5 rounded-3xl flex items-start gap-4">
               <AlertCircle className="text-orange-btn shrink-0" size={20} />
               <p className="text-[11px] font-medium opacity-50 leading-relaxed italic">
-                La sécurité de vos données est notre priorité. Si vous remarquez une activité suspecte, veuillez modifier votre mot de passe immédiatement et contacter l'administration RidnGo.
+                La sécurité de vos données est notre priorité. Si vous remarquez une activité suspecte, veuillez modifier votre mot de passe immédiatement et contacter l&apos;administration RidnGo.
               </p>
             </div>
           </div>

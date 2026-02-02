@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
@@ -60,7 +61,7 @@ export default function LandingPage() {
                  initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
                  className="text-lg opacity-60 font-medium max-w-xl mx-auto lg:mx-0 leading-relaxed"
                >
-                 Le premier service de VTC au Cameroun qui vous laisse négocier votre prix. Pas d'algorithme caché. Juste vous et le chauffeur.
+                 Le premier service de VTC au Cameroun qui vous laisse négocier votre prix. Pas d&apos;algorithme caché. Juste vous et le chauffeur.
                </motion.p>
                
                <motion.div 
@@ -127,7 +128,7 @@ export default function LandingPage() {
                   <Smartphone size={32} />
                </div>
                <h2 className="text-4xl md:text-6xl font-black mb-6 leading-tight">RidnGo dans votre poche.</h2>
-               <p className="text-xl opacity-90 mb-10 font-medium">Téléchargez l'application pour une expérience fluide et suivez votre chauffeur en temps réel.</p>
+               <p className="text-xl opacity-90 mb-10 font-medium">Téléchargez l&apos;application pour une expérience fluide et suivez votre chauffeur en temps réel.</p>
                <div className="flex flex-wrap gap-4">
                   <button className="px-8 py-4 bg-white text-orange-btn rounded-xl font-black uppercase text-xs tracking-widest shadow-xl hover:scale-105 transition-transform">App Store</button>
                   <button className="px-8 py-4 bg-bleu-nuit text-white rounded-xl font-black uppercase text-xs tracking-widest shadow-xl hover:scale-105 transition-transform">Google Play</button>
@@ -140,7 +141,7 @@ export default function LandingPage() {
       </section>
 
       {/* --- FOOTER --- */}
-      <Footer t={fr} />
+      <Footer />
     </div>
   );
 }

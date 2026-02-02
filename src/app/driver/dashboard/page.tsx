@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect, useMemo } from 'react';
 import { rideService } from '@/lib/rideService';
@@ -183,11 +184,11 @@ export default function DriverDashboard() {
             <div>
               <h1 className="text-2xl font-black tracking-tight flex items-center justify-center md:justify-start gap-2">
                 {user?.name}
-                {driver?.isSyndicated && <ShieldCheck size={20} className="text-blue-500" title="Vérifié UGate" />}
+                {driver?.isSyndicated && <ShieldCheck size={20} className="text-blue-500" />}
               </h1>
-              <p className="text-[10px] font-bold uppercase opacity-40 tracking-widest">
+              {/* <p className="text-[10px] font-bold uppercase opacity-40 tracking-widest">
                 ID Chauffeur: {driver?.licenseNumber || '---'}
-              </p>
+              </p> */}
             </div>
 
             {/* Badges de performance et véhicule */}

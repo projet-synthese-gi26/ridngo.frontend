@@ -1,9 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect, use } from 'react';
 import { rideService } from '@/lib/rideService';
 import MapView from '@/components/home/MapView';
 import { Loader2, CheckCircle2, Phone, MapPin, Star, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import api from '@/lib/api-client';
 
 export default function ActiveRidePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -103,7 +105,7 @@ export default function ActiveRidePage({ params }: { params: Promise<{ id: strin
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass max-w-md w-full p-10 relative bg-background border-none text-center rounded-[40px]">
                <CheckCircle2 size={64} className="text-green-500 mx-auto mb-6" />
                <h2 className="text-3xl font-black mb-2">Trajet Terminé !</h2>
-               <p className="text-sm opacity-50 mb-10">Comment s'est passée votre course ?</p>
+               <p className="text-sm opacity-50 mb-10">Comment s&apos;est passée votre course ?</p>
                
                <div className="flex justify-center gap-2 mb-8">
                   {[1,2,3,4,5].map(s => (
@@ -122,7 +124,7 @@ export default function ActiveRidePage({ params }: { params: Promise<{ id: strin
                />
 
                <button onClick={submitReview} className="w-full py-5 bg-orange-btn text-white rounded-2xl font-black uppercase tracking-widest shadow-xl">
-                  Envoyer l'évaluation
+                  Envoyer l&apos;évaluation
                </button>
             </motion.div>
           </div>
