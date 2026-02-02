@@ -1,7 +1,7 @@
 "use client"
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Minus, Plus } from 'lucide-react';
 
 interface Props {
   price: number;
@@ -16,28 +16,48 @@ export const RideStepPrice = ({ price, setPrice, onPublish, onBack }: Props) => 
       initial={{ opacity: 0, x: 20 }} 
       animate={{ opacity: 1, x: 0 }} 
       exit={{ opacity: 0, x: -20 }} 
-      className="flex flex-col h-full justify-center"
+      className="flex flex-col h-full"
     >
-      <button onClick={onBack} className="text-xs font-black opacity-40 hover:opacity-100 uppercase mb-6 flex items-center gap-2 w-fit">
-        <ChevronLeft size={16} /> Modifier le trajet
+      <button onClick={onBack} className="text-xs font-black opacity-40 hover:opacity-100 uppercase mb-8 flex items-center gap-2 w-fit transition-opacity">
+        <ChevronLeft size={16} /> Modifier l'itinéraire
       </button>
       
-      <div className="text-center mb-8">
-        <span className="bg-orange-btn/10 text-orange-btn px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">Prix recommandé</span>
-        <div className="text-6xl font-black mt-4 italic tracking-tighter text-foreground">550 <span className="text-2xl not-italic opacity-50">FCFA</span></div>
+      <div className="text-center mb-10">
+        <span className="bg-orange-btn/10 text-orange-btn px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest">
+          Estimation conseillée
+        </span>
+        <div className="text-7xl font-black mt-6 italic tracking-tighter text-foreground">
+          {price} <span className="text-2xl not-italic opacity-30 ml-1">F</span>
+        </div>
+        <p className="text-[10px] font-bold opacity-40 uppercase tracking-widest mt-2">Vous pouvez ajuster ce montant</p>
       </div>
       
-      <div className="flex items-center justify-between bg-foreground/5 p-2 rounded-[24px] mb-8 border border-foreground/5">
-        <button onClick={() => setPrice(Math.max(100, price - 50))} className="w-14 h-14 bg-background rounded-2xl shadow-sm font-black text-2xl hover:bg-orange-btn hover:text-white transition-colors">－</button>
+      <div className="flex items-center justify-between bg-foreground/5 p-3 rounded-[32px] mb-10 border border-foreground/5 shadow-inner">
+        <button 
+          onClick={() => setPrice(Math.max(100, price - 50))} 
+          className="w-16 h-16 bg-background rounded-2xl shadow-sm flex items-center justify-center hover:bg-orange-btn hover:text-white transition-all active:scale-90"
+        >
+          <Minus size={24} />
+        </button>
+        
         <div className="flex flex-col items-center">
-          <span className="text-xl font-black">{price} F</span>
-          <span className="text-[9px] uppercase font-bold opacity-30">Votre Offre</span>
+          <span className="text-2xl font-black">{price} F</span>
+          <span className="text-[9px] uppercase font-black text-orange-btn tracking-widest">Votre Offre</span>
         </div>
-        <button onClick={() => setPrice(price + 50)} className="w-14 h-14 bg-orange-btn text-white rounded-2xl shadow-sm font-black text-2xl hover:scale-105 transition-transform">＋</button>
+        
+        <button 
+          onClick={() => setPrice(price + 50)} 
+          className="w-16 h-16 bg-orange-btn text-white rounded-2xl shadow-lg flex items-center justify-center hover:scale-105 transition-all active:scale-90"
+        >
+          <Plus size={24} />
+        </button>
       </div>
 
-      <button onClick={onPublish} className="w-full bg-foreground text-background dark:bg-white dark:text-bleu-nuit py-5 rounded-2xl font-black text-sm shadow-xl hover:bg-orange-btn hover:text-white transition-all uppercase tracking-widest">
-        Chercher un chauffeur
+      <button 
+        onClick={onPublish} 
+        className="w-full bg-foreground text-background dark:bg-white dark:text-bleu-nuit py-6 rounded-2xl font-black text-sm shadow-xl hover:bg-orange-btn hover:text-white transition-all uppercase tracking-[0.2em]"
+      >
+        Lancer la recherche
       </button>
     </motion.div>
   );

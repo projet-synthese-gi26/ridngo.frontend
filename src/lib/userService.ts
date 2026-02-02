@@ -1,57 +1,48 @@
-import { UserRole } from "@/types";
-
-// Types pour les notifications
-export interface Notification {
-  id: string;
-  title: string;
-  message: string;
-  type: 'INFO' | 'SUCCESS' | 'WARNING' | 'ERROR';
-  read: boolean;
-  date: string;
-}
-
-// Données Mockées
-const MOCK_NOTIFICATIONS: Notification[] = [
-  { id: '1', title: 'Bienvenue !', message: 'Ravi de vous compter parmi nous.', type: 'SUCCESS', read: false, date: 'Il y a 2 min' },
-  { id: '2', title: 'Mise à jour système', message: 'Maintenance prévue ce soir à 23h.', type: 'INFO', read: true, date: 'Hier' },
-  { id: '3', title: 'Paiement reçu', message: 'Votre course a été réglée avec succès.', type: 'SUCCESS', read: true, date: '12 Oct' },
-  { id: '4', title: 'Alerte Trafic', message: 'Bouchons signalés vers Akwa.', type: 'WARNING', read: false, date: '10 Oct' },
-];
+import api from './api-client';
+import { UserResponse, UpdateUserProfileRequest, PagedResultNotification, NotificationSettings, SettingsDto } from '@/types/api';
 
 export const userService = {
-  // Récupérer les notifs
-  getNotifications: async (): Promise<Notification[]> => {
-    return new Promise((resolve) => setTimeout(() => resolve([...MOCK_NOTIFICATIONS]), 500));
-  },
-
-  // Marquer comme lu
-  markAsRead: async (id: string) => {
-    // Dans une vraie app, appel API ici
-    const index = MOCK_NOTIFICATIONS.findIndex(n => n.id === id);
-    if (index > -1) MOCK_NOTIFICATIONS[index].read = true;
-  },
-
-  // Supprimer une notif
-  deleteNotification: async (id: string) => {
-    const index = MOCK_NOTIFICATIONS.findIndex(n => n.id === id);
-    if (index > -1) MOCK_NOTIFICATIONS.splice(index, 1);
+  // Récupérer le profil courant
+  getMe: async () => {
+    const res = await api.get<UserResponse>('/api/v1/users/me');
+    return res.data;
   },
 
   // Mettre à jour le profil
-  updateProfile: async (userId: string, data: any) => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        // On met à jour le localStorage pour simuler la persistance
-        const stored = localStorage.getItem('user');
-        if (stored) {
-          const user = JSON.parse(stored);
-          const updated = { ...user, ...data };
-          localStorage.setItem('user', JSON.stringify(updated));
-          resolve(updated);
-        } else {
-          resolve(data);
-        }
-      }, 1000);
-    });
+  updateProfile: async (data: UpdateUserProfileRequest) => {
+    const res = await api.put<UserResponse>('/api/v1/users/profile', data);
+    return res.data;
+  },
+
+  // Changer le mot de passe
+  changePassword: async (currentPassword: string, newPassword: string) => {
+    await api.put('/api/v1/users/password', { currentPassword, newPassword });
+  },
+
+  // Récupérer les notifications paginées
+  getNotifications: async (page = 0, size = 10): Promise<PagedResultNotification> => {
+    const res = await api.get<PagedResultNotification>(`/api/v1/notifications?page=${page}&size=${size}`);
+    return res.data;
+  },
+
+  // Marquer une notification comme lue
+  markAsRead: async (id: string) => {
+    await api.patch(`/api/v1/notifications/${id}/read`);
+  },
+
+  // Marquer TOUTES les notifications comme lues
+  markAllAsRead: async () => {
+    await api.patch(`/api/v1/notifications/read-all`);
+  },
+
+  // Récupérer les préférences de notification
+  getNotificationSettings: async (): Promise<NotificationSettings> => {
+    const res = await api.get<NotificationSettings>('/api/v1/settings/notifications');
+    return res.data;
+  },
+
+  // Mettre à jour les préférences
+  updateNotificationSettings: async (settings: SettingsDto) => {
+    await api.put('/api/v1/settings/notifications', settings);
   }
 };

@@ -35,7 +35,7 @@
     "backHome": "Back to Home"
   },
   "features": {
-    "tag": "Why Ride&Go?",
+    "tag": "Why RidnGo?",
     "title": "The urban transport revolution",
     "priceTitle": "Fair Price",
     "priceDesc": "No hidden algorithm. You propose, the driver accepts or counter-offers.",
@@ -54,13 +54,13 @@
     "step3Desc": "Select your driver based on rating and vehicle, then go!"
   },
   "appPromo": {
-    "title": "Ride&Go in your pocket",
+    "title": "RidnGo in your pocket",
     "subtitle": "Download the mobile app for an even smoother experience and real-time map tracking.",
     "download": "Download App"
   },
   "testimonials": {
     "title": "They trust us",
-    "user1": "Thanks to Ride&Go, I finally control my monthly transport budget in Yaoundé.",
+    "user1": "Thanks to RidnGo, I finally control my monthly transport budget in Yaoundé.",
     "user2": "Safety is top-notch. I know exactly who is picking me up.",
     "client": "Regular Customer",
     "student": "Student"
@@ -118,7 +118,7 @@
   "auth": {
     "loginTitle": "Welcome back!",
     "loginSubtitle": "Login to access your workspace.",
-    "registerTitle": "Join Ride&Go",
+    "registerTitle": "Join RidnGo",
     "registerDriverTitle": "Become a Driver",
     "registerSubtitle": "Create an account to start.",
     "fullName": "Full Name",

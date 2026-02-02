@@ -35,7 +35,7 @@
     "backHome": "Retour à l'accueil"
   },
   "features": {
-    "tag": "Pourquoi Ride&Go ?",
+    "tag": "Pourquoi RidnGo ?",
     "title": "La révolution du transport urbain",
     "priceTitle": "Prix Équitable",
     "priceDesc": "Pas d'algorithme caché. Vous proposez, le chauffeur accepte ou contre-propose.",
@@ -54,13 +54,13 @@
     "step3Desc": "Sélectionnez votre chauffeur selon sa note et son véhicule, puis partez !"
   },
   "appPromo": {
-    "title": "Ride&Go dans votre poche",
+    "title": "RidnGo dans votre poche",
     "subtitle": "Téléchargez l'application mobile pour une expérience encore plus fluide et un suivi en temps réel sur carte.",
     "download": "Télécharger l'app"
   },
   "testimonials": {
     "title": "Ils nous font confiance",
-    "user1": "Grâce à Ride&Go, je maîtrise enfin mon budget transport mensuel à Yaoundé.",
+    "user1": "Grâce à RidnGo, je maîtrise enfin mon budget transport mensuel à Yaoundé.",
     "user2": "La sécurité est au top. Je sais exactement qui vient me chercher.",
     "client": "Client régulier",
     "student": "Étudiante"
@@ -118,7 +118,7 @@
   "auth": {
     "loginTitle": "Bon retour !",
     "loginSubtitle": "Connectez-vous pour accéder à votre espace.",
-    "registerTitle": "Rejoignez Ride&Go",
+    "registerTitle": "Rejoignez RidnGo",
     "registerDriverTitle": "Devenir Chauffeur",
     "registerSubtitle": "Créez un compte pour commencer l'aventure.",
     "fullName": "Nom complet",

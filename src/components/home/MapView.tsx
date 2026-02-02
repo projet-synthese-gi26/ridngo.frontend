@@ -2,163 +2,109 @@
 "use client"
 import React, { useEffect, useRef } from 'react';
 import NavigooMap from 'navigoo';
-import type { PointOfInterestData } from 'navigoo';
 
 interface MapProps {
-  pickup: { lat: string; lon: string; name?: string };
-  destination: { lat: string; lon: string; name?: string };
-  drivers?: any[];
+  pickup?: { lat: number | string; lon: number | string; name?: string };
+  destination?: { lat: number | string; lon: number | string; name?: string };
+  partnerPos?: { lat: number | string; lon: number | string };
 }
 
-export default function MapView({ pickup, destination, drivers = [] }: MapProps) {
+export default function MapView({ pickup, destination, partnerPos }: MapProps) {
   const mapInstance = useRef<any>(null);
-  // Ref vers l'élément HTML div pour surveiller sa taille
   const containerRef = useRef<HTMLDivElement>(null);
   
-  const routeMarkersRef = useRef<{ pickup: any; dest: any }>({ pickup: null, dest: null });
-  const driverMarkersRef = useRef<Map<string, any>>(new Map());
+  // Stockage des instances de marqueurs pour éviter de tout recréer
+  const markersRef = useRef<{ start?: any; end?: any; partner?: any }>({});
+  // Ref pour suivre si la route est déjà tracée pour ces points précis
+  const lastRouteRef = useRef<string>("");
 
-  const isValidCoord = (point: { lat: string; lon: string }) => {
-    const lat = parseFloat(point.lat);
-    const lon = parseFloat(point.lon);
-    return !isNaN(lat) && !isNaN(lon);
-  };
-
-  // --- EFFET 1 : INITIALISATION & REDIMENSIONNEMENT ---
+  // --- 1. INITIALISATION UNIQUE ---
   useEffect(() => {
-    let isMounted = true;
-    let resizeObserver: ResizeObserver;
-
     if (!mapInstance.current && containerRef.current) {
-      const defaultCenter: [number, number] = [4.05, 9.70];
       try {
-        // Initialisation
         mapInstance.current = new NavigooMap('navigoo-map-container', {
-          center: defaultCenter,
-          zoom: 13,
+          center: [4.05, 9.70], 
+          zoom: 13, 
           zoomControl: false,
           attributionControl: false
         });
-
-        // --- FIX SOLIDE POUR L'AFFICHAGE ---
-        // On surveille les changements de taille du conteneur
-        resizeObserver = new ResizeObserver(() => {
-          if (mapInstance.current) {
-            // On force Leaflet à recalculer sa taille
-            if (typeof mapInstance.current.invalidateSize === 'function') {
-               mapInstance.current.invalidateSize();
-            } else {
-               // Fallback si la méthode n'est pas exposée directement par Navigoo
-               window.dispatchEvent(new Event('resize'));
-            }
-          }
-        });
-        
-        resizeObserver.observe(containerRef.current);
-
-      } catch (err) {
-        console.error("Erreur init map:", err);
+        // Force le rendu correct de la carte au chargement
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 500);
+      } catch (e) {
+        console.error("Erreur Navigoo:", e);
       }
     }
+  }, []);
 
-    // Cleanup
-    return () => {
-      isMounted = false;
-      if (resizeObserver) resizeObserver.disconnect();
-    };
-  }, []); // [] = Ne s'exécute qu'une fois au montage
-
-
-  // --- EFFET 2 : LOGIQUE MÉTIER (Route & Markers) ---
-  // On sépare la logique métier de l'initialisation pour éviter de recréer la carte
+  // --- 2. LOGIQUE DU TRAJET (START & END) ---
+  // On ne déclenche cet effet QUE si le départ ou l'arrivée change
   useEffect(() => {
     const map = mapInstance.current;
-    if (!map) return;
+    if (!map || !pickup?.lat || !destination?.lat) return;
 
-    // 1. GESTION PICKUP
-    if (isValidCoord(pickup)) {
-      if (routeMarkersRef.current.pickup) {
-         try { routeMarkersRef.current.pickup.remove(); } catch(e){}
-      }
-      const pickupData: PointOfInterestData = {
-        id: 'pickup-point',
-        coords: [parseFloat(pickup.lat), parseFloat(pickup.lon)],
-        name: pickup.name || 'Départ',
-        category: 'Pickup',
-        description: 'Point de départ',
-      };
-      routeMarkersRef.current.pickup = map.addPointOfInterest(pickupData);
+    const routeKey = `${pickup.lat},${pickup.lon}-${destination.lat},${destination.lon}`;
+    if (lastRouteRef.current === routeKey) return; // Évite de recalculer la route inutilement
+
+    // Nettoyage des anciens points de trajet uniquement
+    if (markersRef.current.start) try { map.removePointOfInterest(markersRef.current.start); } catch(e){}
+    if (markersRef.current.end) try { map.removePointOfInterest(markersRef.current.end); } catch(e){}
+
+    // Ajout Départ
+    markersRef.current.start = map.addPointOfInterest({
+      id: 'pickup',
+      coords: [parseFloat(pickup.lat as string), parseFloat(pickup.lon as string)],
+      name: pickup.name || 'Départ',
+      category: 'Pickup'
+    });
+
+    // Ajout Arrivée
+    markersRef.current.end = map.addPointOfInterest({
+      id: 'dest',
+      coords: [parseFloat(destination.lat as string), parseFloat(destination.lon as string)],
+      name: destination.name || 'Arrivée',
+      category: 'Destination'
+    });
+
+    // Tracé de la route (Appelé une seule fois par trajet)
+    try {
+      map.showRoute(markersRef.current.start, markersRef.current.end);
+      lastRouteRef.current = routeKey;
+    } catch (e) {
+      console.warn("Erreur tracé route");
     }
+  }, [pickup?.lat, pickup?.lon, destination?.lat, destination?.lon]); // On ignore partnerPos ici !
 
-    // 2. GESTION DESTINATION
-    if (isValidCoord(destination)) {
-      if (routeMarkersRef.current.dest) {
-         try { routeMarkersRef.current.dest.remove(); } catch(e){}
-      }
-      const destData: PointOfInterestData = {
-        id: 'dest-point',
-        coords: [parseFloat(destination.lat), parseFloat(destination.lon)],
-        name: destination.name || 'Arrivée',
-        category: 'Destination',
-        description: 'Destination',
-      };
-      routeMarkersRef.current.dest = map.addPointOfInterest(destData);
-    }
-
-    // 3. TRACÉ ROUTE (Avec Debounce 1.5s pour éviter l'erreur 429)
-    if (routeMarkersRef.current.pickup && routeMarkersRef.current.dest) {
-      const timer = setTimeout(() => {
-        try {
-           map.showRoute(routeMarkersRef.current.pickup, routeMarkersRef.current.dest);
-        } catch (e) { console.warn("Erreur route", e); }
-      }, 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [pickup.lat, pickup.lon, destination.lat, destination.lon]);
-
-
-  // --- EFFET 3 : CHAUFFEURS ---
+  // --- 3. LOGIQUE DU TRACKING (POSITION QUI BOUGE) ---
+  // Cet effet ne gère QUE le marqueur du partenaire (chauffeur/client)
   useEffect(() => {
     const map = mapInstance.current;
-    if (!map) return;
+    if (!map || !partnerPos?.lat || !partnerPos?.lon) return;
 
-    const currentIds = new Set(drivers.map((d: any) => d.id));
+    // Supprimer l'ancienne position
+    if (markersRef.current.partner) {
+      try { map.removePointOfInterest(markersRef.current.partner); } catch(e){}
+    }
 
-    // Cleanup
-    driverMarkersRef.current.forEach((marker, id) => {
-      if (!currentIds.has(id)) {
-        try { marker.remove(); } catch(e) {}
-        driverMarkersRef.current.delete(id);
-      }
+    // Ajouter la nouvelle position sans toucher à la route
+    markersRef.current.partner = map.addPointOfInterest({
+      id: 'moving-partner',
+      coords: [parseFloat(partnerPos.lat as string), parseFloat(partnerPos.lon as string)],
+      name: 'Partenaire',
+      category: 'Driver'
     });
-
-    // Update
-    drivers.forEach((driver: any) => {
-      if (isValidCoord(driver)) {
-        const coords: [number, number] = [parseFloat(driver.lat), parseFloat(driver.lon)];
-        const existingMarker = driverMarkersRef.current.get(driver.id);
-
-        if (existingMarker) {
-          existingMarker.setLatLng(coords);
-        } else {
-          const driverData: PointOfInterestData = {
-            id: driver.id,
-            coords: coords,
-            name: driver.name || 'Chauffeur',
-            category: 'Driver',
-            description: `Chauffeur ${driver.name}`,
-          };
-          const newMarker = map.addPointOfInterest(driverData);
-          driverMarkersRef.current.set(driver.id, newMarker);
-        }
-      }
-    });
-  }, [drivers]);
+  }, [partnerPos?.lat, partnerPos?.lon]); // Ne réagit qu'aux mouvements du partenaire
 
   return (
-    <div className="h-full w-full relative z-0" ref={containerRef}>
-       {/* L'ID doit correspondre à celui passé dans new NavigooMap() */}
-       <div id="navigoo-map-container" style={{ height: '100%', width: '100%' }} />
+    <div className="h-full w-full relative">
+       <div 
+         id="navigoo-map-container" 
+         ref={containerRef} 
+         className="h-full w-full rounded-3xl"
+         style={{ minHeight: '300px', background: '#f8f8f8' }} 
+       />
+       <style jsx global>{`
+         .leaflet-container { width: 100% !important; height: 100% !important; }
+       `}</style>
     </div>
   );
 }

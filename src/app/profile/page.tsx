@@ -1,236 +1,383 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, User, Mail, Phone, Car, Shield, Camera, Save, Loader2, Key, LogOut } from 'lucide-react';
-import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { userService } from '@/lib/userService';
+import api from '@/lib/api-client';
+import { UserResponse, UpdateUserProfileRequest } from '@/types/api';
+import { 
+  User, Phone, Save, Loader2, LogOut, Mail, 
+  Shield, AlertCircle, Key, Lock, Settings, Camera,
+  Car, Wallet as WalletIcon, CheckCircle2
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function ProfilePage() {
-  const [user, setUser] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState('general'); // general, security, vehicle
+  const [fullProfile, setFullProfile] = useState<any>(null); // Contient l'objet complet du backend
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  
+  const [activeTab, setActiveTab] = useState<'parameters' | 'security'>('parameters');
 
-  // Form States
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    vehicleModel: '',
-    plateNumber: '',
+  // State pour le formulaire de mise à jour
+  const [editData, setEditData] = useState({
+    firstName: '',
+    lastName: '',
+    phone: ''
   });
 
+  // State pour le changement de mot de passe
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  });
+  const [changingPassword, setChangingPassword] = useState(false);
+
   useEffect(() => {
-    const stored = localStorage.getItem('user');
-    if (stored) {
-      const u = JSON.parse(stored);
-      setUser(u);
-      setFormData({
-        name: u.name || '',
-        email: u.email || '',
-        phone: u.phone || '+237 600 000 000',
-        vehicleModel: u.vehicleModel || 'Toyota Yaris',
-        plateNumber: u.plateNumber || 'LT-000-XX',
-      });
-    }
-    setIsLoading(false);
+    fetchProfile();
   }, []);
 
-  const handleSave = async (e: React.FormEvent) => {
+  const fetchProfile = async () => {
+    try {
+      const stored = localStorage.getItem('user');
+      const isDriver = stored ? JSON.parse(stored).role === 'DRIVER' : false;
+
+      // On appelle la route spécifique selon le rôle
+      const endpoint = isDriver ? '/api/v1/users/me/driver-profile' : '/api/v1/users/me';
+      const res = await api.get(endpoint);
+
+      // Le format diffère : res.data (Passager) vs res.data.user (Chauffeur)
+      const userData = isDriver ? res.data.user : res.data;
+      
+      setFullProfile(res.data);
+
+      // On parse le nom complet pour remplir firstname/lastname si le backend ne les donne pas séparément
+      // Note: Normalement res.data a firstName/lastName suite à la MAJ du registre
+      setEditData({
+        firstName: userData.firstName || userData.name?.split(' ')[0] || '',
+        lastName: userData.lastName || userData.name?.split(' ').slice(1).join(' ') || '',
+        phone: userData.telephone || ''
+      });
+
+    } catch (err) {
+      console.error("Erreur profile:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSaving(true);
-    const updatedUser: any = await userService.updateProfile(user?.id, formData);
-    setUser(updatedUser);
-    setIsSaving(false);
-    alert("Profil mis à jour avec succès !");
+    setSaving(true);
+    try {
+      const updateReq: UpdateUserProfileRequest = {
+        firstName: editData.firstName,
+        lastName: editData.lastName,
+        phone: editData.phone
+      };
+      await api.put('/api/v1/users/profile', updateReq);
+      alert("Profil mis à jour !");
+      fetchProfile();
+    } catch (err) {
+      alert("Erreur lors de la mise à jour");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      alert("La confirmation ne correspond pas.");
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      await api.put('/api/v1/users/password', {
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword
+      });
+      alert("Mot de passe modifié !");
+      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Erreur mot de passe.");
+    } finally {
+      setChangingPassword(false);
+    }
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('user');
-    window.location.href = '/login';
+    if (confirm("Voulez-vous vraiment vous déconnecter ?")) {
+      localStorage.clear();
+      window.location.href = "/login";
+    }
   };
 
-  if (isLoading) return <div className="h-screen flex items-center justify-center bg-background"><Loader2 className="animate-spin text-orange-btn" /></div>;
-  if (!user) return <div className="h-screen flex items-center justify-center">Accès refusé.</div>;
-
-  return (
-    <div className="h-screen bg-background flex flex-col font-sans text-foreground overflow-hidden">
-      
-      {/* --- HEADER FIXE (IDENTIQUE MESSAGERIE / LANDING) --- */}
-      <nav className="flex-none flex items-center justify-between px-6 md:px-12 py-5 bg-background/80 backdrop-blur-md border-b border-foreground/5 z-50">
-        
-        {/* Gauche : Retour + Titre */}
-        <div className="flex items-center gap-4">
-          <Link href={user.role === 'DRIVER' ? '/driver/dashboard' : user.role === 'ADMIN' ? '/admin/dashboard' : '/'} className="hover:text-orange-btn transition-colors">
-            <ArrowLeft size={24} />
-          </Link>
-          <h1 className="text-2xl font-black tracking-tighter flex items-center gap-2">
-            Mon Profil
-          </h1>
-        </div>
-
-        {/* Droite : Déconnexion rapide */}
-        <button onClick={handleLogout} className="text-foreground/40 hover:text-red-500 transition-colors">
-           <LogOut size={20} />
-        </button>
-      </nav>
-
-      {/* --- CONTENU SCROLLABLE --- */}
-      <div className="flex-1 overflow-y-auto no-scrollbar bg-foreground/5 p-4 md:p-8">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 pb-20">
-          
-          {/* --- COLONNE GAUCHE (CARTE + MENU) --- */}
-          <div className="lg:col-span-1 space-y-6">
-            
-            {/* Carte Identité */}
-            <div className="glass p-8 border-none text-center flex flex-col items-center shadow-xl relative overflow-hidden bg-background">
-               <div className="w-28 h-28 bg-orange-btn rounded-[32px] flex items-center justify-center text-white font-black text-4xl mb-6 shadow-2xl shadow-orange-btn/30 relative group cursor-pointer transition-transform hover:scale-105">
-                  {user.name[0]}
-                  <div className="absolute inset-0 bg-black/30 rounded-[32px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Camera size={24} />
-                  </div>
-               </div>
-               
-               <h2 className="text-xl font-black mb-1">{user.name}</h2>
-               <div className={`px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-6 ${
-                 user.role === 'ADMIN' ? 'bg-red-500/10 text-red-500' : 
-                 user.role === 'DRIVER' ? 'bg-green-500/10 text-green-500' : 'bg-blue-500/10 text-blue-500'
-               }`}>
-                 {user.role}
-               </div>
-
-               <div className="w-full space-y-3 pt-6 border-t border-foreground/5">
-                  <div className="flex justify-between text-sm">
-                    <span className="opacity-50 font-medium">ID Membre</span>
-                    <span className="font-mono font-bold text-xs bg-foreground/5 px-2 py-1 rounded">#{user.id.substring(0,6).toUpperCase()}</span>
-                  </div>
-               </div>
-            </div>
-
-            {/* Menu Navigation (Vertical sur Desktop, Horizontal Scroll sur Mobile ?) 
-                Pour l'instant Vertical car plus propre. */}
-            <div className="glass p-3 border-none flex flex-col gap-2 bg-background">
-              <button onClick={()=>setActiveTab('general')} className={`p-4 rounded-xl text-left font-bold text-sm flex items-center gap-3 transition-all ${activeTab === 'general' ? 'bg-orange-btn text-white shadow-lg shadow-orange-btn/20' : 'hover:bg-foreground/5'}`}>
-                <User size={18} /> Général
-              </button>
-              {user.role === 'DRIVER' && (
-                <button onClick={()=>setActiveTab('vehicle')} className={`p-4 rounded-xl text-left font-bold text-sm flex items-center gap-3 transition-all ${activeTab === 'vehicle' ? 'bg-orange-btn text-white shadow-lg shadow-orange-btn/20' : 'hover:bg-foreground/5'}`}>
-                  <Car size={18} /> Véhicule
-                </button>
-              )}
-              <button onClick={()=>setActiveTab('security')} className={`p-4 rounded-xl text-left font-bold text-sm flex items-center gap-3 transition-all ${activeTab === 'security' ? 'bg-orange-btn text-white shadow-lg shadow-orange-btn/20' : 'hover:bg-foreground/5'}`}>
-                <Shield size={18} /> Sécurité
-              </button>
-            </div>
-          </div>
-
-          {/* --- COLONNE DROITE (FORMULAIRES) --- */}
-          <div className="lg:col-span-2">
-            <motion.div 
-              key={activeTab}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="glass p-8 md:p-10 border-none shadow-xl h-full bg-background relative"
-            >
-              <form onSubmit={handleSave} className="space-y-8">
-                
-                {/* --- TAB: GENERAL --- */}
-                {activeTab === 'general' && (
-                  <>
-                    <div className="flex items-center gap-3 mb-6 border-b border-foreground/5 pb-4">
-                      <div className="p-2 bg-orange-btn/10 rounded-lg text-orange-btn"><User size={20} /></div>
-                      <h3 className="text-lg font-black uppercase tracking-widest">Infos Personnelles</h3>
-                    </div>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest opacity-40 ml-1">Nom Complet</label>
-                        <input type="text" value={formData.name} onChange={(e)=>setFormData({...formData, name: e.target.value})} className="w-full bg-foreground/5 border-none rounded-2xl py-4 px-5 outline-none focus:ring-2 focus:ring-orange-btn font-bold text-sm" />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest opacity-40 ml-1">Téléphone</label>
-                        <input type="tel" value={formData.phone} onChange={(e)=>setFormData({...formData, phone: e.target.value})} className="w-full bg-foreground/5 border-none rounded-2xl py-4 px-5 outline-none focus:ring-2 focus:ring-orange-btn font-bold text-sm" />
-                      </div>
-                      <div className="space-y-2 md:col-span-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest opacity-40 ml-1">Email</label>
-                        <input type="email" value={formData.email} onChange={(e)=>setFormData({...formData, email: e.target.value})} className="w-full bg-foreground/5 border-none rounded-2xl py-4 px-5 outline-none focus:ring-2 focus:ring-orange-btn font-bold text-sm" />
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {/* --- TAB: VEHICLE (Driver only) --- */}
-                {activeTab === 'vehicle' && user.role === 'DRIVER' && (
-                  <>
-                    <div className="flex items-center gap-3 mb-6 border-b border-foreground/5 pb-4">
-                      <div className="p-2 bg-orange-btn/10 rounded-lg text-orange-btn"><Car size={20} /></div>
-                      <h3 className="text-lg font-black uppercase tracking-widest">Véhicule</h3>
-                    </div>
-
-                    <div className="p-4 bg-blue-500/5 border border-blue-500/10 rounded-2xl mb-8 text-xs font-medium text-blue-600 leading-relaxed flex gap-3">
-                      <Shield size={16} className="shrink-0 mt-0.5" />
-                      Ces informations sont certifiées. Toute modification nécessitera une nouvelle validation par nos équipes sous 24h.
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-6">
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest opacity-40 ml-1">Modèle du véhicule</label>
-                        <input type="text" value={formData.vehicleModel} onChange={(e)=>setFormData({...formData, vehicleModel: e.target.value})} className="w-full bg-foreground/5 border-none rounded-2xl py-4 px-5 outline-none focus:ring-2 focus:ring-orange-btn font-bold text-sm" />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest opacity-40 ml-1">Plaque d'immatriculation</label>
-                        <input type="text" value={formData.plateNumber} onChange={(e)=>setFormData({...formData, plateNumber: e.target.value})} className="w-full bg-foreground/5 border-none rounded-2xl py-4 px-5 outline-none focus:ring-2 focus:ring-orange-btn font-black text-sm uppercase tracking-widest" />
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {/* --- TAB: SECURITY --- */}
-                {activeTab === 'security' && (
-                  <>
-                     <div className="flex items-center gap-3 mb-6 border-b border-foreground/5 pb-4">
-                      <div className="p-2 bg-orange-btn/10 rounded-lg text-orange-btn"><Shield size={20} /></div>
-                      <h3 className="text-lg font-black uppercase tracking-widest">Sécurité</h3>
-                    </div>
-
-                    <div className="space-y-4">
-                       <button type="button" className="w-full py-4 bg-foreground/5 rounded-2xl flex items-center justify-between px-6 hover:bg-foreground/10 transition-colors group">
-                          <div className="flex items-center gap-4">
-                             <div className="p-2 bg-background rounded-lg"><Key size={18} className="text-foreground/60" /></div>
-                             <div className="text-left">
-                                <p className="font-bold text-sm">Mot de passe</p>
-                                <p className="text-[10px] opacity-50">Dernière modification : 12 Oct 2024</p>
-                             </div>
-                          </div>
-                          <span className="text-[10px] font-black uppercase text-orange-btn opacity-0 group-hover:opacity-100 transition-opacity">Modifier</span>
-                       </button>
-
-                       <div className="pt-8 mt-8 border-t border-foreground/5">
-                          <h4 className="font-black text-red-500 text-xs uppercase tracking-widest mb-4">Zone de Danger</h4>
-                          <button type="button" className="w-full py-4 border border-red-500/20 text-red-500 rounded-2xl text-xs font-black uppercase hover:bg-red-500 hover:text-white transition-all">
-                            Supprimer mon compte
-                          </button>
-                       </div>
-                    </div>
-                  </>
-                )}
-
-                {/* SAVE BUTTON (Sticky Mobile ?) */}
-                {(activeTab === 'general' || activeTab === 'vehicle') && (
-                  <div className="pt-6 flex justify-end">
-                    <button disabled={isSaving} type="submit" className="w-full md:w-auto bg-orange-btn text-white px-8 py-4 rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl shadow-orange-btn/20 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
-                      {isSaving ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
-                      Enregistrer les modifications
-                    </button>
-                  </div>
-                )}
-              </form>
-            </motion.div>
-          </div>
-
-        </div>
-      </div>
+  if (loading) return (
+    <div className="h-screen flex flex-col items-center justify-center bg-background gap-4">
+      <Loader2 className="animate-spin text-orange-btn" size={40} />
+      <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40">Accès sécurisé au profil...</p>
     </div>
   );
+
+  // Extraction propre des infos selon la structure
+  const user = fullProfile?.user || fullProfile; // Gère le nesting driver-profile
+  const driverData = fullProfile?.driver;
+  const vehicle = fullProfile?.vehicle;
+
+  return (
+    <main className="max-w-6xl mx-auto p-6 md:py-12 text-foreground">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          {/* COLONNE GAUCHE : IDENTITÉ & STATS RAPIDES */}
+          <div className="space-y-6">
+            <div className="glass p-8 text-center border-none shadow-xl bg-background relative overflow-hidden">
+              {/* Photo de profil ou Initiales */}
+              <div className="relative w-32 h-32 mx-auto mb-6 group">
+                <div className="w-full h-full bg-orange-btn rounded-[40px] flex items-center justify-center text-white text-5xl font-black shadow-2xl shadow-orange-btn/20 overflow-hidden italic">
+                  {user?.photoUri ? (
+                    <img src={user.photoUri} className="w-full h-full object-cover" alt="Profile" />
+                  ) : (
+                    user?.name?.charAt(0) || user?.firstName?.charAt(0)
+                  )}
+                </div>
+                <button className="absolute bottom-0 right-0 p-3 bg-foreground text-background rounded-2xl shadow-xl hover:scale-110 transition-transform">
+                   <Camera size={18} />
+                </button>
+              </div>
+
+              <h2 className="text-2xl font-black tracking-tight">{user?.name || `${user?.firstName} ${user?.lastName}`}</h2>
+              <div className="flex items-center justify-center gap-2 mt-1">
+                 <span className="text-[10px] font-black uppercase text-orange-btn tracking-[0.2em]">
+                    {user?.roles[0]?.replace('RIDE_AND_GO_', '')}
+                 </span>
+                 {driverData?.isProfileValidated && <CheckCircle2 size={14} className="text-green-500" />}
+              </div>
+            </div>
+
+            {/* NAVIGATION TABS */}
+            <div className="glass p-2 border-none shadow-md bg-background/50 flex flex-col gap-1">
+               <button 
+                onClick={() => setActiveTab('parameters')}
+                className={`flex items-center justify-between px-4 py-3 rounded-2xl font-bold text-sm transition-all ${activeTab === 'parameters' ? 'bg-orange-btn text-white shadow-lg shadow-orange-btn/20' : 'hover:bg-foreground/5 opacity-60'}`}
+               >
+                 <div className="flex items-center gap-3"><Settings size={18} /> Paramètres</div>
+                 <ChevronRight size={14} />
+               </button>
+               <button 
+                onClick={() => setActiveTab('security')}
+                className={`flex items-center justify-between px-4 py-3 rounded-2xl font-bold text-sm transition-all ${activeTab === 'security' ? 'bg-orange-btn text-white shadow-lg shadow-orange-btn/20' : 'hover:bg-foreground/5 opacity-60'}`}
+               >
+                 <div className="flex items-center gap-3"><Lock size={18} /> Sécurité</div>
+                 <ChevronRight size={14} />
+               </button>
+            </div>
+
+            {/* INFO COMPLÉMENTAIRES (Spécifiques Driver) */}
+            {driverData && (
+              <div className="glass p-6 border-none shadow-sm space-y-4 bg-foreground/5">
+                <p className="text-[9px] font-black uppercase opacity-40 tracking-widest">Informations Pro</p>
+                <div className="flex items-center justify-between">
+                   <div className="flex items-center gap-3 opacity-70 text-xs font-bold"><Car size={16}/> Véhicule</div>
+                   <span className="text-xs font-black">{vehicle?.brand || 'N/A'}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                   <div className="flex items-center gap-3 opacity-70 text-xs font-bold"><Shield size={16}/> Permis</div>
+                   <span className="text-xs font-black">{driverData.licenseNumber || '---'}</span>
+                </div>
+              </div>
+            )}
+
+            <button 
+              onClick={handleLogout}
+              className="w-full flex items-center justify-center gap-3 p-5 bg-red-500/10 text-red-500 rounded-3xl font-black uppercase text-xs tracking-widest hover:bg-red-500 hover:text-white transition-all group shadow-sm"
+            >
+              <LogOut size={20} className="group-hover:-translate-x-1 transition-transform" />
+              Déconnexion
+            </button>
+          </div>
+
+          {/* COLONNE DROITE : CONTENU DYNAMIQUE */}
+          <div className="lg:col-span-2">
+            <AnimatePresence mode="wait">
+              {activeTab === 'parameters' ? (
+                <motion.div 
+                  key="parameters"
+                  initial={{ opacity: 0, x: 10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -10 }}
+                  className="glass p-8 md:p-12 border-none shadow-2xl bg-background"
+                >
+                   <div className="flex items-center gap-4 mb-10">
+                      <div className="w-12 h-12 bg-orange-btn/10 text-orange-btn rounded-2xl flex items-center justify-center">
+                        <User size={24} />
+                      </div>
+                      <h3 className="text-3xl font-black tracking-tighter italic">Informations personnelles</h3>
+                   </div>
+
+                   <form onSubmit={handleUpdate} className="space-y-8">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-2">
+                          <label className="label-p">Prénom</label>
+                          <input 
+                            value={editData.firstName} 
+                            onChange={e => setEditData({...editData, firstName: e.target.value})} 
+                            className="input-profile" 
+                            placeholder="John"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="label-p">Nom de famille</label>
+                          <input 
+                            value={editData.lastName} 
+                            onChange={e => setEditData({...editData, lastName: e.target.value})} 
+                            className="input-profile" 
+                            placeholder="Doe"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-2 opacity-50">
+                            <label className="label-p">Email (Non modifiable)</label>
+                            <div className="relative">
+                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 opacity-20" size={18} />
+                                <input readOnly value={user?.email} className="input-profile pl-12 cursor-not-allowed" />
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="label-p">Téléphone</label>
+                            <div className="relative">
+                                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 opacity-20" size={18} />
+                                <input 
+                                    value={editData.phone} 
+                                    onChange={e => setEditData({...editData, phone: e.target.value})} 
+                                    className="input-profile pl-12" 
+                                    placeholder="+237 ..." 
+                                />
+                            </div>
+                        </div>
+                      </div>
+
+                      <div className="pt-4">
+                        <button 
+                          disabled={saving} 
+                          type="submit" 
+                          className="w-full bg-orange-btn text-white py-6 rounded-[24px] font-black uppercase tracking-[0.2em] shadow-xl shadow-orange-btn/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+                        >
+                          {saving ? <Loader2 className="animate-spin" size={24} /> : <><Save size={20} /> Enregistrer les modifications</>}
+                        </button>
+                      </div>
+                   </form>
+                </motion.div>
+              ) : (
+                <motion.div 
+                  key="security"
+                  initial={{ opacity: 0, x: 10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -10 }}
+                  className="glass p-8 md:p-12 border-none shadow-2xl bg-background"
+                >
+                   <div className="flex items-center gap-4 mb-10">
+                      <div className="w-12 h-12 bg-foreground/5 text-foreground/60 rounded-2xl flex items-center justify-center">
+                        <Key size={24} />
+                      </div>
+                      <h3 className="text-2xl font-black tracking-tighter italic">Sécurité du compte</h3>
+                   </div>
+
+                   <form onSubmit={handleChangePassword} className="space-y-6">
+                      <div className="space-y-2">
+                        <label className="label-p">Mot de passe actuel</label>
+                        <div className="relative">
+                          <Lock className="absolute left-4 top-1/2 -translate-y-1/2 opacity-20" size={18} />
+                          <input 
+                            type="password"
+                            required
+                            value={passwordData.currentPassword} 
+                            onChange={e => setPasswordData({...passwordData, currentPassword: e.target.value})} 
+                            className="input-profile pl-12" 
+                            placeholder="••••••••" 
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-2">
+                          <label className="label-p">Nouveau mot de passe</label>
+                          <input 
+                            type="password"
+                            required
+                            value={passwordData.newPassword} 
+                            onChange={e => setPasswordData({...passwordData, newPassword: e.target.value})} 
+                            className="input-profile" 
+                            placeholder="Min. 8 caractères"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="label-p">Confirmation</label>
+                          <input 
+                            type="password"
+                            required
+                            value={passwordData.confirmPassword} 
+                            onChange={e => setPasswordData({...passwordData, confirmPassword: e.target.value})} 
+                            className="input-profile" 
+                            placeholder="Répétez"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="pt-4">
+                        <button 
+                          disabled={changingPassword} 
+                          type="submit" 
+                          className="w-full bg-foreground text-background py-6 rounded-[24px] font-black uppercase tracking-[0.2em] shadow-xl hover:bg-orange-btn hover:text-white transition-all flex items-center justify-center gap-3"
+                        >
+                          {changingPassword ? <Loader2 className="animate-spin" size={24} /> : <><Key size={20} /> Mettre à jour le mot de passe</>}
+                        </button>
+                      </div>
+                   </form>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className="mt-8 p-6 bg-foreground/5 rounded-3xl flex items-start gap-4">
+              <AlertCircle className="text-orange-btn shrink-0" size={20} />
+              <p className="text-[11px] font-medium opacity-50 leading-relaxed italic">
+                La sécurité de vos données est notre priorité. Si vous remarquez une activité suspecte, veuillez modifier votre mot de passe immédiatement et contacter l'administration RidnGo.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      <style jsx>{`
+        .input-profile {
+          width: 100%;
+          background: rgba(0,0,0,0.05);
+          border: 1px solid transparent;
+          padding: 1.25rem;
+          border-radius: 1.25rem;
+          outline: none;
+          font-weight: 700;
+          transition: all 0.2s;
+          color: var(--foreground);
+        }
+        .input-profile:focus {
+          background: transparent;
+          border-color: #FF8C00;
+          box-shadow: 0 0 0 4px rgba(255, 140, 0, 0.1);
+        }
+        .label-p {
+          font-size: 10px;
+          font-weight: 900;
+          text-transform: uppercase;
+          opacity: 0.4;
+          margin-left: 0.5rem;
+          display: block;
+          margin-bottom: 0.25rem;
+        }
+      `}</style>
+    </main>
+  );
+}
+
+function ChevronRight({ size }: { size: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>;
 }

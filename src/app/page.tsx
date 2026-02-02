@@ -32,16 +32,6 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen font-sans bg-background text-foreground overflow-x-hidden selection:bg-orange-btn selection:text-white">
-      
-      <Navbar 
-        theme={theme} 
-        setTheme={setTheme} 
-        user={user} 
-        handleLogout={handleLogout}
-        isMenuOpen={isMenuOpen}
-        setIsMenuOpen={setIsMenuOpen}
-      />
-      
       {/* MOBILE MENU (A adapter si besoin) */}
       {isMenuOpen && <MobileMenu t={fr} user={user} handleLogout={handleLogout} />}
 
@@ -136,7 +126,7 @@ export default function LandingPage() {
                <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-8 backdrop-blur-sm">
                   <Smartphone size={32} />
                </div>
-               <h2 className="text-4xl md:text-6xl font-black mb-6 leading-tight">Ride&Go dans votre poche.</h2>
+               <h2 className="text-4xl md:text-6xl font-black mb-6 leading-tight">RidnGo dans votre poche.</h2>
                <p className="text-xl opacity-90 mb-10 font-medium">Téléchargez l'application pour une expérience fluide et suivez votre chauffeur en temps réel.</p>
                <div className="flex flex-wrap gap-4">
                   <button className="px-8 py-4 bg-white text-orange-btn rounded-xl font-black uppercase text-xs tracking-widest shadow-xl hover:scale-105 transition-transform">App Store</button>
