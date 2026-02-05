@@ -24,7 +24,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col md:flex-row overflow-hidden">
+    <div className="min-h-screen flex flex-col md:flex-row overflow-hidden">
       <div className="hidden md:block md:w-1/2 relative">
         <div className="absolute inset-0 bg-orange-btn/20 mix-blend-multiply z-10" />
         <div className="absolute bottom-12 left-12 z-20 text-white max-w-md">

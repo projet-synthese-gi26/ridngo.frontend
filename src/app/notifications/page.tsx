@@ -26,6 +26,7 @@ export default function NotificationsPage() {
 
   // Charger la première page au montage ou au changement de filtre
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability
     loadInitialData();
   }, [filter]);
 
@@ -116,7 +117,7 @@ export default function NotificationsPage() {
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans">
+    <div className="min-h-screen text-foreground font-sans">
       
       <div className="max-w-4xl mx-auto px-6 py-10">
         {/* TITRE ET OUTILS */}

@@ -24,7 +24,7 @@ export default function DriverRidePage({ params }: { params: Promise<{ id: strin
       try {
         const res = await api.get(`/api/v1/trips/${id}`);
         setRide(res.data);
-        
+
         const passRes = await api.get(`/api/v1/users/${res.data.passengerId}`);
         setPassenger(passRes.data);
       } catch (e) { 
@@ -70,14 +70,14 @@ export default function DriverRidePage({ params }: { params: Promise<{ id: strin
   };
 
   if (loading) return (
-    <div className="h-screen flex flex-col items-center justify-center bg-background gap-4">
+    <div className="h-screen flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-orange-btn" size={40} />
       <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40">Chargement de la course...</p>
     </div>
   );
 
   return (
-    <div className="h-screen flex flex-col lg:flex-row bg-background text-foreground overflow-hidden font-sans">
+    <div className="h-screen flex flex-col lg:flex-row text-foreground overflow-hidden font-sans">
       
       {/* PANEL INFOS GAUCHE */}
       <div className="w-full lg:w-[450px] bg-background shadow-2xl z-20 p-6 lg:p-10 flex flex-col border-r border-foreground/5 overflow-y-auto no-scrollbar">

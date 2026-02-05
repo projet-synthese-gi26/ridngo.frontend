@@ -28,7 +28,6 @@ export const handleAuthSubmit = async (
         roles: [requestedRole]
       };
 
-      // Le backend attend un champ "data" (le DTO) et un champ "file" (la photo)
       formData.append('data', new Blob([JSON.stringify(registerDto)], { type: 'application/json' }));
       
       if (data.photo) {
@@ -55,16 +54,22 @@ const finalizeSession = async (authData: AuthResponse) => {
   localStorage.setItem('accessToken', authData.accessToken);
   if (authData.refreshToken) localStorage.setItem('refreshToken', authData.refreshToken);
   
-  // Utilisation de la nouvelle route agrégée pour les drivers si le rôle correspond
   const isDriver = authData.roles.includes('RIDE_AND_GO_DRIVER');
   const profileRes = await api.get(isDriver ? '/api/v1/users/me/driver-profile' : '/api/v1/users/me');
   
+  // Le profil complet renvoyé par le backend
   const userProfile = isDriver ? profileRes.data.user : profileRes.data;
 
+  // On stocke TOUT le profil pour les besoins futurs (numéro, etc.)
+  localStorage.setItem('user-full', JSON.stringify(userProfile));
+  console.log('userProfile: ', userProfile);
+
+  // On stocke l'objet simplifié utilisé par la Navbar
   const userObj = {
     id: userProfile.id,
-    name: userProfile.name,
+    name: userProfile.name || `${userProfile.firstName} ${userProfile.lastName}`,
     email: userProfile.email,
+    phone: userProfile.telephone, // CRUCIAL : On ajoute le téléphone ici
     role: userProfile.roles[0].replace('RIDE_AND_GO_', '')
   };
   

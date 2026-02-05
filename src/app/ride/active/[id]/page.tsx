@@ -56,7 +56,7 @@ export default function ActiveRidePage({ params }: { params: Promise<{ id: strin
   if (!ride) return <div className="h-screen flex items-center justify-center"><Loader2 className="animate-spin text-orange-btn" /></div>;
 
   return (
-    <div className="h-screen flex flex-col lg:flex-row bg-background overflow-hidden">
+    <div className="h-screen flex flex-col lg:flex-row overflow-hidden">
       
       <div className="w-full lg:w-[450px] bg-background shadow-2xl z-20 p-6 lg:p-10 flex flex-col">
         <div className="flex-1 space-y-8">

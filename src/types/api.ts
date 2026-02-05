@@ -159,12 +159,14 @@ export interface Vehicle {
 
 export interface CreateOfferRequest {
   startPoint: string;
+  startLat: number; // Nouveau
+  startLon: number; // Nouveau
+  endLat: number; // Nouveau
+  endLon: number; // Nouveau
   endPoint: string;
-  startLatitude: number;
-  startLongitude: number;
-  endLatitude: number;
-  endLongitude: number;
   price: number;
+  passengerPhone: string;
+  departureTime: string;
 }
 
 export interface FareRequest {
@@ -182,4 +184,13 @@ export interface RideTrackingResponse {
   distanceKm: number;
   etaMinutes: number;
   targetRole: string;
+}
+
+export interface DriverTrajectory {
+  id: string;
+  driverId: string;
+  startTime: string;
+  endTime: string;
+  pointsCount: number;
+  trajectoryDataJson: string; // Contient le tableau de coordonnées [[lat, lon], ...]
 }

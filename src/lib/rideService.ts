@@ -1,7 +1,8 @@
 import api from './api-client';
 import { 
   OfferResponse, FareResponse, RideResponse, 
-  CreateOfferRequest, FareRequest, RideTrackingResponse, Wallet 
+  CreateOfferRequest, FareRequest, RideTrackingResponse, Wallet, 
+  DriverTrajectory
 } from '@/types/api';
 
 export const rideService = {
@@ -10,23 +11,24 @@ export const rideService = {
     const body = {
       depart: pickup,
       arrivee: destination,
-      heure: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+      heure: "matin",
       meteo: 0,
       type_zone: 0,
-      congestion_user: 0
+      congestion_user: 1
     };
+    console.log('Estimating obje:', body);
+
     const response = await api.post<FareResponse>('/api/v1/fares/estimate', body);
+    console.log('Estimation reçue:', response.data);
+
     return response.data;
   },
 
-  // 2. Publication
-  createOffer: async (start: string, end: string, price: number): Promise<OfferResponse> => {
-    const response = await api.post<OfferResponse>('/api/v1/offers', {
-      startPoint: start,
-      endPoint: end,
-      price: price
-    });
-    console.log('Offre créée:', response.data);
+  // 2. Publication (Mise à jour avec passengerPhone et departureTime)
+  createOffer: async (data: CreateOfferRequest): Promise<OfferResponse> => {
+    console.log('Offre créée:', data);
+    const response = await api.post<OfferResponse>('/api/v1/offers', data);
+    console.log('Offre post-créée:', response.data);
     return response.data;
   },
 
@@ -83,7 +85,16 @@ export const rideService = {
   getMyWallet: async () => (await api.get<Wallet>('/api/v1/wallets/me')).data,
   getRideDetails: async (rideId: string) => (await api.get<RideResponse>(`/api/v1/trips/${rideId}`)).data,
 
-  getRideByOffer: async (offerId: string) => (await api.get<RideResponse>(`/api/v1/offers/${offerId}/ride`)).data,
+  getRideByOffer: async (offerId: string): Promise<RideResponse> => {
+    const response = await api.get<RideResponse>(`/api/v1/offers/${offerId}/ride`);
+    // Si c'est un tableau, on prend le premier élément. Sinon on prend l'objet.
+    const data = Array.isArray(response.data) ? response.data[0] : response.data;
+    
+    if (!data || !data.id) {
+        throw new Error("Aucune course trouvée pour cette offre");
+    }
+    return data;
+  },
 
   // Récupérer l'historique (paginé)
   getMyHistory: async (page = 0, size = 10): Promise<RideResponse[]> => {
@@ -105,11 +116,29 @@ export const rideService = {
         return latest;
       }
       return null;
-    } catch (e) { return null; }
+    } catch (e) { console.error(e); return null; }
   },
 
   // Terminer la course (Uniquement passager)
   completeRide: async (rideId: string) => {
     return (await api.patch(`/api/v1/trips/${rideId}/status`, { status: 'COMPLETED' })).data;
+  },
+
+  updateLocation: async (lat: number, lon: number): Promise<boolean> => {
+    try {
+      const response = await api.post<boolean>('/api/v1/location', { 
+        latitude: lat, 
+        longitude: lon 
+      });
+      return response.data;
+    } catch (e) {
+      console.error("Erreur envoi GPS au serveur", e);
+      return false;
+    }
+  },
+
+  getMyTrajectories: async (): Promise<DriverTrajectory[]> => {
+    const response = await api.get<DriverTrajectory[]>('/api/v1/trips/trajectories/me');
+    return response.data;
   },
 };

@@ -43,19 +43,24 @@ export const Footer = () => {
               </a>
             </li>
             <li>
-              <Link href="/about" className="hover:text-orange-btn transition-colors">
-                About RidnGo
-              </Link>
+              <a href="/policy/RidnGo_Privacy_Notice_bilingual_A4.pdf" download className="hover:text-orange-btn transition-colors">
+                Politique de Confidentialité
+              </a>
             </li>
             <li>
-              <Link href="/privacy" className="hover:text-orange-btn transition-colors">
-                Conditions Générales
-              </Link>
+              <a href="/policy/RidnGo_General_Terms_of_Service_bilingual_A4.pdf" download className="hover:text-orange-btn transition-colors">
+                Conditions Générales d&apos;Utilisation
+              </a>
             </li>
             <li>
-              <Link href="/policy" className="hover:text-orange-btn transition-colors">
-                Politique de confidentialité
-              </Link>
+              <a href="/policy/RidnGo_Cookies_Ads_Notice_bilingual_A4.pdf" download className="hover:text-orange-btn transition-colors">
+                Notice Cookies & Publicités
+              </a>
+            </li>
+            <li>
+              <a href="/policy/Yowyob_Legal Notice.pdf" download className="hover:text-orange-btn transition-colors">
+                Mentions Légales
+              </a>
             </li>
           </ul>
         </div>

@@ -54,7 +54,7 @@ function OnboardingContent() {
   };
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-10 flex flex-col items-center justify-center">
+    <div className="min-h-screen p-4 md:p-10 flex flex-col items-center justify-center">
       <div className="max-w-4xl w-full">
         
         {/* PROGRESS */}

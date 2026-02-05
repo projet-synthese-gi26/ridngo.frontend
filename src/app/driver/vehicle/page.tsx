@@ -81,7 +81,7 @@ export default function MyVehiclePage() {
   };
 
   if (loading) return (
-    <div className="h-screen flex flex-col items-center justify-center bg-background gap-4">
+    <div className="h-screen flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-orange-btn" size={40} />
       <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40">Accès au garage...</p>
     </div>

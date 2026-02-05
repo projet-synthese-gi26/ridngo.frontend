@@ -48,54 +48,62 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Si erreur 401 et que ce n'est pas déjà une tentative de refresh
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then(token => {
-            originalRequest.headers.Authorization = `Bearer ${token}`;
-            return api(originalRequest);
-          })
-          .catch(err => Promise.reject(err));
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      const refreshToken = localStorage.getItem('refreshToken');
-      
-      if (!refreshToken) {
-        window.location.href = '/login';
-        return Promise.reject(error);
-      }
-
-      try {
-        // On utilise axios direct pour éviter l'intercepteur de l'instance api
-        const res = await axios.post('https://ride-and-go.pynfi.com/api/v1/auth/refresh', {
-          refreshToken: refreshToken
-        });
-
-        const { accessToken, refreshToken: newRefreshToken } = res.data;
-
-        localStorage.setItem('accessToken', accessToken);
-        localStorage.setItem('refreshToken', newRefreshToken);
-
-        api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
-        processQueue(null, accessToken);
-        
-        return api(originalRequest);
-      } catch (refreshError) {
-        processQueue(refreshError, null);
-        localStorage.clear();
-        window.location.href = '/login';
-        return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
-      }
+    // Si l'erreur n'est pas un 401, ou si c'est une requête vers l'auth, on rejette normalement
+    if (error.response?.status !== 401 || originalRequest.url.includes('/api/v1/auth')) {
+      return Promise.reject(error);
     }
-    return Promise.reject(error);
+
+    // Si on a déjà essayé de refresh une fois, on arrête pour éviter les boucles infinies
+    if (originalRequest._retry) {
+      return Promise.reject(error);
+    }
+
+    if (isRefreshing) {
+      return new Promise((resolve, reject) => {
+        failedQueue.push({ resolve, reject });
+      })
+        .then(token => {
+          originalRequest.headers.Authorization = `Bearer ${token}`;
+          return api(originalRequest);
+        })
+        .catch(err => Promise.reject(err));
+    }
+
+    originalRequest._retry = true;
+    const refreshToken = localStorage.getItem('refreshToken');
+    
+    // CHANGEMENT ICI : Si pas de refreshToken, on ne redirige pas de force. 
+    // On rejette juste l'erreur. La redirection sera gérée par les pages protégées uniquement.
+    if (!refreshToken) {
+      return Promise.reject(error); 
+    }
+
+    isRefreshing = true;
+
+    try {
+      const res = await axios.post('https://ride-and-go.pynfi.com/api/v1/auth/refresh', {
+        refreshToken: refreshToken
+      });
+
+      const { accessToken, refreshToken: newRefreshToken } = res.data;
+      localStorage.setItem('accessToken', accessToken);
+      localStorage.setItem('refreshToken', newRefreshToken);
+
+      api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+      processQueue(null, accessToken);
+      
+      return api(originalRequest);
+    } catch (refreshError) {
+      processQueue(refreshError, null);
+      localStorage.clear();
+      // On ne redirige vers login que si on n'est pas déjà sur une page publique
+      if (window.location.pathname !== '/') {
+        window.location.href = '/login';
+      }
+      return Promise.reject(refreshError);
+    } finally {
+      isRefreshing = false;
+    }
   }
 );
 

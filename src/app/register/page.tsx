@@ -51,7 +51,7 @@ function RegisterForm() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col md:flex-row-reverse">
+    <div className="min-h-screen flex flex-col md:flex-row-reverse">
       {/* Côté Image */}
       <div className="hidden md:block md:w-5/12 relative bg-bleu-nuit">
         <div className="absolute inset-0 bg-orange-btn/10 mix-blend-overlay z-10" />

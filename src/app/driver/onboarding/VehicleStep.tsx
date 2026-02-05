@@ -70,7 +70,7 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
           makes: mks.data, models: mds.data, transmissions: trans.data,
           manufacturers: man.data, sizes: siz.data, types: typ.data, fuels: fls.data
         });
-      } catch (e) { 
+      } catch { 
         setOptions(FALLBACK_OPTIONS);
       } finally { setFetching(false); }
     };
@@ -155,7 +155,7 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
 
   return (
      <div className="space-y-6">
-      {errorStatus && (
+      {/* {errorStatus && (
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-red-500/10 border border-red-500/20 p-6 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <AlertTriangle className="text-red-500" />
@@ -168,7 +168,7 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
             Bypasser pour Test →
           </button>
         </motion.div>
-      )}
+      )} */}
 
       <form onSubmit={onSubmit} className="glass p-8 md:p-12 border-none shadow-2xl bg-background space-y-12">
         <div>
@@ -182,9 +182,18 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
               <ClipboardList size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Identité</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <input required name="licenseNumber" className="input-v" placeholder="N° Permis" onChange={handleInputChange} />
-              <input required name="registrationNumber" className="input-v" placeholder="Immatriculation" onChange={handleInputChange} />
-              <input required name="vehicleSerialNumber" className="input-v" placeholder="N° Série (VIN)" onChange={handleInputChange} />
+              <div className="space-y-1">
+                <label className="label-v">Numéro de Permis</label>
+                <input required name="licenseNumber" className="input-v" placeholder="N° Permis" onChange={handleInputChange} />
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Immatriculation</label>
+                <input required name="registrationNumber" className="input-v" placeholder="Ex: LT-000-AA" onChange={handleInputChange} />
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Numéro de Série (VIN)</label>
+                <input required name="vehicleSerialNumber" className="input-v" placeholder="N° Série (VIN)" onChange={handleInputChange} />
+              </div>
             </div>
         </section>
 
@@ -194,34 +203,55 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
               <Cog size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Spécifications</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <select required name="makeName" className="input-v" onChange={handleInputChange}>
-                  <option value="">Marque</option>
-                  {options.makes.map((o: any) => <option key={o.vehicleMakeId || o.id} value={o.makeName}>{o.makeName}</option>)}
-              </select>
-              <select required name="modelName" className="input-v" onChange={handleInputChange}>
-                  <option value="">Modèle</option>
-                  {options.models.map((o: any) => <option key={o.vehicleModelId || o.id} value={o.modelName}>{o.modelName}</option>)}
-              </select>
-              <select required name="manufacturerName" className="input-v" onChange={handleInputChange}>
-                  <option value="">Constructeur</option>
-                  {options.manufacturers.map((o: any) => <option key={o.manufacturerId || o.id} value={o.manufacturerName}>{o.manufacturerName}</option>)}
-              </select>
-              <select required name="transmissionType" className="input-v" onChange={handleInputChange}>
-                  <option value="">Transmission</option>
-                  {options.transmissions.map((o: any) => <option key={o.transmissionTypeId || o.id} value={o.typeName}>{o.typeName}</option>)}
-              </select>
-              <select required name="fuelTypeName" className="input-v" onChange={handleInputChange}>
-                  <option value="">Carburant</option>
-                  {options.fuels.map((o: any) => <option key={o.fuelTypeId || o.id} value={o.fuelTypeName}>{o.fuelTypeName}</option>)}
-              </select>
-              <select required name="typeName" className="input-v" onChange={handleInputChange}>
-                  <option value="">Usage</option>
-                  {options.types.map((o: any) => <option key={o.vehicleTypeId || o.id} value={o.typeName}>{o.typeName}</option>)}
-              </select>
-              <select required name="sizeName" className="input-v" onChange={handleInputChange}>
-                  <option value="">Gabarit</option>
-                  {options.sizes.map((o: any) => <option key={o.vehicleSizeId || o.id} value={o.sizeName}>{o.sizeName}</option>)}
-              </select>
+              <div className="space-y-1">
+                <label className="label-v">Marque</label>
+                <select required name="makeName" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.makes.map((o: any) => <option key={o.vehicleMakeId || o.id} value={o.makeName}>{o.makeName}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Modèle</label>
+                <select required name="modelName" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.models.map((o: any) => <option key={o.vehicleModelId || o.id} value={o.modelName}>{o.modelName}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Constructeur</label>
+                <select required name="manufacturerName" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.manufacturers.map((o: any) => <option key={o.manufacturerId || o.id} value={o.manufacturerName}>{o.manufacturerName}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Transmission</label>
+                <select required name="transmissionType" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.transmissions.map((o: any) => <option key={o.transmissionTypeId || o.id} value={o.typeName}>{o.typeName}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Carburant</label>
+                <select required name="fuelTypeName" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.fuels.map((o: any) => <option key={o.fuelTypeId || o.id} value={o.fuelTypeName}>{o.fuelTypeName}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Usage véhicule</label>
+                <select required name="typeName" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.types.map((o: any) => <option key={o.vehicleTypeId || o.id} value={o.typeName}>{o.typeName}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Gabarit</label>
+                <select required name="sizeName" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.sizes.map((o: any) => <option key={o.vehicleSizeId || o.id} value={o.sizeName}>{o.sizeName}</option>)}
+                </select>
+              </div>
             </div>
         </section>
 
@@ -231,10 +261,22 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
               <Gauge size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Données Techniques</h2>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <input type="number" name="tankCapacity" placeholder="Réservoir (L)" className="input-v" onChange={handleInputChange} />
-              <input type="number" name="mileageSinceCommissioning" placeholder="KM Actuel" className="input-v" onChange={handleInputChange} />
-              <input type="number" name="totalSeatNumber" placeholder="Places" className="input-v" onChange={handleInputChange} />
-              <input type="number" step="0.01" name="averageFuelConsumptionPerKm" placeholder="Conso (L/km)" className="input-v" onChange={handleInputChange} />
+              <div className="space-y-1">
+                <label className="label-v">Capacité Réservoir (L)</label>
+                <input type="number" name="tankCapacity" placeholder="Ex: 50" className="input-v" onChange={handleInputChange} />
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Kilométrage Actuel</label>
+                <input type="number" name="mileageSinceCommissioning" placeholder="Ex: 12000" className="input-v" onChange={handleInputChange} />
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Nombre de Places</label>
+                <input type="number" name="totalSeatNumber" placeholder="Ex: 4" className="input-v" onChange={handleInputChange} />
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Consommation (L/km)</label>
+                <input type="number" step="0.01" name="averageFuelConsumptionPerKm" placeholder="Ex: 0.08" className="input-v" onChange={handleInputChange} />
+              </div>
             </div>
         </section>
 
@@ -255,7 +297,7 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
         {/* SECTION 5: GALERIE PHOTOS */}
         <section className="space-y-6">
             <div className="flex items-center gap-2 text-orange-btn border-b border-orange-btn/10 pb-2">
-              <ImageIcon size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Galerie d'illustrations (Optionnel)</h2>
+              <ImageIcon size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Galerie d&apos;illustrations (Optionnel)</h2>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {galleryFiles.map((file, index) => (
@@ -281,6 +323,7 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
         <style jsx>{`
             .input-v { width: 100%; background: rgba(128, 128, 128, 0.1); color: var(--foreground); border: 1px solid var(--glass-border); padding: 1rem; border-radius: 1rem; outline: none; font-weight: 700; appearance: auto; transition: all 0.2s; }
             .input-v:focus { border-color: #FF8C00; background: transparent; }
+            .label-v { font-size: 10px; font-weight: 900; text-transform: uppercase; opacity: 0.4; margin-left: 0.5rem; display: block; margin-bottom: 0.25rem; }
         `}</style>
       </form>
     </div>

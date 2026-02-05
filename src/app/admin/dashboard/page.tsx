@@ -67,7 +67,7 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-background font-sans transition-colors duration-300">
+    <div className="min-h-screen font-sans transition-colors duration-300">
       
       {/* --- SIDEBAR / TOPBAR RESPONSIVE --- */}
       <nav className="glass mx-4 mt-4 px-8 py-5 flex items-center justify-between border-none sticky top-4 z-50 shadow-2xl">

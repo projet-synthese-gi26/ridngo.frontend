@@ -38,7 +38,7 @@ const DriverHistoryCard = ({ ride, idx }: { ride: any, idx: number }) => {
   return (
     <motion.div 
       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.05 }}
-      className="glass p-6 border-none bg-background shadow-lg hover:shadow-xl transition-all flex flex-col md:flex-row justify-between md:items-center gap-6 rounded-[32px] overflow-hidden"
+      className="glass p-6 border-none shadow-lg hover:shadow-xl transition-all flex flex-col md:flex-row justify-between md:items-center gap-6 rounded-[32px] overflow-hidden"
     >
       <div className="flex items-center gap-5">
          <div className="w-14 h-14 bg-foreground/5 rounded-2xl flex items-center justify-center text-orange-btn shadow-inner overflow-hidden">
@@ -105,7 +105,7 @@ export default function HistoryPage() {
   }, []);
 
   if (loading) return (
-    <div className="h-screen flex flex-col items-center justify-center bg-background gap-4">
+    <div className="h-screen flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-orange-btn" size={40} />
       <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40">Récupération de l&apos;historique...</p>
     </div>

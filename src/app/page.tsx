@@ -7,6 +7,7 @@ import { MarketingHero } from '@/components/home/MarketingHero';
 import { Features } from '@/components/home/Features';
 import { AppDownload } from '@/components/home/AppDownload';
 import fr from '@/dictionaries/fr.json';
+import { LandingOffers } from '@/components/home/LandingOffers';
 
 export default function LandingPage() {
   const [mounted, setMounted] = useState(false);
@@ -29,11 +30,13 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen font-sans bg-background text-foreground overflow-x-hidden selection:bg-orange-btn selection:text-white">
+    <div className="min-h-screen font-sans text-foreground overflow-x-hidden selection:bg-orange-btn selection:text-white">
       {/* Menu Mobile */}
       {isMenuOpen && <MobileMenu t={fr} user={user} handleLogout={handleLogout} />}
 
       <MarketingHero />
+
+      <LandingOffers />
 
       <Features />
 
