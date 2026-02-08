@@ -192,7 +192,14 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
                 </span>
                 <div className="flex items-center gap-1.5 opacity-50">
                   <Clock size={14} />
-                  <span className="text-[10px] font-bold">{offer.departureTime?.split('T')[1]?.slice(0,5) || '--:--'}</span>
+                  <span className="text-[10px] font-bold">
+                    {(() => {
+                      const t = offer.departureTime;
+                      if (!t) return '--:--';
+                      
+                      return t.includes('T') ? t.split('T')[1].slice(0,5) : t;
+                    })()}
+                  </span>
                 </div>
              </div>
              <h1 className="text-5xl font-black italic tracking-tighter">

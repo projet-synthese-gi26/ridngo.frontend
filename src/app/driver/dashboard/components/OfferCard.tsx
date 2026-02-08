@@ -54,7 +54,15 @@ export const OfferCard = ({ offer }: { offer: any }) => (
       <div className="mb-6 flex items-center gap-2 bg-foreground/5 w-fit px-3 py-1.5 rounded-xl border border-foreground/5">
         <Clock size={14} className="text-orange-btn" />
         <p className="text-[10px] font-black uppercase tracking-tight text-foreground/70">
-          Départ : <span className="text-foreground">{offer.departureTime || "Dès que possible"}</span>
+          Départ :
+          <span className="text-foreground">
+            {(() => {
+              const t = offer.departureTime;
+              if (!t) return 'Dès que possible';
+
+              return t.includes('T') ? t.split('T')[1].slice(0,5) : t;
+            })()}
+          </span>
         </p>
       </div>
 
