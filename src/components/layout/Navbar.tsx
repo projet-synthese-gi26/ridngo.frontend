@@ -63,8 +63,8 @@ export const Navbar = ({ theme, setTheme, user, setUser }: any) => {
             <Link href="/login" className="px-4 py-2 rounded-xl font-black uppercase text-[10px] tracking-widest hover:bg-foreground/5 transition text-foreground">
               Connexion
             </Link>
-            <Link href="/register?role=driver" className="hidden sm:block px-5 py-2 bg-orange-btn rounded-xl font-black uppercase text-[10px] tracking-widest text-white shadow-lg shadow-orange-btn/20 hover:scale-105 transition-all">
-              Devenir Chauffeur
+            <Link href="/register" className="hidden sm:block px-5 py-2 bg-orange-btn rounded-xl font-black uppercase text-[10px] tracking-widest text-white shadow-lg shadow-orange-btn/20 hover:scale-105 transition-all">
+              S&apos;inscrire
             </Link>
           </div>
         ) : (
