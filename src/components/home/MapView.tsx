@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import NavigooMap from 'navigoo';
 
 interface MapProps {
@@ -13,36 +13,78 @@ interface MapProps {
 export default function MapView({ pickup, destination, partnerPos, heatmapPoints }: MapProps) {
   const mapInstance = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  // Générer un ID unique pour éviter les conflits DOM lors des re-renders rapides
+  const [mapId] = useState(() => `navigoo-map-${Math.random().toString(36).substr(2, 9)}`);
+  
+  const [isMapReady, setIsMapReady] = useState(false);
   const markersRef = useRef<{ start?: any; end?: any; partner?: any }>({});
 
-  // --- 1. INITIALISATION ---
+  // --- 1. INITIALISATION & CLEANUP ROBUSTE ---
   useEffect(() => {
-    if (!mapInstance.current && containerRef.current) {
+    // Si le conteneur n'est pas prêt, on attend
+    if (!containerRef.current) return;
+
+    // Fonction d'initialisation
+    const initMap = () => {
       try {
-        mapInstance.current = new NavigooMap('navigoo-map-container', {
+        // Si une instance existe déjà, on tente de la nettoyer (si l'API le permet)
+        if (mapInstance.current) {
+            try {
+                if (mapInstance.current.map && typeof mapInstance.current.map.remove === 'function') {
+                    mapInstance.current.map.remove();
+                }
+            } catch(e) {}
+            mapInstance.current = null;
+        }
+
+        // Création de la nouvelle instance
+        mapInstance.current = new NavigooMap(mapId, {
           center: [4.05, 9.70], 
           zoom: 13, 
           zoomControl: false,
           attributionControl: false
         });
         
+        // On signale que la carte est prête
+        setIsMapReady(true);
+
+        // Force un resize pour éviter les tuiles grises
         setTimeout(() => {
           if (typeof window !== 'undefined') window.dispatchEvent(new Event('resize'));
         }, 500);
-      } catch (e) {
-        console.error("Erreur Initialisation Navigoo:", e);
-      }
-    }
-  }, []);
 
-  // --- 2. LOGIQUE HEATMAP (CORRECTION DU BUG INTERNE NAVIGOO) ---
+      } catch (e) {
+        console.error("Erreur Init Navigoo:", e);
+      }
+    };
+
+    initMap();
+
+    // CLEANUP : C'est ici qu'on évite le bug "removeLayer of null"
+    return () => {
+      setIsMapReady(false);
+      if (mapInstance.current) {
+        try {
+           // On essaie de détruire l'instance Leaflet sous-jacente
+           if (mapInstance.current.map && typeof mapInstance.current.map.remove === 'function') {
+               mapInstance.current.map.off(); // Détache les événements
+               mapInstance.current.map.remove(); // Détruit la carte
+           }
+        } catch (e) {
+           // On ignore les erreurs de destruction
+        }
+        mapInstance.current = null;
+      }
+    };
+  }, []); // [] : On ne ré-initialise jamais la carte sauf démontage complet
+
+  // --- 2. LOGIQUE HEATMAP ---
   useEffect(() => {
+    if (!isMapReady || !mapInstance.current) return;
     const navMap = mapInstance.current;
-    if (!navMap) return;
 
     if (heatmapPoints && heatmapPoints.length > 0) {
       try {
-        // Extraction et nettoyage strict au format [lat, lon]
         const cleanPoints: [number, number][] = heatmapPoints
           .map(p => {
             if (Array.isArray(p) && p.length >= 2) {
@@ -55,41 +97,23 @@ export default function MapView({ pickup, destination, partnerPos, heatmapPoints
           .filter((p): p is [number, number] => p !== null);
 
         if (cleanPoints.length > 0) {
-          try {
-            // On tente d'afficher la heatmap
-            navMap.showHeatmap(cleanPoints);
-          } catch (innerError: any) {
-            // Si Navigoo crash sur son auto-zoom interne (TypeError getLatLng)
-            // On ignore l'erreur car la couche heatmap est souvent quand même ajoutée
-            if (!innerError.message.includes('getLatLng')) {
-                console.error("Erreur showHeatmap:", innerError);
-            }
-          }
-
-          // ZOOM MANUEL (On contourne le autoZoomOnContent de Navigoo qui est buggé)
-          // navMap.map accède à l'instance réelle de Leaflet.js
+          try { navMap.showHeatmap(cleanPoints); } catch (e) {}
           if (navMap.map) {
-            navMap.map.fitBounds(cleanPoints, { 
-                padding: [50, 50],
-                maxZoom: 15 
-            });
+            navMap.map.fitBounds(cleanPoints, { padding: [50, 50], maxZoom: 15 });
           }
         }
-      } catch (e) {
-        console.error("Erreur critique Heatmap:", e);
-      }
+      } catch (e) { console.error("Heatmap error", e); }
     } else {
-      try {
-        navMap.returnToNormalView();
-      } catch (e) {}
+      try { navMap.returnToNormalView(); } catch (e) {}
     }
-  }, [heatmapPoints]);
+  }, [heatmapPoints, isMapReady]);
 
-  // --- 3. LOGIQUE ITINÉRAIRE ---
+  // --- 3. LOGIQUE ITINÉRAIRE (CORRECTION BUG) ---
   useEffect(() => {
-    const map = mapInstance.current;
-    if (!map || (heatmapPoints && heatmapPoints.length > 0)) return;
+    if (!isMapReady || !mapInstance.current) return;
+    if (heatmapPoints && heatmapPoints.length > 0) return;
 
+    const map = mapInstance.current;
     const pLat = parseFloat(pickup?.lat as string);
     const pLon = parseFloat(pickup?.lon as string);
     const dLat = parseFloat(destination?.lat as string);
@@ -97,64 +121,86 @@ export default function MapView({ pickup, destination, partnerPos, heatmapPoints
 
     if (isNaN(pLat) || isNaN(pLon) || isNaN(dLat) || isNaN(dLon)) return;
 
-    try {
-      if (markersRef.current.start) map.removePointOfInterest(markersRef.current.start);
-      if (markersRef.current.end) map.removePointOfInterest(markersRef.current.end);
+    // Petit délai pour laisser le temps à la carte de respirer entre deux renders
+    const timer = setTimeout(() => {
+        try {
+            // Nettoyage manuel des marqueurs précédents
+            if (markersRef.current.start) {
+                try { map.removePointOfInterest(markersRef.current.start); } catch(e){}
+            }
+            if (markersRef.current.end) {
+                try { map.removePointOfInterest(markersRef.current.end); } catch(e){}
+            }
 
-      const startMarker = map.addPointOfInterest({
-        id: 'pickup-' + Date.now(),
-        coords: [pLat, pLon],
-        name: pickup?.name || 'Départ',
-        category: 'Pickup'
-      });
+            // Création des nouveaux marqueurs
+            const startMarker = map.addPointOfInterest({
+                id: 'pickup-' + Date.now(),
+                coords: [pLat, pLon],
+                name: pickup?.name || 'Départ',
+                category: 'Pickup'
+            });
 
-      const endMarker = map.addPointOfInterest({
-        id: 'dest-' + Date.now(),
-        coords: [dLat, dLon],
-        name: destination?.name || 'Arrivée',
-        category: 'Destination'
-      });
+            const endMarker = map.addPointOfInterest({
+                id: 'dest-' + Date.now(),
+                coords: [dLat, dLon],
+                name: destination?.name || 'Arrivée',
+                category: 'Destination'
+            });
 
-      markersRef.current.start = startMarker;
-      markersRef.current.end = endMarker;
+            markersRef.current.start = startMarker;
+            markersRef.current.end = endMarker;
 
-      if (startMarker && endMarker) {
-        map.showRoute(startMarker, endMarker);
-      }
-    } catch (e) {}
-  }, [pickup?.lat, pickup?.lon, destination?.lat, destination?.lon, heatmapPoints]);
+            // C'EST ICI QUE L'ERREUR SE PRODUISAIT
+            if (startMarker && endMarker) {
+                try {
+                    map.showRoute(startMarker, endMarker);
+                } catch (routeError: any) {
+                    // Si l'erreur est "Cannot read properties of null (reading 'removeLayer')"
+                    // On l'ignore silencieusement car c'est un bug interne de nettoyage de Navigoo
+                    if (!routeError.message?.includes('removeLayer')) {
+                        console.warn("Erreur tracé route (non bloquant):", routeError);
+                    }
+                }
+            }
+        } catch (globalError) {
+            console.error("Erreur globale MapView Update:", globalError);
+        }
+    }, 100);
+
+    return () => clearTimeout(timer);
+
+  }, [pickup?.lat, pickup?.lon, destination?.lat, destination?.lon, heatmapPoints, isMapReady]);
 
   // --- 4. LOGIQUE TRACKING ---
   useEffect(() => {
-    const map = mapInstance.current;
-    if (!map || (heatmapPoints && heatmapPoints.length > 0)) return;
+    if (!isMapReady || !mapInstance.current) return;
+    if (heatmapPoints && heatmapPoints.length > 0) return;
 
     const lat = parseFloat(partnerPos?.lat as string);
     const lon = parseFloat(partnerPos?.lon as string);
 
     if (isNaN(lat) || isNaN(lon)) return;
 
-    if (markersRef.current.partner) {
-      try { map.removePointOfInterest(markersRef.current.partner); } catch(e){}
-    }
-
     try {
-      markersRef.current.partner = map.addPointOfInterest({
-        id: 'moving-partner',
-        coords: [lat, lon],
-        name: 'Position actuelle',
-        category: 'Driver'
-      });
+        if (markersRef.current.partner) {
+            try { mapInstance.current.removePointOfInterest(markersRef.current.partner); } catch(e){}
+        }
+        markersRef.current.partner = mapInstance.current.addPointOfInterest({
+            id: 'moving-partner',
+            coords: [lat, lon],
+            name: 'Position actuelle',
+            category: 'Driver'
+        });
     } catch (e) {}
-  }, [partnerPos?.lat, partnerPos?.lon, heatmapPoints]);
+  }, [partnerPos?.lat, partnerPos?.lon, heatmapPoints, isMapReady]);
 
   return (
     <div className="h-full w-full relative">
        <div 
-         id="navigoo-map-container" 
+         id={mapId} // ID Unique
          ref={containerRef} 
          className="h-full w-full rounded-3xl"
-         style={{ minHeight: '300px', background: '#f8f8f8' }} 
+         style={{ minHeight: '300px', background: '#e5e7eb' }} 
        />
        <style jsx global>{`
          .leaflet-container { 
@@ -163,16 +209,8 @@ export default function MapView({ pickup, destination, partnerPos, heatmapPoints
             z-index: 1; 
             border-radius: 1.5rem;
          }
+         /* Masquer les instructions textuelles de Navigoo si elles apparaissent */
          .leaflet-routing-container { display: none !important; }
-         .navigoo-heatmap-legend {
-            background: white !important;
-            padding: 12px !important;
-            border-radius: 12px !important;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
-            font-size: 10px !important;
-            font-family: inherit !important;
-            border: 1px solid rgba(0,0,0,0.05) !important;
-         }
        `}</style>
     </div>
   );

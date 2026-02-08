@@ -1,33 +1,74 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
-import React, { useState, useEffect, use } from 'react';
+import React, { useState, useEffect, use, useMemo, useRef } from 'react';
 import { rideService } from '@/lib/rideService';
 import { api } from '@/lib/api-client';
 import { 
-  ArrowLeft, MapPin, Navigation, User, Star, 
-  Loader2, CheckCircle, Phone, AlertCircle, 
-  ChevronRight, Clock, Check
+  ArrowLeft, Loader2, CheckCircle, Phone, 
+  AlertCircle, ChevronRight, Clock, Check, MapPin
 } from 'lucide-react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 
+// 1. IMPORT DYNAMIQUE DE LA CARTE
 const MapView = dynamic(() => import('@/components/home/MapView'), { 
   ssr: false,
-  loading: () => <div className="h-full w-full bg-foreground/5 animate-pulse flex items-center justify-center font-black uppercase text-[10px] opacity-20">Initialisation Navigoo...</div>
+  loading: () => (
+    <div className="h-full w-full bg-gray-100 flex flex-col items-center justify-center gap-2 opacity-50">
+      <Loader2 className="animate-spin text-orange-btn" />
+      <span className="text-[10px] font-black uppercase tracking-widest">Chargement Carte...</span>
+    </div>
+  )
 });
 
+// 2. COMPOSANT INTERMÉDIAIRE MÉMORISÉ
+const MemoizedMap = React.memo(({ pickup, destination }: { pickup: any, destination: any }) => {
+  return (
+    <div className="w-full h-full">
+      <MapView 
+        pickup={pickup} 
+        destination={destination} 
+      />
+    </div>
+  );
+}, (prevProps, nextProps) => {
+  return (
+    prevProps.pickup.lat === nextProps.pickup.lat &&
+    prevProps.pickup.lon === nextProps.pickup.lon &&
+    prevProps.destination.lat === nextProps.destination.lat &&
+    prevProps.destination.lon === nextProps.destination.lon
+  );
+});
+
+MemoizedMap.displayName = 'MemoizedMap';
+
+
 export default function OfferDetailsPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params); // 'id' ici est l'ID de l'OFFRE
+  const { id } = use(params);
   const router = useRouter();
   
+  // REF pour forcer le scroll en haut du panneau latéral
+  const sidebarRef = useRef<HTMLDivElement>(null);
+
   const [offer, setOffer] = useState<any>(null);
   const [me, setMe] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // --- FORCE SCROLL TO TOP ON MOUNT ---
+  useEffect(() => {
+    // Force la fenêtre principale en haut
+    window.scrollTo(0, 0);
+    // Force le conteneur latéral (si existant) en haut
+    if (sidebarRef.current) {
+      sidebarRef.current.scrollTop = 0;
+    }
+  }, [loading]); // Se déclenche une fois que le chargement est fini
+
+  // --- CHARGEMENT & POLLING ---
   useEffect(() => {
     const init = async () => {
       try {
@@ -37,26 +78,27 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
         const data = await rideService.getOfferById(id);
         setOffer(data);
 
-        // Si la course existe déjà pour cette offre, on récupère l'ID de la course pour rediriger
         if (data.state === 'VALIDATED') {
           const ride = await rideService.getRideByOffer(id);
           router.push(`/driver/ride/${ride.id}`);
         }
       } catch (e) {
-        console.error("Erreur chargement offre", e);
+        console.error("Erreur init offre", e);
       } finally {
         setLoading(false);
       }
     };
+
     init();
 
-    const interval = setInterval(async () => {
+    const interval: NodeJS.Timeout = setInterval(async () => {
       try {
         const updated = await rideService.getOfferById(id);
-        setOffer(updated);
         if (updated.state === 'VALIDATED') {
           const ride = await rideService.getRideByOffer(id);
           router.push(`/driver/ride/${ride.id}`);
+        } else {
+          setOffer(updated);
         }
       } catch (e) {}
     }, 4000);
@@ -64,6 +106,7 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
     return () => clearInterval(interval);
   }, [id, router]);
 
+  // --- ACTIONS ---
   const handleApply = async () => {
     setActionLoading(true);
     try {
@@ -71,7 +114,7 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
       const updated = await rideService.getOfferById(id);
       setOffer(updated);
     } catch (e: any) {
-      alert(e.response?.data?.message || "Erreur lors de la postulation.");
+      alert(e.response?.data?.message || "Erreur postulation");
     } finally {
       setActionLoading(false);
     }
@@ -81,13 +124,10 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
     setActionLoading(true);
     try {
       const profile = await api.get('/api/v1/users/me');
-      // driverAccepts renvoie un objet RideResponse
       const rideRes = await rideService.driverAccepts(id, profile.data.id);
-      
-      // CRUCIAL : On redirige vers l'ID de la COURSE (rideRes.id), pas l'offre !
       router.push(`/driver/ride/${rideRes.id}`);
     } catch (e: any) {
-      alert("Erreur lors de la validation finale.");
+      alert("Erreur validation");
     } finally {
       setActionLoading(false);
     }
@@ -101,19 +141,34 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
     }
   };
 
+  const mapProps = useMemo(() => {
+    if (!offer) return null;
+    return {
+      pickup: { 
+        lat: Number(offer.startLat) || 4.0508, 
+        lon: Number(offer.startLon) || 9.7085, 
+        name: offer.startPoint 
+      },
+      destination: { 
+        lat: Number(offer.endLat) || 4.0612, 
+        lon: Number(offer.endLon) || 9.7150, 
+        name: offer.endPoint 
+      }
+    };
+  }, [offer?.startLat, offer?.startLon, offer?.endLat, offer?.endLon, offer?.startPoint, offer?.endPoint]);
+
   if (loading) return (
-    <div className="h-screen flex flex-col items-center justify-center gap-4">
+    <div className="h-screen w-full bg-background flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-orange-btn" size={40} />
-      <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40">Analyse du trajet...</p>
+      <p className="text-[10px] font-black uppercase tracking-widest opacity-40">Chargement...</p>
     </div>
   );
 
   if (!offer) return (
-    <div className="h-screen flex flex-col items-center justify-center p-10 text-center">
+    <div className="h-screen w-full flex flex-col items-center justify-center p-10 text-center bg-background">
        <AlertCircle size={48} className="text-red-500 mb-4" />
-       <h1 className="text-2xl font-black">Offre introuvable</h1>
-       <p className="opacity-50 mb-8">Cette offre n&apos;existe plus ou a été annulée.</p>
-       <Link href="/driver/dashboard" className="bg-foreground text-background px-8 py-4 rounded-2xl font-black uppercase text-xs">Retour au radar</Link>
+       <h1 className="text-2xl font-black mb-2">Offre indisponible</h1>
+       <Link href="/driver/dashboard" className="text-orange-btn font-bold underline">Retour au dashboard</Link>
     </div>
   );
 
@@ -121,118 +176,121 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
   const isSelected = offer.state === 'DRIVER_SELECTED' && offer.selectedDriverId === me?.id;
 
   return (
-    <div className="h-screen flex flex-col lg:flex-row text-foreground overflow-hidden">
+    <div className="h-screen w-full flex flex-col lg:flex-row bg-background text-foreground overflow-hidden">
       
-      <div className="w-full lg:w-[450px] bg-background z-20 flex flex-col shadow-2xl border-r border-foreground/5">
-        <div className="p-6 lg:p-10 overflow-y-auto no-scrollbar flex-1 space-y-10">
-          
-          <Link href="/driver/dashboard" className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest opacity-40 hover:opacity-100 transition-opacity">
-            <ArrowLeft size={16} /> Retour au radar
-          </Link>
-
-          <header>
-             <div className="flex justify-between items-start">
-                <span className="bg-orange-btn/10 text-orange-btn px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest">Opportunité</span>
-                <div className="flex items-center gap-2 bg-foreground/5 px-3 py-1 rounded-xl">
-                  <Clock size={14} className="text-orange-btn" />
-                  <span className="text-[10px] font-black">{offer.departureTime}</span>
+      {/* GAUCHE : DÉTAILS */}
+      <div className="w-full lg:w-[480px] h-1/2 lg:h-full flex flex-col border-r border-foreground/5 bg-background shadow-2xl relative z-20">
+        {/* On attache la REF ici sur le div qui a le scroll */}
+        <div 
+          ref={sidebarRef}
+          className="flex-1 overflow-y-auto p-6 lg:p-8 space-y-8 no-scrollbar"
+        >
+          <div>
+             <div className="flex justify-between items-start mb-4">
+                <span className="bg-orange-btn/10 text-orange-btn px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border border-orange-btn/20">
+                  Offre {offer.state}
+                </span>
+                <div className="flex items-center gap-1.5 opacity-50">
+                  <Clock size={14} />
+                  <span className="text-[10px] font-bold">{offer.departureTime?.split('T')[1]?.slice(0,5) || '--:--'}</span>
                 </div>
              </div>
-             <h1 className="text-6xl font-black italic tracking-tighter mt-6">{offer.price} <span className="text-xl not-italic opacity-30 font-bold ml-1">F</span></h1>
-          </header>
+             <h1 className="text-5xl font-black italic tracking-tighter">
+                {offer.price?.toLocaleString()} <span className="text-lg opacity-30 not-italic ml-1">FCFA</span>
+             </h1>
+          </div>
 
-          <div className="space-y-8">
-             <div className="flex gap-5">
-                <div className="flex flex-col items-center py-1">
-                   <div className="w-3 h-3 rounded-full border-2 border-orange-btn bg-background" />
-                   <div className="w-[2px] flex-1 bg-gradient-to-b from-orange-btn to-foreground/20 my-1 border-dashed" />
-                   <div className="w-3 h-3 rounded-full bg-foreground" />
+          <div className="p-5 bg-foreground/5 rounded-[24px] border border-foreground/5 space-y-6">
+             <div className="flex gap-4">
+                <div className="flex flex-col items-center pt-1">
+                   <div className="w-3 h-3 rounded-full border-[3px] border-orange-btn bg-background"></div>
+                   <div className="w-[2px] flex-1 bg-gradient-to-b from-orange-btn/50 to-foreground/10 my-1"></div>
+                   <MapPin size={14} className="text-foreground" />
                 </div>
-                <div className="space-y-8 flex-1">
+                <div className="space-y-6 flex-1 pt-0.5">
                    <div>
-                      <p className="text-[9px] font-black uppercase opacity-30 tracking-[0.2em] mb-1">Point de départ</p>
-                      <p className="font-bold text-sm leading-tight">{offer.startPoint}</p>
+                      <p className="text-[9px] font-black uppercase opacity-40 tracking-wider mb-1">Départ</p>
+                      <p className="font-bold text-sm leading-snug">{offer.startPoint}</p>
                    </div>
                    <div>
-                      <p className="text-[9px] font-black uppercase opacity-30 tracking-[0.2em] mb-1">Arrivée prévue</p>
-                      <p className="font-bold text-sm leading-tight">{offer.endPoint}</p>
+                      <p className="text-[9px] font-black uppercase opacity-40 tracking-wider mb-1">Destination</p>
+                      <p className="font-bold text-sm leading-snug">{offer.endPoint}</p>
                    </div>
                 </div>
              </div>
           </div>
 
-          <div className="pt-4">
+          {/* ACTIONS ZONE */}
+          <div className="pt-2">
             <AnimatePresence mode="wait">
               {isSelected ? (
-                <motion.div key="selected" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="space-y-4">
-                  <div className="bg-orange-btn p-6 rounded-[32px] text-white shadow-xl shadow-orange-btn/30 text-center animate-pulse">
-                     <CheckCircle size={32} className="mx-auto mb-3" />
-                     <p className="font-black uppercase text-xs tracking-widest">Le client vous a choisi !</p>
+                <motion.div key="selected" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="space-y-4">
+                  <div className="bg-green-500/10 border border-green-500/20 p-4 rounded-2xl flex items-center gap-3 text-green-600">
+                     <CheckCircle size={24} />
+                     <div>
+                        <p className="font-black uppercase text-[10px] tracking-widest">Validé !</p>
+                        <p className="text-xs font-bold">Le client vous a sélectionné.</p>
+                     </div>
                   </div>
                   <button 
                     onClick={handleFinalAccept}
                     disabled={actionLoading}
-                    className="w-full py-6 bg-foreground text-background rounded-[24px] font-black uppercase tracking-[0.2em] shadow-2xl hover:bg-orange-btn hover:text-white transition-all flex items-center justify-center gap-3"
+                    className="w-full py-5 bg-foreground text-background rounded-2xl font-black uppercase tracking-[0.2em] shadow-xl hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
                   >
-                    {actionLoading ? <Loader2 className="animate-spin" /> : "Confirmer la course"}
+                    {actionLoading ? <Loader2 className="animate-spin" /> : "Démarrer la course"}
                   </button>
                 </motion.div>
               ) : hasApplied ? (
-                <motion.div key="waiting" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-8 border-2 border-dashed border-foreground/10 rounded-[32px] text-center">
-                   <Loader2 className="animate-spin mx-auto text-orange-btn mb-4" />
-                   <p className="font-black uppercase text-[10px] tracking-widest opacity-40">En attente de sélection...</p>
+                <motion.div key="waiting" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-6 border-2 border-dashed border-orange-btn/20 bg-orange-btn/5 rounded-2xl text-center">
+                   <Loader2 className="animate-spin mx-auto text-orange-btn mb-3" />
+                   <p className="font-black uppercase text-[10px] tracking-widest opacity-60">Offre envoyée</p>
+                   <p className="text-xs font-bold mt-1">En attente de la réponse du client...</p>
                 </motion.div>
               ) : (
                 <motion.button 
                   key="apply"
                   whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={handleApply}
                   disabled={actionLoading}
-                  className="w-full py-6 bg-orange-btn text-white rounded-[24px] font-black uppercase tracking-[0.2em] shadow-xl shadow-orange-btn/20 flex items-center justify-center gap-3"
+                  className="w-full py-5 bg-orange-btn text-white rounded-2xl font-black uppercase tracking-[0.2em] shadow-xl shadow-orange-btn/20 flex items-center justify-center gap-2 hover:bg-orange-600 transition-colors"
                 >
-                  {actionLoading ? <Loader2 className="animate-spin" /> : <>Je suis intéressé <ChevronRight size={20} /></>}
+                  {actionLoading ? <Loader2 className="animate-spin" /> : <>Accepter <ChevronRight size={18} /></>}
                 </motion.button>
               )}
             </AnimatePresence>
           </div>
         </div>
 
+        {/* INFO CLIENT (Si sélectionné) */}
         {isSelected && (
-           <div className="p-6 border-t border-foreground/5 bg-foreground/5">
+           <div className="p-6 bg-foreground/5 border-t border-foreground/5 mt-auto">
               <div className="flex items-center justify-between">
                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-orange-btn text-white rounded-full flex items-center justify-center font-black italic">
-                      {offer.passengerName?.[0] || 'P'}
+                    <div className="w-10 h-10 rounded-full bg-orange-btn text-white flex items-center justify-center font-black italic">
+                        {offer.passengerName?.[0] || 'C'}
                     </div>
                     <div>
-                       <p className="text-[10px] font-black uppercase opacity-40">Contact Passager</p>
-                       <p className="text-sm font-bold">{offer.passengerPhone}</p>
+                        <p className="text-[9px] font-black uppercase opacity-40">Client</p>
+                        <p className="text-sm font-bold">{offer.passengerName || 'Client'}</p>
                     </div>
                  </div>
-                 <button 
-                    onClick={handleCopyPhone}
-                    className={`w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-all ${copied ? 'bg-green-500 scale-110' : 'bg-green-600 hover:rotate-12'} text-white`}
-                 >
-                    {copied ? <Check size={20} /> : <Phone size={20} />}
+                 <button onClick={handleCopyPhone} className="w-10 h-10 bg-white shadow-md rounded-full flex items-center justify-center text-foreground hover:bg-green-500 hover:text-white transition-colors">
+                    {copied ? <Check size={18} /> : <Phone size={18} />}
                  </button>
               </div>
            </div>
         )}
       </div>
 
-      <div className="flex-1 relative h-[300px] lg:h-full z-0">
-        <MapView 
-          pickup={{ 
-            lat: offer.startLat || 4.0508, 
-            lon: offer.startLon || 9.7085, 
-            name: offer.startPoint 
-          }} 
-          destination={{ 
-            lat: offer.endLat || 4.0612, 
-            lon: offer.endLon || 9.7150, 
-            name: offer.endPoint 
-          }} 
-        />
+      {/* DROITE : CARTE MÉMORISÉE */}
+      <div className="w-full lg:flex-1 h-1/2 lg:h-full relative bg-gray-100">
+        {mapProps && (
+          <MemoizedMap 
+             pickup={mapProps.pickup} 
+             destination={mapProps.destination} 
+          />
+        )}
       </div>
     </div>
   );
