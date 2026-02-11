@@ -3,11 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { api, vehicleApi } from '@/lib/api-client';
 import { 
-  Camera, ShieldCheck, FileText, ClipboardList, 
-  Gauge, Cog, ChevronRight, Loader2, AlertTriangle, 
-  Plus, Trash2, Image as ImageIcon 
+  ShieldCheck, FileText, ClipboardList, 
+  Gauge, Cog, ChevronRight, Loader2, 
+  Plus, Trash2, Image as ImageIcon, Sparkles, 
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 const FALLBACK_OPTIONS = {
   makes: [{ vehicleMakeId: '1', makeName: 'Toyota' }, { vehicleMakeId: '2', makeName: 'Mercedes' }],
@@ -50,7 +49,21 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
       fuelTypeName: '',
       manufacturerName: '',
       vehicleAgeAtStart: 0,
-      transmissionType: ''
+      transmissionType: '',
+      // Nouveaux attributs de confort et services
+      airConditioned: false,
+      comfortable: true,
+      soft: false,
+      screen: false,
+      wifi: false,
+      tollCharge: false,
+      carParking: false,
+      alarm: false,
+      stateTax: false,
+      driverAllowance: false,
+      pickupAndDrop: false,
+      internet: false,
+      petsAllow: false
     }
   });
 
@@ -78,8 +91,18 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
   }, []);
 
   const handleInputChange = (e: any) => {
-    const { name, value, type } = e.target;
-    const val = type === 'number' ? (value === "" ? 0 : parseFloat(value)) : value;
+    const { name, value, type, checked } = e.target;
+    
+    // Gestion spécifique des types pour éviter les erreurs de validation backend
+    let val: any;
+    if (type === 'checkbox') {
+        val = checked;
+    } else if (type === 'number') {
+        val = value === "" ? 0 : parseFloat(value);
+    } else {
+        val = value;
+    }
+
     if (name === 'licenseNumber') {
       setForm(prev => ({ ...prev, licenseNumber: value }));
     } else {
@@ -121,20 +144,19 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
       fd.append('data', new Blob([JSON.stringify(payload)], { type: 'application/json' }));
       fd.append('registrationPhoto', registrationFile);
       fd.append('serialPhoto', serialFile);
-      
-      // 1. Appel principal
+
+      // 1. Appel principal vers /api/v1/users/driver
       const res = await api.post('/api/v1/users/driver', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
 
       const vehicleId = res.data.vehicle?.id;
 
-      // 2. Upload de la galerie (Correction du header Content-Type)
+      // 2. Upload de la galerie photos
       if (galleryFiles.length > 0 && vehicleId) {
         for (const file of galleryFiles) {
           const imgFd = new FormData();
           imgFd.append('file', file);
-          
           await api.post(`/api/v1/vehicles/${vehicleId}/images`, imgFd, {
             headers: { 'Content-Type': 'multipart/form-data' }
           });
@@ -155,31 +177,16 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
 
   return (
      <div className="space-y-6">
-      {/* {errorStatus && (
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-red-500/10 border border-red-500/20 p-6 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <AlertTriangle className="text-red-500" />
-            <div>
-               <p className="text-xs font-black uppercase text-red-500">Erreur ({errorStatus})</p>
-               <p className="text-[11px] opacity-70 font-medium">Une erreur est survenue lors de l&apos;envoi. Tester la suite ?</p>
-            </div>
-          </div>
-          <button type="button" onClick={onComplete} className="bg-foreground text-background px-6 py-2 rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg hover:bg-orange-btn hover:text-white transition-all">
-            Bypasser pour Test →
-          </button>
-        </motion.div>
-      )} */}
-
       <form onSubmit={onSubmit} className="glass p-8 md:p-12 border-none shadow-2xl bg-background space-y-12">
         <div>
             <h1 className="text-4xl font-black italic tracking-tighter">Étape 1 : Le Véhicule</h1>
-            <p className="opacity-50 font-medium italic">Enregistrez vos documents et photos de véhicule.</p>
+            <p className="opacity-50 font-medium italic">Enregistrez vos documents et personnalisez vos services.</p>
         </div>
 
         {/* SECTION 1: IDENTITÉ */}
         <section className="space-y-6">
             <div className="flex items-center gap-2 text-orange-btn border-b border-orange-btn/10 pb-2">
-              <ClipboardList size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Identité</h2>
+              <ClipboardList size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Identité du véhicule</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="space-y-1">
@@ -200,82 +207,117 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
         {/* SECTION 2: RÉFÉRENTIEL */}
         <section className="space-y-6">
             <div className="flex items-center gap-2 text-orange-btn border-b border-orange-btn/10 pb-2">
-              <Cog size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Spécifications</h2>
+              <Cog size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Spécifications techniques</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="space-y-1">
                 <label className="label-v">Marque</label>
                 <select required name="makeName" className="input-v" onChange={handleInputChange}>
-                    <option value="">Sélectionner</option>
-                    {options.makes.map((o: any) => <option key={o.vehicleMakeId || o.id} value={o.makeName}>{o.makeName}</option>)}
+                    <option value="" className="opt-v">Sélectionner</option>
+                    {options.makes.map((o: any) => <option key={o.vehicleMakeId || o.id} value={o.makeName} className="opt-v">{o.makeName}</option>)}
                 </select>
               </div>
               <div className="space-y-1">
                 <label className="label-v">Modèle</label>
                 <select required name="modelName" className="input-v" onChange={handleInputChange}>
-                    <option value="">Sélectionner</option>
-                    {options.models.map((o: any) => <option key={o.vehicleModelId || o.id} value={o.modelName}>{o.modelName}</option>)}
+                    <option value="" className="opt-v">Sélectionner</option>
+                    {options.models.map((o: any) => <option key={o.vehicleModelId || o.id} value={o.modelName} className="opt-v">{o.modelName}</option>)}
                 </select>
               </div>
               <div className="space-y-1">
                 <label className="label-v">Constructeur</label>
                 <select required name="manufacturerName" className="input-v" onChange={handleInputChange}>
-                    <option value="">Sélectionner</option>
-                    {options.manufacturers.map((o: any) => <option key={o.manufacturerId || o.id} value={o.manufacturerName}>{o.manufacturerName}</option>)}
+                    <option value="" className="opt-v">Sélectionner</option>
+                    {options.manufacturers.map((o: any) => <option key={o.manufacturerId || o.id} value={o.manufacturerName} className="opt-v">{o.manufacturerName}</option>)}
                 </select>
               </div>
               <div className="space-y-1">
                 <label className="label-v">Transmission</label>
                 <select required name="transmissionType" className="input-v" onChange={handleInputChange}>
-                    <option value="">Sélectionner</option>
-                    {options.transmissions.map((o: any) => <option key={o.transmissionTypeId || o.id} value={o.typeName}>{o.typeName}</option>)}
+                    <option value="" className="opt-v">Sélectionner</option>
+                    {options.transmissions.map((o: any) => <option key={o.transmissionTypeId || o.id} value={o.typeName} className="opt-v">{o.typeName}</option>)}
                 </select>
               </div>
               <div className="space-y-1">
                 <label className="label-v">Carburant</label>
                 <select required name="fuelTypeName" className="input-v" onChange={handleInputChange}>
-                    <option value="">Sélectionner</option>
-                    {options.fuels.map((o: any) => <option key={o.fuelTypeId || o.id} value={o.fuelTypeName}>{o.fuelTypeName}</option>)}
+                    <option value="" className="opt-v">Sélectionner</option>
+                    {options.fuels.map((o: any) => <option key={o.fuelTypeId || o.id} value={o.fuelTypeName} className="opt-v">{o.fuelTypeName}</option>)}
                 </select>
               </div>
               <div className="space-y-1">
                 <label className="label-v">Usage véhicule</label>
                 <select required name="typeName" className="input-v" onChange={handleInputChange}>
-                    <option value="">Sélectionner</option>
-                    {options.types.map((o: any) => <option key={o.vehicleTypeId || o.id} value={o.typeName}>{o.typeName}</option>)}
+                    <option value="" className="opt-v">Sélectionner</option>
+                    {options.types.map((o: any) => <option key={o.vehicleTypeId || o.id} value={o.typeName} className="opt-v">{o.typeName}</option>)}
                 </select>
               </div>
               <div className="space-y-1">
                 <label className="label-v">Gabarit</label>
                 <select required name="sizeName" className="input-v" onChange={handleInputChange}>
-                    <option value="">Sélectionner</option>
-                    {options.sizes.map((o: any) => <option key={o.vehicleSizeId || o.id} value={o.sizeName}>{o.sizeName}</option>)}
+                    <option value="" className="opt-v">Sélectionner</option>
+                    {options.sizes.map((o: any) => <option key={o.vehicleSizeId || o.id} value={o.sizeName} className="opt-v">{o.sizeName}</option>)}
                 </select>
               </div>
+            </div>
+        </section>
+
+        {/* NOUVELLE SECTION: CONFORT & SERVICES */}
+        <section className="space-y-6">
+            <div className="flex items-center gap-2 text-orange-btn border-b border-orange-btn/10 pb-2">
+              <Sparkles size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Options de confort & Services</h2>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                    { id: 'airConditioned', label: 'Climatisation' },
+                    { id: 'wifi', label: 'Wi-Fi gratuit' },
+                    { id: 'screen', label: 'Écran Vidéo' },
+                    { id: 'soft', label: 'Sièges souples' },
+                    { id: 'comfortable', label: 'Confort Premium' },
+                    { id: 'internet', label: 'Internet' },
+                    { id: 'petsAllow', label: 'Animaux admis' },
+                    { id: 'pickupAndDrop', label: 'Porte à porte' },
+                    { id: 'tollCharge', label: 'Péages inclus' },
+                    { id: 'carParking', label: 'Parking inclus' },
+                    { id: 'alarm', label: 'Système Alarme' },
+                    { id: 'stateTax', label: 'Taxes incluses' },
+                    { id: 'driverAllowance', label: 'Frais chauffeur' },
+                ].map((opt) => (
+                    <label key={opt.id} className="flex items-center gap-3 p-4 bg-foreground/5 rounded-2xl cursor-pointer hover:bg-orange-btn/5 transition-colors border border-transparent hover:border-orange-btn/20">
+                        <input 
+                            type="checkbox" 
+                            name={opt.id} 
+                            checked={(form.vehicle as any)[opt.id]} 
+                            onChange={handleInputChange}
+                            className="w-5 h-5 accent-orange-btn"
+                        />
+                        <span className="text-[11px] font-bold uppercase tracking-tight opacity-70">{opt.label}</span>
+                    </label>
+                ))}
             </div>
         </section>
 
         {/* SECTION 3: TECH */}
         <section className="space-y-6">
             <div className="flex items-center gap-2 text-orange-btn border-b border-orange-btn/10 pb-2">
-              <Gauge size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Données Techniques</h2>
+              <Gauge size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Performances</h2>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="space-y-1">
                 <label className="label-v">Capacité Réservoir (L)</label>
-                <input type="number" name="tankCapacity" placeholder="Ex: 50" className="input-v" onChange={handleInputChange} />
+                <input type="number" name="tankCapacity" placeholder="Ex: 50" className="input-v" onChange={handleInputChange} value={form.vehicle.tankCapacity} />
               </div>
               <div className="space-y-1">
                 <label className="label-v">Kilométrage Actuel</label>
-                <input type="number" name="mileageSinceCommissioning" placeholder="Ex: 12000" className="input-v" onChange={handleInputChange} />
+                <input type="number" name="mileageSinceCommissioning" placeholder="Ex: 12000" className="input-v" onChange={handleInputChange} value={form.vehicle.mileageSinceCommissioning} />
               </div>
               <div className="space-y-1">
                 <label className="label-v">Nombre de Places</label>
-                <input type="number" name="totalSeatNumber" placeholder="Ex: 4" className="input-v" onChange={handleInputChange} />
+                <input type="number" name="totalSeatNumber" placeholder="Ex: 4" className="input-v" onChange={handleInputChange} value={form.vehicle.totalSeatNumber} />
               </div>
               <div className="space-y-1">
                 <label className="label-v">Consommation (L/km)</label>
-                <input type="number" step="0.01" name="averageFuelConsumptionPerKm" placeholder="Ex: 0.08" className="input-v" onChange={handleInputChange} />
+                <input type="number" step="0.01" name="averageFuelConsumptionPerKm" placeholder="Ex: 0.08" className="input-v" onChange={handleInputChange} value={form.vehicle.averageFuelConsumptionPerKm} />
               </div>
             </div>
         </section>
@@ -297,7 +339,7 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
         {/* SECTION 5: GALERIE PHOTOS */}
         <section className="space-y-6">
             <div className="flex items-center gap-2 text-orange-btn border-b border-orange-btn/10 pb-2">
-              <ImageIcon size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Galerie d&apos;illustrations (Optionnel)</h2>
+              <ImageIcon size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Galerie d&apos;illustrations</h2>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {galleryFiles.map((file, index) => (
@@ -321,9 +363,53 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
         </button>
 
         <style jsx>{`
-            .input-v { width: 100%; background: rgba(128, 128, 128, 0.1); color: var(--foreground); border: 1px solid var(--glass-border); padding: 1rem; border-radius: 1rem; outline: none; font-weight: 700; appearance: auto; transition: all 0.2s; }
-            .input-v:focus { border-color: #FF8C00; background: transparent; }
-            .label-v { font-size: 10px; font-weight: 900; text-transform: uppercase; opacity: 0.4; margin-left: 0.5rem; display: block; margin-bottom: 0.25rem; }
+          .input-v { 
+            width: 100%; 
+            /* Utilisation d'une couleur solide en fond pour éviter la transparence des items */
+            background-color: rgba(128, 128, 128, 0.1); 
+            color: var(--foreground); 
+            border: 1px solid var(--glass-border); 
+            padding: 1rem 2.5rem 1rem 1rem; 
+            border-radius: 1rem; 
+            outline: none; 
+            font-weight: 700; 
+            transition: all 0.2s; 
+            
+            /* Correction visibilité Flèche et Items */
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23FF8C00'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1.25rem;
+          }
+
+          .input-v:focus { 
+            border-color: #FF8C00; 
+            background-color: var(--background); 
+          }
+
+          /* Force la visibilité des options dans la liste déroulante (Dark Mode) */
+          .input-v option {
+            background-color: var(--background); /* Utilise la variable définie dans globals.css */
+            color: var(--foreground);
+            font-weight: 600;
+          }
+
+          /* Fallback spécifique pour Chrome/Safari si les variables ne passent pas dans l'UI native */
+          :global(.dark) .input-v option {
+            background-color: #1B263B; /* Bleu nuit direct */
+            color: #FAF3DD;
+          }
+
+          .label-v { 
+            font-size: 10px; 
+            font-weight: 900; 
+            text-transform: uppercase; 
+            opacity: 0.4; 
+            margin-left: 0.5rem; 
+            display: block; 
+            margin-bottom: 0.25rem; 
+          }
         `}</style>
       </form>
     </div>

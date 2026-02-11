@@ -786,8 +786,8 @@ export const Navbar = ({ theme, setTheme, user, setUser }: any) => {
             <Link href="/login" className="px-4 py-2 rounded-xl font-black uppercase text-[10px] tracking-widest hover:bg-foreground/5 transition text-foreground">
               Connexion
             </Link>
-            <Link href="/register?role=driver" className="hidden sm:block px-5 py-2 bg-orange-btn rounded-xl font-black uppercase text-[10px] tracking-widest text-white shadow-lg shadow-orange-btn/20 hover:scale-105 transition-all">
-              Devenir Chauffeur
+            <Link href="/register" className="hidden sm:block px-5 py-2 bg-orange-btn rounded-xl font-black uppercase text-[10px] tracking-widest text-white shadow-lg shadow-orange-btn/20 hover:scale-105 transition-all">
+              S&apos;inscrire
             </Link>
           </div>
         ) : (
@@ -817,29 +817,29 @@ FILE: ./src/components/layout/AppBackground.tsx
 ================================================
 "use client"
 import React from 'react';
-import { Car, MapPin, Navigation, Compass, Map } from 'lucide-react';
+import { Car, MapPin, Navigation, Compass, Map, Zap, ShieldCheck } from 'lucide-react';
 
 export const AppBackground = () => {
   return (
-    <div className="fixed inset-0 -z-50 overflow-hidden pointer-events-none">
-      {/* 1. Couleur de base */}
-      <div className="absolute inset-0 bg-background" />
+    <div className="fixed inset-0 -z-50 overflow-hidden pointer-events-none select-none">
+      {/* 1. Blobs de couleur - Orange RidnGo et Bleu Profond */}
+      <div className="blur-blob bg-orange-btn/40 -top-[10%] -left-[10%]" style={{ animationDelay: '0s' }} />
+      <div className="blur-blob bg-blue-600/30 -bottom-[10%] -right-[10%]" style={{ animationDelay: '-5s' }} />
+      <div className="blur-blob bg-orange-400/20 top-[40%] left-[30%] w-[30vw] h-[30vw]" style={{ animationDelay: '-10s' }} />
 
-      {/* 2. Blobs de couleur flous */}
-      <div className="blur-blob bg-orange-btn -top-24 -left-24" />
-      <div className="blur-blob bg-blue-500 -bottom-24 -right-24" />
-
-      {/* 3. Texture de grain & Dots */}
+      {/* 2. Overlays de texture */}
       <div className="absolute inset-0 bg-grain" />
       <div className="absolute inset-0 bg-dots" />
 
-      {/* 4. Icônes flottantes décoratives (Subtiles) */}
-      <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05]">
-        <Car size={120} className="absolute top-[10%] left-[5%] -rotate-12" />
-        <MapPin size={80} className="absolute top-[60%] left-[15%] rotate-12" />
-        <Navigation size={100} className="absolute top-[20%] right-[10%] rotate-45" />
-        <Compass size={90} className="absolute bottom-[10%] right-[20%] -rotate-12" />
-        <Map size={150} className="absolute bottom-[40%] left-[40%] opacity-50" />
+      {/* 3. Icônes de transport flottantes (Très subtiles) */}
+      <div className="absolute inset-0 opacity-[0.04] dark:opacity-[0.07] text-foreground">
+        <Car size={160} className="absolute top-[5%] left-[10%] -rotate-12" />
+        <MapPin size={100} className="absolute top-[55%] left-[5%] rotate-12 text-orange-btn" />
+        <Navigation size={120} className="absolute top-[15%] right-[5%] rotate-[35deg]" />
+        <Compass size={110} className="absolute bottom-[15%] left-[20%] -rotate-12" />
+        <Zap size={140} className="absolute bottom-[10%] right-[15%] rotate-12 text-orange-btn" />
+        <Map size={200} className="absolute top-[40%] right-[20%] opacity-20" />
+        <ShieldCheck size={90} className="absolute top-[70%] right-[40%]" />
       </div>
     </div>
   );
@@ -894,19 +894,24 @@ export const Footer = () => {
               </a>
             </li>
             <li>
-              <Link href="/about" className="hover:text-orange-btn transition-colors">
-                About RidnGo
-              </Link>
+              <a href="/policy/RidnGo_Privacy_Notice_bilingual_A4.pdf" download className="hover:text-orange-btn transition-colors">
+                Politique de Confidentialité
+              </a>
             </li>
             <li>
-              <Link href="/privacy" className="hover:text-orange-btn transition-colors">
-                Conditions Générales
-              </Link>
+              <a href="/policy/RidnGo_General_Terms_of_Service_bilingual_A4.pdf" download className="hover:text-orange-btn transition-colors">
+                Conditions Générales d&apos;Utilisation
+              </a>
             </li>
             <li>
-              <Link href="/policy" className="hover:text-orange-btn transition-colors">
-                Politique de confidentialité
-              </Link>
+              <a href="/policy/RidnGo_Cookies_Ads_Notice_bilingual_A4.pdf" download className="hover:text-orange-btn transition-colors">
+                Notice Cookies & Publicités
+              </a>
+            </li>
+            <li>
+              <a href="/policy/Yowyob_Legal Notice.pdf" download className="hover:text-orange-btn transition-colors">
+                Mentions Légales
+              </a>
             </li>
           </ul>
         </div>
@@ -1055,7 +1060,7 @@ export const MarketingHero = () => {
           className="flex-1 relative"
         >
           <div className="relative z-10 glass p-4 border-none shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500 bg-background/50">
-            <img src="hero-bg.jpeg" alt="Ride Preview" className="rounded-2xl w-full object-cover h-[400px] grayscale-[0.5] group-hover:grayscale-0 transition-all" />
+            <img src="hero-bg.jpeg" alt="Ride Preview" className="rounded-2xl w-full object-cover h-[400px] transition-all" />
             
             {/* Overlay "Live" connecté au Backend */}
             <div className="absolute -bottom-10 -left-10 glass p-6 border-none shadow-2xl flex items-center gap-5 bg-background">
@@ -1536,7 +1541,7 @@ FILE: ./src/components/home/MapView.tsx
 ================================================
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import NavigooMap from 'navigoo';
 
 interface MapProps {
@@ -1549,36 +1554,78 @@ interface MapProps {
 export default function MapView({ pickup, destination, partnerPos, heatmapPoints }: MapProps) {
   const mapInstance = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  // Générer un ID unique pour éviter les conflits DOM lors des re-renders rapides
+  const [mapId] = useState(() => `navigoo-map-${Math.random().toString(36).substr(2, 9)}`);
+  
+  const [isMapReady, setIsMapReady] = useState(false);
   const markersRef = useRef<{ start?: any; end?: any; partner?: any }>({});
 
-  // --- 1. INITIALISATION ---
+  // --- 1. INITIALISATION & CLEANUP ROBUSTE ---
   useEffect(() => {
-    if (!mapInstance.current && containerRef.current) {
+    // Si le conteneur n'est pas prêt, on attend
+    if (!containerRef.current) return;
+
+    // Fonction d'initialisation
+    const initMap = () => {
       try {
-        mapInstance.current = new NavigooMap('navigoo-map-container', {
+        // Si une instance existe déjà, on tente de la nettoyer (si l'API le permet)
+        if (mapInstance.current) {
+            try {
+                if (mapInstance.current.map && typeof mapInstance.current.map.remove === 'function') {
+                    mapInstance.current.map.remove();
+                }
+            } catch(e) {}
+            mapInstance.current = null;
+        }
+
+        // Création de la nouvelle instance
+        mapInstance.current = new NavigooMap(mapId, {
           center: [4.05, 9.70], 
           zoom: 13, 
           zoomControl: false,
           attributionControl: false
         });
         
+        // On signale que la carte est prête
+        setIsMapReady(true);
+
+        // Force un resize pour éviter les tuiles grises
         setTimeout(() => {
           if (typeof window !== 'undefined') window.dispatchEvent(new Event('resize'));
         }, 500);
-      } catch (e) {
-        console.error("Erreur Initialisation Navigoo:", e);
-      }
-    }
-  }, []);
 
-  // --- 2. LOGIQUE HEATMAP (CORRECTION DU BUG INTERNE NAVIGOO) ---
+      } catch (e) {
+        console.error("Erreur Init Navigoo:", e);
+      }
+    };
+
+    initMap();
+
+    // CLEANUP : C'est ici qu'on évite le bug "removeLayer of null"
+    return () => {
+      setIsMapReady(false);
+      if (mapInstance.current) {
+        try {
+           // On essaie de détruire l'instance Leaflet sous-jacente
+           if (mapInstance.current.map && typeof mapInstance.current.map.remove === 'function') {
+               mapInstance.current.map.off(); // Détache les événements
+               mapInstance.current.map.remove(); // Détruit la carte
+           }
+        } catch (e) {
+           // On ignore les erreurs de destruction
+        }
+        mapInstance.current = null;
+      }
+    };
+  }, []); // [] : On ne ré-initialise jamais la carte sauf démontage complet
+
+  // --- 2. LOGIQUE HEATMAP ---
   useEffect(() => {
+    if (!isMapReady || !mapInstance.current) return;
     const navMap = mapInstance.current;
-    if (!navMap) return;
 
     if (heatmapPoints && heatmapPoints.length > 0) {
       try {
-        // Extraction et nettoyage strict au format [lat, lon]
         const cleanPoints: [number, number][] = heatmapPoints
           .map(p => {
             if (Array.isArray(p) && p.length >= 2) {
@@ -1591,41 +1638,23 @@ export default function MapView({ pickup, destination, partnerPos, heatmapPoints
           .filter((p): p is [number, number] => p !== null);
 
         if (cleanPoints.length > 0) {
-          try {
-            // On tente d'afficher la heatmap
-            navMap.showHeatmap(cleanPoints);
-          } catch (innerError: any) {
-            // Si Navigoo crash sur son auto-zoom interne (TypeError getLatLng)
-            // On ignore l'erreur car la couche heatmap est souvent quand même ajoutée
-            if (!innerError.message.includes('getLatLng')) {
-                console.error("Erreur showHeatmap:", innerError);
-            }
-          }
-
-          // ZOOM MANUEL (On contourne le autoZoomOnContent de Navigoo qui est buggé)
-          // navMap.map accède à l'instance réelle de Leaflet.js
+          try { navMap.showHeatmap(cleanPoints); } catch (e) {}
           if (navMap.map) {
-            navMap.map.fitBounds(cleanPoints, { 
-                padding: [50, 50],
-                maxZoom: 15 
-            });
+            navMap.map.fitBounds(cleanPoints, { padding: [50, 50], maxZoom: 15 });
           }
         }
-      } catch (e) {
-        console.error("Erreur critique Heatmap:", e);
-      }
+      } catch (e) { console.error("Heatmap error", e); }
     } else {
-      try {
-        navMap.returnToNormalView();
-      } catch (e) {}
+      try { navMap.returnToNormalView(); } catch (e) {}
     }
-  }, [heatmapPoints]);
+  }, [heatmapPoints, isMapReady]);
 
-  // --- 3. LOGIQUE ITINÉRAIRE ---
+  // --- 3. LOGIQUE ITINÉRAIRE (CORRECTION BUG) ---
   useEffect(() => {
-    const map = mapInstance.current;
-    if (!map || (heatmapPoints && heatmapPoints.length > 0)) return;
+    if (!isMapReady || !mapInstance.current) return;
+    if (heatmapPoints && heatmapPoints.length > 0) return;
 
+    const map = mapInstance.current;
     const pLat = parseFloat(pickup?.lat as string);
     const pLon = parseFloat(pickup?.lon as string);
     const dLat = parseFloat(destination?.lat as string);
@@ -1633,64 +1662,86 @@ export default function MapView({ pickup, destination, partnerPos, heatmapPoints
 
     if (isNaN(pLat) || isNaN(pLon) || isNaN(dLat) || isNaN(dLon)) return;
 
-    try {
-      if (markersRef.current.start) map.removePointOfInterest(markersRef.current.start);
-      if (markersRef.current.end) map.removePointOfInterest(markersRef.current.end);
+    // Petit délai pour laisser le temps à la carte de respirer entre deux renders
+    const timer = setTimeout(() => {
+        try {
+            // Nettoyage manuel des marqueurs précédents
+            if (markersRef.current.start) {
+                try { map.removePointOfInterest(markersRef.current.start); } catch(e){}
+            }
+            if (markersRef.current.end) {
+                try { map.removePointOfInterest(markersRef.current.end); } catch(e){}
+            }
 
-      const startMarker = map.addPointOfInterest({
-        id: 'pickup-' + Date.now(),
-        coords: [pLat, pLon],
-        name: pickup?.name || 'Départ',
-        category: 'Pickup'
-      });
+            // Création des nouveaux marqueurs
+            const startMarker = map.addPointOfInterest({
+                id: 'pickup-' + Date.now(),
+                coords: [pLat, pLon],
+                name: pickup?.name || 'Départ',
+                category: 'Pickup'
+            });
 
-      const endMarker = map.addPointOfInterest({
-        id: 'dest-' + Date.now(),
-        coords: [dLat, dLon],
-        name: destination?.name || 'Arrivée',
-        category: 'Destination'
-      });
+            const endMarker = map.addPointOfInterest({
+                id: 'dest-' + Date.now(),
+                coords: [dLat, dLon],
+                name: destination?.name || 'Arrivée',
+                category: 'Destination'
+            });
 
-      markersRef.current.start = startMarker;
-      markersRef.current.end = endMarker;
+            markersRef.current.start = startMarker;
+            markersRef.current.end = endMarker;
 
-      if (startMarker && endMarker) {
-        map.showRoute(startMarker, endMarker);
-      }
-    } catch (e) {}
-  }, [pickup?.lat, pickup?.lon, destination?.lat, destination?.lon, heatmapPoints]);
+            // C'EST ICI QUE L'ERREUR SE PRODUISAIT
+            if (startMarker && endMarker) {
+                try {
+                    map.showRoute(startMarker, endMarker);
+                } catch (routeError: any) {
+                    // Si l'erreur est "Cannot read properties of null (reading 'removeLayer')"
+                    // On l'ignore silencieusement car c'est un bug interne de nettoyage de Navigoo
+                    if (!routeError.message?.includes('removeLayer')) {
+                        console.warn("Erreur tracé route (non bloquant):", routeError);
+                    }
+                }
+            }
+        } catch (globalError) {
+            console.error("Erreur globale MapView Update:", globalError);
+        }
+    }, 100);
+
+    return () => clearTimeout(timer);
+
+  }, [pickup?.lat, pickup?.lon, destination?.lat, destination?.lon, heatmapPoints, isMapReady]);
 
   // --- 4. LOGIQUE TRACKING ---
   useEffect(() => {
-    const map = mapInstance.current;
-    if (!map || (heatmapPoints && heatmapPoints.length > 0)) return;
+    if (!isMapReady || !mapInstance.current) return;
+    if (heatmapPoints && heatmapPoints.length > 0) return;
 
     const lat = parseFloat(partnerPos?.lat as string);
     const lon = parseFloat(partnerPos?.lon as string);
 
     if (isNaN(lat) || isNaN(lon)) return;
 
-    if (markersRef.current.partner) {
-      try { map.removePointOfInterest(markersRef.current.partner); } catch(e){}
-    }
-
     try {
-      markersRef.current.partner = map.addPointOfInterest({
-        id: 'moving-partner',
-        coords: [lat, lon],
-        name: 'Position actuelle',
-        category: 'Driver'
-      });
+        if (markersRef.current.partner) {
+            try { mapInstance.current.removePointOfInterest(markersRef.current.partner); } catch(e){}
+        }
+        markersRef.current.partner = mapInstance.current.addPointOfInterest({
+            id: 'moving-partner',
+            coords: [lat, lon],
+            name: 'Position actuelle',
+            category: 'Driver'
+        });
     } catch (e) {}
-  }, [partnerPos?.lat, partnerPos?.lon, heatmapPoints]);
+  }, [partnerPos?.lat, partnerPos?.lon, heatmapPoints, isMapReady]);
 
   return (
     <div className="h-full w-full relative">
        <div 
-         id="navigoo-map-container" 
+         id={mapId} // ID Unique
          ref={containerRef} 
          className="h-full w-full rounded-3xl"
-         style={{ minHeight: '300px', background: '#f8f8f8' }} 
+         style={{ minHeight: '300px', background: '#e5e7eb' }} 
        />
        <style jsx global>{`
          .leaflet-container { 
@@ -1699,16 +1750,8 @@ export default function MapView({ pickup, destination, partnerPos, heatmapPoints
             z-index: 1; 
             border-radius: 1.5rem;
          }
+         /* Masquer les instructions textuelles de Navigoo si elles apparaissent */
          .leaflet-routing-container { display: none !important; }
-         .navigoo-heatmap-legend {
-            background: white !important;
-            padding: 12px !important;
-            border-radius: 12px !important;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
-            font-size: 10px !important;
-            font-family: inherit !important;
-            border: 1px solid rgba(0,0,0,0.05) !important;
-         }
        `}</style>
     </div>
   );
@@ -2182,7 +2225,7 @@ function RegisterForm() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col md:flex-row-reverse">
+    <div className="min-h-screen flex flex-col md:flex-row-reverse">
       {/* Côté Image */}
       <div className="hidden md:block md:w-5/12 relative bg-bleu-nuit">
         <div className="absolute inset-0 bg-orange-btn/10 mix-blend-overlay z-10" />
@@ -2438,7 +2481,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col md:flex-row overflow-hidden">
+    <div className="min-h-screen flex flex-col md:flex-row overflow-hidden">
       <div className="hidden md:block md:w-1/2 relative">
         <div className="absolute inset-0 bg-orange-btn/20 mix-blend-multiply z-10" />
         <div className="absolute bottom-12 left-12 z-20 text-white max-w-md">
@@ -2559,7 +2602,7 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-background font-sans transition-colors duration-300">
+    <div className="min-h-screen font-sans transition-colors duration-300">
       
       {/* --- SIDEBAR / TOPBAR RESPONSIVE --- */}
       <nav className="glass mx-4 mt-4 px-8 py-5 flex items-center justify-between border-none sticky top-4 z-50 shadow-2xl">
@@ -2803,6 +2846,7 @@ export default function NotificationsPage() {
 
   // Charger la première page au montage ou au changement de filtre
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability
     loadInitialData();
   }, [filter]);
 
@@ -2893,7 +2937,7 @@ export default function NotificationsPage() {
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans">
+    <div className="min-h-screen text-foreground font-sans">
       
       <div className="max-w-4xl mx-auto px-6 py-10">
         {/* TITRE ET OUTILS */}
@@ -3113,6 +3157,7 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
 }
 
 /* ... le reste (glass, scrollbar) ... */
@@ -3141,36 +3186,48 @@ body {
   z-index: 0;
 }
 
-/* Texture de grain subtile */
+/* Texture de grain (plus marquée) */
 .bg-grain {
   background-image: url("https://grainy-gradients.vercel.app/noise.svg");
-  filter: contrast(150%) brightness(100%);
-  opacity: 0.05;
+  opacity: 0.04;
   pointer-events: none;
+  /* Empêche le recalcul au changement de couleur */
+  background-attachment: fixed;
 }
 
-/* Pattern d'icônes ou de points */
+/* Pattern de points (Dots) */
 .bg-dots {
-  background-image: radial-gradient(var(--glass-border) 1px, transparent 1px);
-  background-size: 30px 30px;
-  mask-image: radial-gradient(ellipse at center, black, transparent 80%);
+  background-image: radial-gradient(rgba(255, 140, 0, 0.15) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at center, black, transparent 90%);
 }
 
-/* Les Blobs de couleur (Effet Mesh Gradient) */
+/* Blobs animés pour donner de la vie au fond */
 .blur-blob {
   position: fixed;
-  width: 500px;
-  height: 500px;
+  width: 60vw;
+  height: 60vw;
   border-radius: 50%;
-  filter: blur(100px);
+  filter: blur(80px); /* Réduit de 120px à 80px pour la performance */
   z-index: -1;
   opacity: 0.15;
   pointer-events: none;
+  /* Forcer l'utilisation de la carte graphique */
+  will-change: transform, opacity;
+  transform: translateZ(0); 
+  animation: blob-float 20s infinite alternate linear;
+}
+
+@keyframes blob-float {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(10%, 10%) scale(1.1); }
 }
 
 .dark .blur-blob {
-  opacity: 0.1;
+  opacity: 0.15;
 }
+
+
 
 
 ================================================
@@ -3216,7 +3273,7 @@ const DriverHistoryCard = ({ ride, idx }: { ride: any, idx: number }) => {
   return (
     <motion.div 
       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.05 }}
-      className="glass p-6 border-none bg-background shadow-lg hover:shadow-xl transition-all flex flex-col md:flex-row justify-between md:items-center gap-6 rounded-[32px] overflow-hidden"
+      className="glass p-6 border-none shadow-lg hover:shadow-xl transition-all flex flex-col md:flex-row justify-between md:items-center gap-6 rounded-[32px] overflow-hidden"
     >
       <div className="flex items-center gap-5">
          <div className="w-14 h-14 bg-foreground/5 rounded-2xl flex items-center justify-center text-orange-btn shadow-inner overflow-hidden">
@@ -3283,7 +3340,7 @@ export default function HistoryPage() {
   }, []);
 
   if (loading) return (
-    <div className="h-screen flex flex-col items-center justify-center bg-background gap-4">
+    <div className="h-screen flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-orange-btn" size={40} />
       <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40">Récupération de l&apos;historique...</p>
     </div>
@@ -3326,33 +3383,42 @@ import Link from 'next/link';
 import { Wallet as WalletIcon, ChevronRight, Zap } from 'lucide-react';
 
 export const WalletCard = ({ balance }: { balance: number }) => (
-  <Link href="/driver/wallet" className="group">
-    <div className="h-full glass p-8 border-none bg-bleu-nuit text-white shadow-2xl rounded-[40px] flex flex-col justify-between relative overflow-hidden transition-transform hover:-rotate-2 duration-500">
-       <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform">
-          <Zap size={120} />
+  <Link href="/driver/wallet" className="group block h-full">
+    {/* Padding réduit de p-8 à p-5 */}
+    <div className="h-full p-5 md:p-6 border-none bg-[#1B263B] text-white shadow-2xl rounded-[30px] flex flex-col justify-between relative overflow-hidden transition-all hover:scale-[1.02] border border-white/5">
+       
+       {/* Décoration réduite */}
+       <div className="absolute -top-4 -right-4 text-orange-btn opacity-10 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-700">
+          <Zap size={100} fill="currentColor" />
        </div>
        
-       <div className="flex justify-between items-start relative z-10">
-          <div className="w-12 h-8 bg-orange-btn/20 rounded-md border border-white/10 flex items-center justify-center overflow-hidden">
-             <div className="w-full h-[1px] bg-white/20"></div>
+       {/* Header Compact */}
+       <div className="flex justify-between items-start relative z-10 mb-2">
+          <div className="w-8 h-6 bg-gradient-to-br from-orange-btn to-yellow-500 rounded-md flex items-center justify-center overflow-hidden shadow-inner">
+             <div className="w-full h-[1px] bg-black/10"></div>
           </div>
-          <div className="text-right">
-             <p className="text-[8px] font-black uppercase opacity-40 tracking-widest">RidnGo Pay</p>
-             <p className="text-[10px] font-bold italic">Gold Member</p>
+          <p className="text-[8px] font-bold italic text-orange-btn">Premium</p>
+       </div>
+
+       {/* Solde Compact */}
+       <div className="relative z-10 my-2">
+          <p className="text-[9px] font-black uppercase tracking-widest text-white/50 mb-0.5">Solde</p>
+          <div className="flex items-baseline gap-1.5">
+            {/* Font réduite de text-5xl à text-3xl */}
+            <p className="text-3xl md:text-4xl font-black italic tracking-tighter">
+              {balance?.toLocaleString() || 0}
+            </p>
+            <span className="text-[10px] font-black text-orange-btn uppercase">FCFA</span>
           </div>
        </div>
 
-       <div className="relative z-10 mt-8">
-          <p className="text-[10px] font-black uppercase opacity-50 mb-1">Solde de retrait</p>
-          <p className="text-4xl font-black italic tracking-tighter flex items-end gap-2">
-            {balance?.toLocaleString() || 0} 
-            <span className="text-xs mb-1.5 opacity-50">FCFA</span>
-          </p>
-       </div>
-
-       <div className="mt-8 flex justify-between items-center relative z-10">
-          <p className="text-[10px] font-mono tracking-widest opacity-40">**** **** **** 2026</p>
-          <div className="bg-orange-btn text-white px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-lg">Retirer</div>
+       {/* Footer Compact */}
+       <div className="mt-2 flex justify-between items-end relative z-10">
+          <p className="text-[8px] font-mono tracking-[0.2em] text-white/30">** 2026</p>
+          
+          <div className="bg-orange-btn hover:bg-white hover:text-orange-btn text-white px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-lg flex items-center gap-1">
+            Voir l'historique <ChevronRight size={10} />
+          </div>
        </div>
     </div>
   </Link>
@@ -3362,145 +3428,247 @@ export const WalletCard = ({ balance }: { balance: number }) => (
 ================================================
 FILE: ./src/app/driver/dashboard/components/IdentityCard.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React from 'react';
-import { Radar, Power, ShieldCheck, Star, CheckCircle2, Car } from 'lucide-react';
+import { Radar, Power, ShieldCheck, Star, CheckCircle2, Zap, ShieldAlert } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
-export const IdentityCard = ({ user, driver, vehicle, toggleStatus }: any) => (
-  <div className="lg:col-span-2 glass p-6 md:p-8 border-none flex flex-col md:flex-row items-center gap-8 bg-background shadow-2xl rounded-[40px] relative overflow-hidden">
-    <div className="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none">
-       <Radar size={180} />
-    </div>
+export const IdentityCard = ({ user, driver, vehicle, toggleStatus }: any) => {
+  const isOnline = driver?.isOnline;
 
-    <div className="relative">
-      <div className="w-24 h-24 rounded-[32px] bg-orange-btn flex items-center justify-center text-white text-4xl font-black shadow-2xl overflow-hidden border-4 border-background italic">
-        {user?.photoUri ? <img src={user.photoUri} className="w-full h-full object-cover" alt="" /> : user?.name?.[0]}
-      </div>
-      <div className={`absolute -bottom-2 -right-2 w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg border-4 border-background ${driver?.isOnline ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
-         <Power size={18} />
-      </div>
-    </div>
+  return (
+    <div className="lg:col-span-2 relative group h-full">
+      {/* Aura plus discrète */}
+      <div className={`absolute -inset-0.5 rounded-[32px] blur-xl opacity-20 transition-all duration-1000 ${
+        isOnline ? 'bg-orange-btn' : 'bg-red-500'
+      }`} />
 
-    <div className="flex-1 text-center md:text-left space-y-4">
-      <div>
-        <h1 className="text-2xl font-black tracking-tight flex items-center justify-center md:justify-start gap-2">
-          {user?.name}
-          {driver?.isSyndicated && <ShieldCheck size={20} className="text-blue-500" />}
-        </h1>
-      </div>
-
-      <div className="flex flex-wrap justify-center md:justify-start gap-3">
-        <div className="flex items-center gap-2 bg-orange-btn/10 px-3 py-1.5 rounded-xl border border-orange-btn/5">
-          <Star size={14} className="fill-orange-btn text-orange-btn" />
-          <span className="text-xs font-black text-orange-btn">{driver?.rating?.toFixed(1) || '0.0'}</span>
+      {/* Padding réduit de p-10 à p-5/p-6 */}
+      <div className="relative glass h-full p-5 md:p-6 border-none flex flex-col md:flex-row items-center gap-6 bg-background/60 shadow-2xl rounded-[30px] overflow-hidden justify-between">
+        
+        {/* Radar réduit */}
+        <div className="absolute -right-6 -top-6 p-8 opacity-[0.05] pointer-events-none rotate-12">
+           <Radar size={180} className={isOnline ? 'animate-spin' : ''} style={{ animationDuration: '10s' }} />
         </div>
-        <div className="flex items-center gap-2 bg-foreground/5 px-3 py-1.5 rounded-xl">
-          <CheckCircle2 size={14} className="text-green-500" />
-          <span className="text-[10px] font-black uppercase tracking-tighter">{driver?.totalReviewsCount || 0} avis</span>
-        </div>
-        {vehicle && (
-          <div className="flex items-center gap-2 bg-foreground/5 px-3 py-1.5 rounded-xl border border-foreground/5">
-            <Car size={14} className="opacity-40" />
-            <span className="text-[10px] font-black uppercase tracking-tighter">{vehicle.brand} • {vehicle.registrationNumber}</span>
+
+        {/* SECTION GAUCHE : AVATAR & INFO */}
+        <div className="flex items-center gap-5 relative z-10 w-full md:w-auto">
+          <div className="relative group/avatar flex-shrink-0">
+            {/* Anneau réduit */}
+            <AnimatePresence>
+              {isOnline && (
+                <motion.div 
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1.2, opacity: 1 }}
+                  exit={{ scale: 1.5, opacity: 0 }}
+                  transition={{ repeat: Infinity, duration: 2 }}
+                  className="absolute inset-0 rounded-[28px] border border-orange-btn"
+                />
+              )}
+            </AnimatePresence>
+
+            {/* Avatar réduit (w-32 -> w-20) */}
+            <div className="w-20 h-20 md:w-24 md:h-24 rounded-[24px] bg-foreground/5 p-1 relative z-10">
+              <div className="w-full h-full rounded-[20px] overflow-hidden bg-orange-btn flex items-center justify-center border-2 border-background shadow-inner">
+                {user?.photoUri ? (
+                  <img src={user.photoUri} className="w-full h-full object-cover" alt="Profile" />
+                ) : (
+                  <span className="text-3xl font-black text-white">{user?.name?.[0]}</span>
+                )}
+              </div>
+            </div>
+
+            {/* Badge statut réduit */}
+            <motion.div 
+              initial={false}
+              animate={{ backgroundColor: isOnline ? '#22c55e' : '#ef4444' }}
+              className="absolute -bottom-1 -right-1 w-8 h-8 rounded-xl flex items-center justify-center shadow-lg border-2 border-background z-20 text-white"
+            >
+               <Power size={14} className={isOnline ? 'animate-pulse' : ''} />
+            </motion.div>
           </div>
-        )}
+
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl md:text-2xl font-black tracking-tighter text-foreground italic leading-none">
+                {user?.name?.split(' ')[0]} <span className="text-orange-btn">{user?.name?.split(' ')[1]}</span>
+              </h1>
+              {driver?.isSyndicated && (
+                <ShieldCheck size={16} className="text-blue-500" />
+              )}
+            </div>
+            <p className="text-[9px] font-black uppercase tracking-[0.2em] opacity-40">
+               {driver?.licenseNumber || 'ID-VÉRIFIÉ'}
+            </p>
+
+            {/* Mini-Stats intégrées horizontalement */}
+            <div className="flex gap-3 mt-1">
+                <div className="flex items-center gap-1.5 bg-foreground/5 px-2 py-1 rounded-lg">
+                    <Star size={10} className="fill-orange-btn text-orange-btn" />
+                    <span className="text-xs font-black">{driver?.rating?.toFixed(1) || '5.0'}</span>
+                </div>
+                <div className="flex items-center gap-1.5 bg-foreground/5 px-2 py-1 rounded-lg">
+                    <CheckCircle2 size={10} className="text-green-500" />
+                    <span className="text-xs font-black">{driver?.totalReviewsCount || 0} Avis</span>
+                </div>
+            </div>
+          </div>
+        </div>
+
+        {/* SECTION DROITE : BOUTON COMPACT */}
+        <div className="w-full md:w-auto relative z-10 flex-shrink-0">
+           <button 
+              onClick={toggleStatus} 
+              className={`w-full md:w-auto group relative px-6 py-4 md:px-8 md:py-4 rounded-[20px] font-black text-[10px] md:text-xs uppercase tracking-[0.15em] transition-all shadow-xl active:scale-95 overflow-hidden ${
+                isOnline 
+                ? 'bg-foreground text-background hover:bg-red-500 hover:text-white' 
+                : 'bg-orange-btn text-white shadow-orange-btn/20 hover:shadow-orange-btn/40'
+              }`}
+           >
+              <span className="relative z-10 flex items-center justify-center gap-2">
+                {isOnline ? (
+                  <>STOP <ShieldAlert size={16}/> </>
+                ) : (
+                  <>GO <Zap size={16} className="fill-white" /> </>
+                )}
+              </span>
+           </button>
+        </div>
       </div>
     </div>
-
-    <div className="w-full md:w-auto">
-       <button 
-          onClick={toggleStatus} 
-          className={`w-full md:w-auto px-8 py-5 rounded-3xl font-black text-[10px] uppercase tracking-widest transition-all shadow-xl active:scale-95 ${
-            driver?.isOnline 
-            ? 'bg-foreground text-background hover:bg-red-500 hover:text-white' 
-            : 'bg-orange-btn text-white shadow-xl shadow-orange-btn/20 hover:scale-[1.02]'
-          }`}
-       >
-          {driver?.isOnline ? "Quitter le radar" : "Prendre le service"}
-       </button>
-    </div>
-  </div>
-);
+  );
+};
 
 
 ================================================
 FILE: ./src/app/driver/dashboard/components/SecondaryNav.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React from 'react';
 import Link from 'next/link';
-import { Car, History, Flame, ChevronRight, Gauge, Clock, Map } from 'lucide-react';
+import { 
+  Car, 
+  History, 
+  Flame, 
+  ChevronRight, 
+  Gauge, 
+  Map, 
+  ShieldCheck, 
+  Star,
+  Activity
+} from 'lucide-react';
 
-export const SecondaryNav = ({ vehicle }: any) => (
-  <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
-     
-     {/* VEHICLE PANEL */}
-     <Link href="/driver/vehicle" className="glass p-6 border-none bg-background shadow-xl hover:shadow-orange-btn/10 transition-all group rounded-[32px] flex flex-col gap-6">
-        <div className="flex justify-between items-center">
-           <div className="p-3 bg-orange-btn/10 rounded-2xl text-orange-btn group-hover:rotate-12 transition-transform">
-              <Car size={24} />
-           </div>
-           <span className="text-[10px] font-black uppercase text-green-500 bg-green-500/10 px-3 py-1 rounded-full">En règle</span>
-        </div>
-        <div>
-            <h3 className="text-lg font-black tracking-tight">Mon Véhicule</h3>
-            <p className="text-[10px] font-bold opacity-40 uppercase mb-4">{vehicle?.brand || "Non configuré"}</p>
-            <div className="flex items-center justify-between p-3 bg-foreground/5 rounded-2xl border border-foreground/5">
-               <div className="flex items-center gap-2">
-                  <Gauge size={14} className="opacity-30" />
-                  <span className="text-[11px] font-bold">{vehicle?.registrationNumber || 'N/A'}</span>
-               </div>
-               <ChevronRight size={14} className="opacity-20 group-hover:translate-x-1 transition-transform" />
-            </div>
-        </div>
-     </Link>
+interface SecondaryNavProps {
+  vehicle: any;
+  driver: any;
+}
 
-     {/* HISTORY PANEL */}
-     <Link href="/driver/history" className="glass p-6 border-none bg-background shadow-xl hover:shadow-orange-btn/10 transition-all group rounded-[32px] flex flex-col gap-6">
-        <div className="flex justify-between items-center">
-           <div className="p-3 bg-foreground/5 rounded-2xl group-hover:-rotate-12 transition-transform">
-              <History size={24} />
-           </div>
-           <span className="text-[10px] font-black uppercase opacity-40 italic">Dernier : 2h ago</span>
-        </div>
-        <div>
-            <h3 className="text-lg font-black tracking-tight">Mon Historique</h3>
-            <p className="text-[10px] font-bold opacity-40 uppercase mb-4">Revenus & Trajets</p>
-            <div className="flex items-center justify-between p-3 bg-foreground/5 rounded-2xl">
-               <div className="flex items-center gap-2 text-orange-btn">
-                  <Clock size={14} />
-                  <span className="text-[11px] font-black">2,450 F net</span>
-               </div>
-               <ChevronRight size={14} className="opacity-20 group-hover:translate-x-1 transition-transform" />
-            </div>
-        </div>
-     </Link>
+export const SecondaryNav = ({ vehicle, driver }: SecondaryNavProps) => {
+  return (
+    <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+       
+       {/* PANNEAU VÉHICULE - Détails techniques réels */}
+       <Link href="/driver/vehicle" className="glass p-6 border-none bg-background/40 hover:bg-background/60 shadow-xl transition-all group rounded-[32px] flex flex-col gap-5 border border-white/10">
+          <div className="flex justify-between items-center">
+             <div className="p-3 bg-orange-btn/10 rounded-2xl text-orange-btn group-hover:scale-110 transition-transform">
+                <Car size={24} />
+             </div>
+             {driver?.isProfileValidated && (
+                <div className="flex items-center gap-1.5 bg-green-500/10 text-green-500 px-3 py-1 rounded-full border border-green-500/20">
+                   <ShieldCheck size={12} />
+                   <span className="text-[10px] font-black uppercase tracking-widest">Vérifié</span>
+                </div>
+             )}
+          </div>
+          <div>
+              <h3 className="text-lg font-black tracking-tight text-foreground">Mon Véhicule</h3>
+              <p className="text-[10px] font-bold opacity-40 uppercase mb-4">
+                {vehicle ? `${vehicle.brand} ${vehicle.modelName || ''}` : "Aucun véhicule enregistré"}
+              </p>
+              
+              {vehicle ? (
+                <div className="space-y-3">
+                   <div className="flex items-center justify-between p-3 bg-foreground/5 rounded-2xl border border-foreground/5">
+                      <div className="flex items-center gap-2">
+                         <Gauge size={14} className="opacity-30 text-orange-btn" />
+                         <span className="text-[11px] font-bold text-foreground">{vehicle.registrationNumber}</span>
+                      </div>
+                      <ChevronRight size={14} className="opacity-20 group-hover:translate-x-1 transition-transform" />
+                   </div>
+                   <div className="flex gap-2">
+                      <span className="text-[8px] font-black uppercase px-2 py-1 bg-foreground/5 rounded-md opacity-60">
+                        {vehicle.fuelTypeName || vehicle.fuelType || 'Essence'}
+                      </span>
+                      <span className="text-[8px] font-black uppercase px-2 py-1 bg-foreground/5 rounded-md opacity-60">
+                        {vehicle.totalSeatNumber || 4} Places
+                      </span>
+                   </div>
+                </div>
+              ) : (
+                <div className="p-3 bg-orange-btn/5 border border-dashed border-orange-btn/20 rounded-2xl text-center">
+                   <p className="text-[10px] font-black text-orange-btn uppercase">Action requise</p>
+                </div>
+              )}
+          </div>
+       </Link>
 
-     {/* HEATMAP PANEL */}
-     <Link href="/driver/heatmap" className="glass p-6 border-none bg-background shadow-xl hover:shadow-orange-btn/10 transition-all group rounded-[32px] flex flex-col gap-6">
-        <div className="flex justify-between items-center">
-           <div className="p-3 bg-orange-btn/5 rounded-2xl group-hover:scale-110 transition-transform text-orange-btn">
-              <Flame size={24} />
-           </div>
-           <div className="flex -space-x-2">
-              <div className="w-6 h-6 rounded-full bg-red-500 border-2 border-background animate-pulse" />
-              <div className="w-6 h-6 rounded-full bg-orange-500 border-2 border-background" />
-           </div>
-        </div>
-        <div>
-            <h3 className="text-lg font-black tracking-tight">Zones Chaudes</h3>
-            <p className="text-[10px] font-bold opacity-40 uppercase mb-4">Analyse de trafic</p>
-            <div className="flex items-center justify-between p-3 bg-orange-btn/5 rounded-2xl border border-orange-btn/10">
-               <div className="flex items-center gap-2 text-orange-btn">
-                  <Map size={14} />
-                  <span className="text-[11px] font-black">Activité Élevée</span>
-               </div>
-               <ChevronRight size={14} className="opacity-20 group-hover:translate-x-1 transition-transform" />
-            </div>
-        </div>
-     </Link>
-  </div>
-);
+       {/* PANNEAU PERFORMANCE - Statistiques réelles du driver */}
+       <Link href="/driver/history" className="glass p-6 border-none bg-background/40 hover:bg-background/60 shadow-xl transition-all group rounded-[32px] flex flex-col gap-5 border border-white/10">
+          <div className="flex justify-between items-center">
+             <div className="p-3 bg-foreground/5 rounded-2xl group-hover:-rotate-12 transition-transform">
+                <History size={24} />
+             </div>
+             <div className="flex items-center gap-1 text-orange-btn">
+                <Star size={12} className="fill-orange-btn" />
+                <span className="text-[10px] font-black">{driver?.rating?.toFixed(1) || '0.0'}</span>
+             </div>
+          </div>
+          <div>
+              <h3 className="text-lg font-black tracking-tight text-foreground">Performance</h3>
+              <p className="text-[10px] font-bold opacity-40 uppercase mb-4">Activité sur la plateforme</p>
+              
+              <div className="grid grid-cols-2 gap-2">
+                 <div className="bg-foreground/5 p-3 rounded-2xl">
+                    <p className="text-[8px] font-black opacity-40 uppercase mb-1">Avis Reçus</p>
+                    <p className="text-sm font-black text-foreground">{driver?.totalReviewsCount || 0}</p>
+                 </div>
+                 <div className="bg-orange-btn/5 p-3 rounded-2xl border border-orange-btn/10">
+                    <p className="text-[8px] font-black text-orange-btn uppercase mb-1">Expérience</p>
+                    <p className="text-sm font-black text-orange-btn">PRO</p>
+                 </div>
+              </div>
+          </div>
+       </Link>
+
+       {/* PANNEAU HEATMAP - Données de trajectoire réelles */}
+       <Link href="/driver/heatmap" className="glass p-6 border-none bg-background/40 hover:bg-background/60 shadow-xl transition-all group rounded-[32px] flex flex-col gap-5 border border-white/10">
+          <div className="flex justify-between items-center">
+             <div className="p-3 bg-orange-btn text-white rounded-2xl group-hover:scale-110 transition-transform shadow-lg shadow-orange-btn/20">
+                <Flame size={24} />
+             </div>
+             <div className="flex items-center gap-2">
+                <Activity size={14} className={driver?.isOnline ? "text-green-500 animate-pulse" : "opacity-20"} />
+                <span className="text-[9px] font-black uppercase opacity-40">Analyse GPS</span>
+             </div>
+          </div>
+          <div>
+              <h3 className="text-lg font-black tracking-tight text-foreground">Zones d&apos;Influence</h3>
+              <p className="text-[10px] font-bold opacity-40 uppercase mb-4">Analyse spatiale</p>
+              
+              <div className="bg-foreground/5 p-4 rounded-2xl flex items-center gap-4 group-hover:bg-orange-btn/5 transition-colors">
+                 <Map className="text-orange-btn" size={20} />
+                 <div>
+                    <p className="text-[10px] font-black leading-tight text-foreground">Historique de mobilité</p>
+                    <p className="text-[9px] font-bold opacity-40">Visualisez vos trajets habituels</p>
+                 </div>
+              </div>
+          </div>
+       </Link>
+    </div>
+  );
+};
 
 
 ================================================
@@ -3543,6 +3711,7 @@ export const ActivityBanner = ({ currentRide }: { currentRide: any }) => (
 ================================================
 FILE: ./src/app/driver/dashboard/components/OfferCard.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React from 'react';
 import { MapPin, ChevronRight, User, Clock } from 'lucide-react';
@@ -3598,7 +3767,15 @@ export const OfferCard = ({ offer }: { offer: any }) => (
       <div className="mb-6 flex items-center gap-2 bg-foreground/5 w-fit px-3 py-1.5 rounded-xl border border-foreground/5">
         <Clock size={14} className="text-orange-btn" />
         <p className="text-[10px] font-black uppercase tracking-tight text-foreground/70">
-          Départ : <span className="text-foreground">{offer.departureTime || "Dès que possible"}</span>
+          Départ :
+          <span className="text-foreground">
+            {(() => {
+              const t = offer.departureTime;
+              if (!t) return 'Dès que possible';
+
+              return t.includes('T') ? t.split('T')[1].slice(0,5) : t;
+            })()}
+          </span>
         </p>
       </div>
 
@@ -3631,6 +3808,7 @@ export const OfferCard = ({ offer }: { offer: any }) => (
 ================================================
 FILE: ./src/app/driver/dashboard/components/RadarControls.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -3753,6 +3931,244 @@ export const RadarControls = ({
 
 
 ================================================
+FILE: ./src/app/driver/dashboard/components/DriverAnalytics.tsx
+================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client"
+import React, { useEffect, useState } from 'react';
+import { 
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
+  BarChart, Bar, Cell 
+} from 'recharts';
+import { format, parseISO } from 'date-fns';
+import { fr } from 'date-fns/locale';
+import { TrendingUp, Award, Loader2, AlertCircle } from 'lucide-react';
+
+// Interfaces basées sur ton OpenAPI
+interface EnrichedRide {
+  rideId: string;
+  price: number;
+  createdAt: string;
+  state: 'COMPLETED' | 'CANCELLED' | 'ONGOING' | 'CREATED';
+}
+
+interface Review {
+  rating: number;
+  createdAt: string;
+}
+
+export const DriverAnalytics = () => {
+  const [earningsData, setEarningsData] = useState<any[]>([]);
+  const [reviewsData, setReviewsData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fonction pour récupérer le token (à adapter selon ta gestion d'auth)
+  const getToken = () => localStorage.getItem('accessToken'); 
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const token = getToken();
+        const headers = { 
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        };
+
+        // 1. Récupération de l'historique enrichi (pour les revenus)
+        // On demande une taille suffisante (ex: 50 dernières courses) pour avoir un graphe pertinent
+        const historyRes = await fetch('https://ride-and-go.pynfi.com/api/v1/trips/enriched-history?page=0&size=50', { headers });
+        
+        // 2. Récupération des avis (pour la distribution des notes)
+        const reviewsRes = await fetch('https://ride-and-go.pynfi.com/api/v1/reviews/me', { headers });
+
+        if (!historyRes.ok || !reviewsRes.ok) throw new Error("Erreur lors de la récupération des données");
+
+        const history: EnrichedRide[] = await historyRes.json();
+        const reviews: Review[] = await reviewsRes.json();
+
+        // --- TRAITEMENT DES DONNÉES REVENUS ---
+        // On ne garde que les courses terminées
+        const completedRides = history.filter(r => r.state === 'COMPLETED');
+        
+        // On regroupe par jour
+        const groupedEarnings = completedRides.reduce((acc: any, ride) => {
+          const dateKey = format(parseISO(ride.createdAt), 'dd MMM', { locale: fr });
+          if (!acc[dateKey]) acc[dateKey] = { date: dateKey, amount: 0, count: 0 };
+          acc[dateKey].amount += ride.price;
+          acc[dateKey].count += 1;
+          return acc;
+        }, {});
+
+        // On convertit en tableau et on inverse pour avoir l'ordre chronologique (si l'API renvoie le plus récent en premier)
+        const chartData = Object.values(groupedEarnings).reverse();
+        setEarningsData(chartData);
+
+        // --- TRAITEMENT DES DONNÉES AVIS ---
+        const ratingsCount = [0, 0, 0, 0, 0]; // Index 0 = 1 étoile, Index 4 = 5 étoiles
+        reviews.forEach(r => {
+          if (r.rating >= 1 && r.rating <= 5) {
+            ratingsCount[r.rating - 1]++;
+          }
+        });
+
+        const chartReviews = ratingsCount.map((count, index) => ({
+          stars: `${index + 1} ★`,
+          count: count
+        }));
+        setReviewsData(chartReviews);
+
+      } catch (err) {
+        console.error(err);
+        setError("Impossible de charger les statistiques.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="w-full h-64 flex flex-col items-center justify-center text-orange-btn/50 gap-4">
+        <Loader2 className="animate-spin" size={40} />
+        <p className="text-xs font-black uppercase tracking-widest animate-pulse">Chargement des données live...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="w-full p-6 rounded-3xl bg-red-500/10 border border-red-500/20 text-red-500 flex items-center gap-4">
+        <AlertCircle size={24} />
+        <p className="font-bold">{error}</p>
+      </div>
+    );
+  }
+
+  // Si aucune donnée réelle trouvée
+  if (earningsData.length === 0 && reviewsData.every((d: any) => d.count === 0)) {
+    return (
+      <div className="w-full p-8 rounded-[32px] glass text-center border-none bg-background/40">
+        <p className="text-foreground/40 font-black uppercase tracking-widest">Aucune donnée d&apos;activité disponible</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8 max-w-6xl mx-auto">
+      
+      {/* GRAPHIQUE 1 : REVENUS */}
+      <div className="lg:col-span-2 glass p-6 border-none bg-background/40 shadow-xl rounded-[32px] border border-white/10 flex flex-col justify-between">
+        <div className="flex justify-between items-start mb-6">
+          <div>
+            <h3 className="text-lg font-black tracking-tight text-foreground flex items-center gap-2">
+              <TrendingUp size={20} className="text-orange-btn" />
+              Revenus
+            </h3>
+            <p className="text-[10px] font-bold opacity-40 uppercase">Basé sur vos courses terminées</p>
+          </div>
+          <div className="px-3 py-1 rounded-full bg-orange-btn/10 text-orange-btn text-[10px] font-black uppercase">
+            7 derniers jours
+          </div>
+        </div>
+
+        <div className="h-[250px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={earningsData}>
+              <defs>
+                <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#FF8C00" stopOpacity={0.3}/>
+                  <stop offset="95%" stopColor="#FF8C00" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.1)" />
+              <XAxis 
+                dataKey="date" 
+                axisLine={false} 
+                tickLine={false} 
+                tick={{ fill: 'currentColor', opacity: 0.5, fontSize: 10, fontWeight: 800 }} 
+                dy={10}
+              />
+              <YAxis 
+                axisLine={false} 
+                tickLine={false} 
+                tick={{ fill: 'currentColor', opacity: 0.5, fontSize: 10, fontWeight: 800 }} 
+                tickFormatter={(value) => `${value/1000}k`}
+              />
+              <Tooltip 
+                contentStyle={{ backgroundColor: '#1f2937', borderRadius: '12px', border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}
+                itemStyle={{ color: '#fff', fontWeight: 'bold' }}
+                labelStyle={{ color: '#FF8C00', fontWeight: '900', textTransform: 'uppercase', fontSize: '10px', marginBottom: '4px' }}
+                formatter={(value: any) => [`${Number(value).toLocaleString()} FCFA`, 'Revenu']}
+              />
+              <Area 
+                type="monotone" 
+                dataKey="amount" 
+                stroke="#FF8C00" 
+                strokeWidth={3}
+                fillOpacity={1} 
+                fill="url(#colorIncome)" 
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* GRAPHIQUE 2 : QUALITÉ / AVIS */}
+      <div className="glass p-6 border-none bg-background/40 shadow-xl rounded-[32px] border border-white/10 flex flex-col">
+        <div className="flex justify-between items-start mb-6">
+          <div>
+            <h3 className="text-lg font-black tracking-tight text-foreground flex items-center gap-2">
+              <Award size={20} className="text-blue-500" />
+              Qualité
+            </h3>
+            <p className="text-[10px] font-bold opacity-40 uppercase">Distribution des avis</p>
+          </div>
+        </div>
+
+        <div className="h-[250px] w-full flex items-center justify-center">
+          {reviewsData.every((d: any) => d.count === 0) ? (
+            <div className="text-center opacity-40">
+                <p className="text-xs font-bold">Pas encore d&apos;avis</p>
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={reviewsData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                <XAxis type="number" hide />
+                <YAxis 
+                  dataKey="stars" 
+                  type="category" 
+                  axisLine={false} 
+                  tickLine={false}
+                  tick={{ fill: 'currentColor', fontWeight: 800, fontSize: 12 }}
+                  width={30}
+                />
+                <Tooltip 
+                  cursor={{fill: 'rgba(255,255,255,0.05)'}}
+                  contentStyle={{ backgroundColor: '#1f2937', borderRadius: '12px', border: 'none' }}
+                  labelStyle={{ display: 'none' }}
+                  itemStyle={{ color: '#fff', fontWeight: 'bold' }}
+                />
+                <Bar dataKey="count" radius={[0, 10, 10, 0]} barSize={20}>
+                  {reviewsData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={index === 4 ? '#22c55e' : index === 3 ? '#3b82f6' : '#FF8C00'} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+      </div>
+
+    </div>
+  );
+};
+
+
+================================================
 FILE: ./src/app/driver/dashboard/components/Pagination.tsx
 ================================================
 "use client"
@@ -3791,6 +4207,7 @@ export const Pagination = ({ currentPage, totalPages, onPageChange }: any) => {
 ================================================
 FILE: ./src/app/driver/dashboard/components/LocationFilterModal.tsx
 ================================================
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useState } from 'react';
 import { X, Search, MapPin } from 'lucide-react';
@@ -3847,13 +4264,17 @@ FILE: ./src/app/driver/dashboard/page.tsx
 ================================================
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { rideService } from '@/lib/rideService';
 import { driverService } from '@/lib/driverService';
-import { Loader2, ArrowUp, Clock, Radar } from 'lucide-react';
-import { AnimatePresence } from 'framer-motion';
+import { 
+  Loader2, ArrowUp, Clock, Radar, MapPinOff, 
+  LayoutList, LayoutGrid, ArrowDownCircle, MapPin, ChevronRight
+} from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import api from '@/lib/api-client';
 
+// Composants existants
 import { OfferCard } from './components/OfferCard';
 import { LocationFilterModal } from './components/LocationFilterModal';
 import { Pagination } from './components/Pagination';
@@ -3861,10 +4282,50 @@ import { ActivityBanner } from './components/ActivityBanner';
 import { IdentityCard } from './components/IdentityCard';
 import { WalletCard } from './components/WalletCard';
 import { SecondaryNav } from './components/SecondaryNav';
-import { RadarControls } from './components/RadarControls';
+import { RadarControls } from './components/RadarControls'; // Sera surchargé localement si besoin ou props ajoutées
+import { DriverAnalytics } from './components/DriverAnalytics';
+import Link from 'next/link';
 
-const ITEMS_PER_PAGE = 15;
+// --- NOUVEAU COMPOSANT : CARTE COMPACTE ---
+const CompactOfferCard = ({ offer }: { offer: any }) => (
+  <motion.div 
+    layout
+    initial={{ opacity: 0, y: 10 }}
+    animate={{ opacity: 1, y: 0 }}
+    exit={{ opacity: 0, scale: 0.95 }}
+    className="glass p-4 rounded-2xl flex items-center justify-between border border-white/5 hover:bg-white/5 transition-colors group"
+  >
+    <div className="flex items-center gap-4 overflow-hidden">
+      <div className="flex flex-col gap-1 min-w-0">
+         <div className="flex items-center gap-2 text-foreground">
+            <MapPin size={14} className="text-orange-btn shrink-0" />
+            <span className="font-bold text-sm truncate">{offer.startPoint}</span>
+         </div>
+         <div className="w-[2px] h-3 bg-white/10 ml-[6px] rounded-full"></div>
+         <div className="flex items-center gap-2 text-foreground/60">
+            <MapPin size={14} className="shrink-0" />
+            <span className="font-medium text-xs truncate">{offer.endPoint}</span>
+         </div>
+      </div>
+    </div>
+
+    <div className="flex items-center gap-4 shrink-0 pl-4 border-l border-white/5">
+       <div className="text-right">
+          <p className="font-black text-lg text-orange-btn">{offer.price?.toLocaleString()} <span className="text-[10px]">FCFA</span></p>
+          <p className="text-[10px] opacity-50">{offer.distance ? `${offer.distance} km` : ''}</p>
+       </div>
+       <button className="w-10 h-10 rounded-full bg-foreground/10 flex items-center justify-center group-hover:bg-orange-btn group-hover:text-white transition-colors">
+          <Link href={`/driver/offers/${offer.id}`} >
+            <ChevronRight size={20} />
+          </Link>          
+       </button>
+    </div>
+  </motion.div>
+);
+
+const ITEMS_PER_PAGE = 9;
 type SortMode = 'recent' | 'price_desc' | 'price_asc';
+type ViewMode = 'grid' | 'list';
 
 export default function DriverDashboard() {
   const [fullProfile, setFullProfile] = useState<any>(null);
@@ -3872,36 +4333,47 @@ export default function DriverDashboard() {
   const [currentRide, setCurrentRide] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   
+  // États UI
   const [currentPage, setCurrentPage] = useState(0);
   const [sortBy, setSortBy] = useState<SortMode>('recent');
+  const [viewMode, setViewMode] = useState<ViewMode>('grid'); // Nouveau state
+  
+  // Filtres
   const [modalType, setModalType] = useState<'departure' | 'arrival' | null>(null);
   const [depFilter, setDepFilter] = useState<string | null>(null);
   const [arrFilter, setArrFilter] = useState<string | null>(null);
 
+  // Ref pour le scroll
+  const radarSectionRef = useRef<HTMLDivElement>(null);
+
+  // --- INITIALISATION ---
   useEffect(() => { loadData(); }, []);
 
+  // --- POLLING STABILISÉ ---
   useEffect(() => {
     let interval: any;
     if (fullProfile?.driver?.isOnline) {
-      interval = setInterval(() => { fetchOffers(); }, 5000);
+      fetchOffers(); // Premier appel
+      interval = setInterval(fetchOffers, 5000);
+    } else {
+      setOffers([]);
     }
     return () => clearInterval(interval);
   }, [fullProfile?.driver?.isOnline]);
 
+  // --- GÉOLOCALISATION ---
   useEffect(() => {
-    let geoInterval: any;
-    if (fullProfile?.driver?.isOnline) {
-      geoInterval = setInterval(() => {
-        if ("geolocation" in navigator) {
-          navigator.geolocation.getCurrentPosition(
-            (pos) => { rideService.updateLocation(pos.coords.latitude, pos.coords.longitude); },
-            (err) => console.warn("Erreur GPS:", err),
-            { enableHighAccuracy: true }
-          );
-        }
-      }, 1900);
-    }
-    return () => { if (geoInterval) clearInterval(geoInterval); };
+    if (!fullProfile?.driver?.isOnline) return;
+    const geoInterval = setInterval(() => {
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => rideService.updateLocation(pos.coords.latitude, pos.coords.longitude).catch(console.error),
+          (err) => console.warn("GPS Error", err),
+          { enableHighAccuracy: true }
+        );
+      }
+    }, 2000);
+    return () => clearInterval(geoInterval);
   }, [fullProfile?.driver?.isOnline]);
 
   const loadData = async () => {
@@ -3911,39 +4383,71 @@ export default function DriverDashboard() {
         rideService.getCurrentRide().catch(() => null)
       ]);
       setFullProfile(profileRes.data);
-      const rideData = Array.isArray(activeRide) ? activeRide[0] : activeRide;
-      setCurrentRide(rideData);
-      if (profileRes.data.driver?.isOnline) fetchOffers();
+      setCurrentRide(Array.isArray(activeRide) ? activeRide[0] : activeRide);
     } catch (e) { console.error(e); } finally { setLoading(false); }
   };
 
+  // --- FETCH OFFERS AVEC ANTI-SAUT ---
   const fetchOffers = async () => {
     try {
-      const data = await rideService.getAvailableOffers(0, 100); 
-      const unique = Array.from(new Map(data.map(item => [item.id, item])).values());
-      setOffers(unique);
+      const data = await rideService.getAvailableOffers(0, 100);
+      
+      // 1. Déduplication
+      const uniqueData = Array.from(new Map(data.map((item: any) => [item.id, item])).values());
+      
+      // 2. Pré-tri stable pour comparaison (par ID)
+      const sortedNewData = (uniqueData as any[]).sort((a, b) => a.id.localeCompare(b.id));
+
+      setOffers(prevOffers => {
+        // 3. Comparaison profonde (Deep Compare light sur les IDs et la longueur)
+        if (prevOffers.length === sortedNewData.length) {
+            const prevIds = [...prevOffers].sort((a,b) => a.id.localeCompare(b.id)).map(o => o.id).join(',');
+            const newIds = sortedNewData.map(o => o.id).join(',');
+            if (prevIds === newIds) return prevOffers; // Rien n'a changé, on garde la ref mémoire
+        }
+        return sortedNewData;
+      });
     } catch (e) { console.error(e); }
   };
 
   const toggleStatus = async () => {
-    const isOnline = fullProfile?.driver?.isOnline;
-    const newStatus = !isOnline;
+    const newStatus = !fullProfile?.driver?.isOnline;
     try {
       await driverService.toggleOnlineStatus(newStatus);
       setFullProfile({ ...fullProfile, driver: { ...fullProfile.driver, isOnline: newStatus } });
-      if (newStatus) fetchOffers(); else setOffers([]);
-    } catch (e) { alert("Erreur de statut"); }
+      if (newStatus) fetchOffers();
+    } catch (e) { alert("Erreur réseau"); }
   };
 
+  // --- SCROLL ACTION ---
+  const scrollToRadar = () => {
+    radarSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  // --- LOGIQUE DE TRI ET FILTRE (MEMOIZÉE) ---
   const uniqueDeps = useMemo(() => Array.from(new Set(offers.map(o => o.startPoint))), [offers]);
   const uniqueArrs = useMemo(() => Array.from(new Set(offers.map(o => o.endPoint))), [offers]);
 
   const filteredOffers = useMemo(() => {
+    // On travaille sur une COPIE pour ne pas muter l'état
     let list = [...offers];
+
+    // Filtres
     if (depFilter) list = list.filter(o => o.startPoint === depFilter);
     if (arrFilter) list = list.filter(o => o.endPoint === arrFilter);
-    if (sortBy === 'price_desc') list.sort((a, b) => b.price - a.price);
-    if (sortBy === 'price_asc') list.sort((a, b) => a.price - b.price);
+
+    // Tri Stable
+    list.sort((a, b) => {
+        if (sortBy === 'price_desc') return b.price - a.price;
+        if (sortBy === 'price_asc') return a.price - b.price;
+        
+        // Mode 'recent' : Date puis ID pour stabilité absolue
+        const dateA = new Date(a.createdAt || 0).getTime();
+        const dateB = new Date(b.createdAt || 0).getTime();
+        if (dateA !== dateB) return dateB - dateA; // Plus récent d'abord
+        return a.id.localeCompare(b.id); // Fallback stable
+    });
+
     return list;
   }, [offers, depFilter, arrFilter, sortBy]);
 
@@ -3953,30 +4457,35 @@ export default function DriverDashboard() {
   }, [filteredOffers, currentPage]);
 
   const totalPages = Math.ceil(filteredOffers.length / ITEMS_PER_PAGE);
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
-
-  const togglePriceSort = () => {
-    if (sortBy === 'price_desc') setSortBy('price_asc');
-    else if (sortBy === 'price_asc') setSortBy('recent');
-    else setSortBy('price_desc');
-    setCurrentPage(0);
-  };
 
   if (loading) return (
-    <div className="h-screen flex flex-col items-center justify-center bg-background gap-4">
+    <div className="h-screen flex flex-col items-center justify-center gap-4 bg-background">
       <Loader2 className="animate-spin text-orange-btn" size={40} />
-      <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40">Synchronisation...</p>
+      <p className="text-xs font-black uppercase tracking-widest opacity-50">Chargement...</p>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8 space-y-8 pb-24 font-sans text-foreground">
+    <div className="min-h-screen p-4 md:p-8 space-y-8 pb-32 font-sans text-foreground bg-background">
       
+      {/* --- BANNIÈRE COURSE ACTIVE --- */}
       <AnimatePresence>
-        {currentRide && <ActivityBanner currentRide={currentRide} />}
+        {currentRide && <div className="mb-6"><ActivityBanner currentRide={currentRide} /></div>}
       </AnimatePresence>
 
-      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* --- HEADER BOUTON RACCOURCI (NOUVEAU) --- */}
+      <div className="flex justify-end max-w-6xl mx-auto">
+         <button 
+            onClick={scrollToRadar}
+            className="flex items-center gap-2 bg-orange-btn/10 text-orange-btn px-4 py-2 rounded-full hover:bg-orange-btn hover:text-white transition-all text-[10px] font-black uppercase tracking-widest border border-orange-btn/20"
+         >
+            Voir les demandes ({filteredOffers.length})
+            <ArrowDownCircle size={16} />
+         </button>
+      </div>
+
+      {/* --- CARTES PRINCIPALES --- */}
+      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 items-stretch">
         <IdentityCard 
           user={fullProfile?.user} 
           driver={fullProfile?.driver} 
@@ -3986,51 +4495,107 @@ export default function DriverDashboard() {
         <WalletCard balance={fullProfile?.wallet?.balance} />
       </div>
 
-      <SecondaryNav vehicle={fullProfile?.vehicle} />
+      {/* --- GRAPHIQUES --- */}
+      <DriverAnalytics />
 
-      <div className="max-w-6xl mx-auto space-y-8">
-        <RadarControls 
-          isOnline={fullProfile?.driver?.isOnline}
-          filteredCount={filteredOffers.length}
-          sortBy={sortBy}
-          togglePriceSort={togglePriceSort}
-          setModalType={setModalType}
-          depFilter={depFilter}
-          arrFilter={arrFilter}
-          resetFilters={() => {setDepFilter(null); setArrFilter(null); setCurrentPage(0);}}
-        />
+      {/* --- NAVIGATION SECONDAIRE --- */}
+      <SecondaryNav vehicle={fullProfile?.vehicle} driver={fullProfile?.driver} />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* --- SECTION RADAR (REF POUR SCROLL) --- */}
+      <div ref={radarSectionRef} className="max-w-6xl mx-auto space-y-6 pt-8 border-t border-white/5 scroll-mt-24">
+        
+        {/* CONTROLES AVEC SELECTEUR DE VUE (SURCHARGE/EXTENSION) */}
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+             {/* On réutilise RadarControls pour la gauche */}
+             <div className="flex-1">
+                <RadarControls 
+                  isOnline={fullProfile?.driver?.isOnline}
+                  filteredCount={filteredOffers.length}
+                  sortBy={sortBy}
+                  togglePriceSort={() => {
+                      if (sortBy === 'price_desc') setSortBy('price_asc');
+                      else if (sortBy === 'price_asc') setSortBy('recent');
+                      else setSortBy('price_desc');
+                      setCurrentPage(0);
+                  }}
+                  setModalType={setModalType}
+                  depFilter={depFilter}
+                  arrFilter={arrFilter}
+                  resetFilters={() => { setDepFilter(null); setArrFilter(null); setCurrentPage(0); }}
+                  modalType={modalType}
+                />
+             </div>
+
+             {/* NOUVEAU : Toggle Grid/List */}
+             {fullProfile?.driver?.isOnline && (
+                 <div className="flex bg-foreground/5 p-1 rounded-xl self-start xl:self-center">
+                    <button 
+                        onClick={() => setViewMode('grid')}
+                        className={`p-2 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-orange-btn text-white shadow-lg' : 'text-foreground/50 hover:text-foreground'}`}
+                        title="Vue Grille"
+                    >
+                        <LayoutGrid size={18} />
+                    </button>
+                    <button 
+                        onClick={() => setViewMode('list')}
+                        className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-orange-btn text-white shadow-lg' : 'text-foreground/50 hover:text-foreground'}`}
+                        title="Vue Liste"
+                    >
+                        <LayoutList size={18} />
+                    </button>
+                 </div>
+             )}
+        </div>
+
+        {/* --- CONTENU DES OFFRES --- */}
+        <div className={`min-h-[300px] ${viewMode === 'list' ? 'flex flex-col gap-3' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'}`}>
+          
           {!fullProfile?.driver?.isOnline ? (
-             <div className="col-span-full py-32 text-center opacity-20 flex flex-col items-center gap-4">
-                <Radar size={100} strokeWidth={1} />
-                <p className="font-black uppercase tracking-[0.4em] text-xl">Radar Désactivé</p>
+             <div className="col-span-full py-20 flex flex-col items-center justify-center opacity-30 gap-4">
+                <MapPinOff size={50} />
+                <p className="font-black uppercase tracking-widest text-sm">Radar désactivé</p>
              </div>
           ) : paginatedOffers.length === 0 ? (
-             <div className="col-span-full py-32 text-center opacity-30 italic">
-                <Clock size={32} className="mx-auto mb-4"/> Aucune demande disponible.
+             <div className="col-span-full py-20 flex flex-col items-center justify-center opacity-40 gap-4">
+                <Radar size={50} className="animate-spin-slow text-orange-btn" />
+                <p className="font-black uppercase tracking-widest text-sm">Recherche en cours...</p>
              </div>
           ) : (
             <>
-              {paginatedOffers.map(o => <OfferCard key={o.id} offer={o} />)}
-              <div className="col-span-full">
-                <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+              <AnimatePresence mode='popLayout'>
+                {paginatedOffers.map((offer) => (
+                    viewMode === 'grid' ? (
+                        <OfferCard key={offer.id} offer={offer} />
+                    ) : (
+                        <CompactOfferCard key={offer.id} offer={offer} />
+                    )
+                ))}
+              </AnimatePresence>
+              
+              {/* Pagination (centrée en bas) */}
+              <div className="col-span-full pt-4">
+                <Pagination 
+                    currentPage={currentPage} 
+                    totalPages={totalPages} 
+                    onPageChange={setCurrentPage} 
+                />
               </div>
             </>
           )}
         </div>
       </div>
 
-      <button onClick={scrollToTop} className="fixed bottom-8 right-8 w-14 h-14 bg-foreground text-background rounded-2xl shadow-2xl flex items-center justify-center hover:bg-orange-btn hover:text-white transition-all z-50">
-         <ArrowUp size={28} />
+      <button onClick={() => window.scrollTo({top:0, behavior:'smooth'})} className="fixed bottom-8 right-8 w-12 h-12 glass rounded-2xl flex items-center justify-center hover:bg-orange-btn hover:text-white transition-all shadow-xl z-50">
+         <ArrowUp size={24} />
       </button>
 
-      <LocationFilterModal isOpen={modalType === 'departure'} onClose={() => setModalType(null)} locations={uniqueDeps} onSelect={(loc: string) => { setDepFilter(loc); setCurrentPage(0); }} title="Filtrer par départ" />
-      <LocationFilterModal isOpen={modalType === 'arrival'} onClose={() => setModalType(null)} locations={uniqueArrs} onSelect={(loc: string) => { setArrFilter(loc); setCurrentPage(0); }} title="Filtrer par destination" />
+      {/* MODALES */}
+      <LocationFilterModal isOpen={modalType === 'departure'} onClose={() => setModalType(null)} locations={uniqueDeps} onSelect={(loc: string) => { setDepFilter(loc); setCurrentPage(0); }} title="Départ" />
+      <LocationFilterModal isOpen={modalType === 'arrival'} onClose={() => setModalType(null)} locations={uniqueArrs} onSelect={(loc: string) => { setArrFilter(loc); setCurrentPage(0); }} title="Destination" />
 
-      <style jsx>{`
-        .btn-filter { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1.25rem; border-radius: 1.25rem; font-size: 10px; font-weight: 900; text-transform: uppercase; background: rgba(128, 128, 128, 0.1); opacity: 0.7; transition: all 0.2s; border: 1px solid transparent; color: var(--foreground); }
-        .btn-filter.active { background: #FF8C00; color: white; opacity: 1; box-shadow: 0 8px 20px rgba(255,140,0,0.25); }
+      <style jsx global>{`
+        .animate-spin-slow { animation: spin 4s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
       `}</style>
     </div>
   );
@@ -4112,7 +4677,7 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
           makes: mks.data, models: mds.data, transmissions: trans.data,
           manufacturers: man.data, sizes: siz.data, types: typ.data, fuels: fls.data
         });
-      } catch (e) { 
+      } catch { 
         setOptions(FALLBACK_OPTIONS);
       } finally { setFetching(false); }
     };
@@ -4163,7 +4728,9 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
       fd.append('data', new Blob([JSON.stringify(payload)], { type: 'application/json' }));
       fd.append('registrationPhoto', registrationFile);
       fd.append('serialPhoto', serialFile);
-      
+
+      console.log('fd:', fd);
+
       // 1. Appel principal
       const res = await api.post('/api/v1/users/driver', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -4197,7 +4764,7 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
 
   return (
      <div className="space-y-6">
-      {errorStatus && (
+      {/* {errorStatus && (
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-red-500/10 border border-red-500/20 p-6 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <AlertTriangle className="text-red-500" />
@@ -4210,7 +4777,7 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
             Bypasser pour Test →
           </button>
         </motion.div>
-      )}
+      )} */}
 
       <form onSubmit={onSubmit} className="glass p-8 md:p-12 border-none shadow-2xl bg-background space-y-12">
         <div>
@@ -4224,9 +4791,18 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
               <ClipboardList size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Identité</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <input required name="licenseNumber" className="input-v" placeholder="N° Permis" onChange={handleInputChange} />
-              <input required name="registrationNumber" className="input-v" placeholder="Immatriculation" onChange={handleInputChange} />
-              <input required name="vehicleSerialNumber" className="input-v" placeholder="N° Série (VIN)" onChange={handleInputChange} />
+              <div className="space-y-1">
+                <label className="label-v">Numéro de Permis</label>
+                <input required name="licenseNumber" className="input-v" placeholder="N° Permis" onChange={handleInputChange} />
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Immatriculation</label>
+                <input required name="registrationNumber" className="input-v" placeholder="Ex: LT-000-AA" onChange={handleInputChange} />
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Numéro de Série (VIN)</label>
+                <input required name="vehicleSerialNumber" className="input-v" placeholder="N° Série (VIN)" onChange={handleInputChange} />
+              </div>
             </div>
         </section>
 
@@ -4236,34 +4812,55 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
               <Cog size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Spécifications</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <select required name="makeName" className="input-v" onChange={handleInputChange}>
-                  <option value="">Marque</option>
-                  {options.makes.map((o: any) => <option key={o.vehicleMakeId || o.id} value={o.makeName}>{o.makeName}</option>)}
-              </select>
-              <select required name="modelName" className="input-v" onChange={handleInputChange}>
-                  <option value="">Modèle</option>
-                  {options.models.map((o: any) => <option key={o.vehicleModelId || o.id} value={o.modelName}>{o.modelName}</option>)}
-              </select>
-              <select required name="manufacturerName" className="input-v" onChange={handleInputChange}>
-                  <option value="">Constructeur</option>
-                  {options.manufacturers.map((o: any) => <option key={o.manufacturerId || o.id} value={o.manufacturerName}>{o.manufacturerName}</option>)}
-              </select>
-              <select required name="transmissionType" className="input-v" onChange={handleInputChange}>
-                  <option value="">Transmission</option>
-                  {options.transmissions.map((o: any) => <option key={o.transmissionTypeId || o.id} value={o.typeName}>{o.typeName}</option>)}
-              </select>
-              <select required name="fuelTypeName" className="input-v" onChange={handleInputChange}>
-                  <option value="">Carburant</option>
-                  {options.fuels.map((o: any) => <option key={o.fuelTypeId || o.id} value={o.fuelTypeName}>{o.fuelTypeName}</option>)}
-              </select>
-              <select required name="typeName" className="input-v" onChange={handleInputChange}>
-                  <option value="">Usage</option>
-                  {options.types.map((o: any) => <option key={o.vehicleTypeId || o.id} value={o.typeName}>{o.typeName}</option>)}
-              </select>
-              <select required name="sizeName" className="input-v" onChange={handleInputChange}>
-                  <option value="">Gabarit</option>
-                  {options.sizes.map((o: any) => <option key={o.vehicleSizeId || o.id} value={o.sizeName}>{o.sizeName}</option>)}
-              </select>
+              <div className="space-y-1">
+                <label className="label-v">Marque</label>
+                <select required name="makeName" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.makes.map((o: any) => <option key={o.vehicleMakeId || o.id} value={o.makeName}>{o.makeName}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Modèle</label>
+                <select required name="modelName" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.models.map((o: any) => <option key={o.vehicleModelId || o.id} value={o.modelName}>{o.modelName}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Constructeur</label>
+                <select required name="manufacturerName" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.manufacturers.map((o: any) => <option key={o.manufacturerId || o.id} value={o.manufacturerName}>{o.manufacturerName}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Transmission</label>
+                <select required name="transmissionType" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.transmissions.map((o: any) => <option key={o.transmissionTypeId || o.id} value={o.typeName}>{o.typeName}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Carburant</label>
+                <select required name="fuelTypeName" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.fuels.map((o: any) => <option key={o.fuelTypeId || o.id} value={o.fuelTypeName}>{o.fuelTypeName}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Usage véhicule</label>
+                <select required name="typeName" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.types.map((o: any) => <option key={o.vehicleTypeId || o.id} value={o.typeName}>{o.typeName}</option>)}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Gabarit</label>
+                <select required name="sizeName" className="input-v" onChange={handleInputChange}>
+                    <option value="">Sélectionner</option>
+                    {options.sizes.map((o: any) => <option key={o.vehicleSizeId || o.id} value={o.sizeName}>{o.sizeName}</option>)}
+                </select>
+              </div>
             </div>
         </section>
 
@@ -4273,10 +4870,22 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
               <Gauge size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Données Techniques</h2>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <input type="number" name="tankCapacity" placeholder="Réservoir (L)" className="input-v" onChange={handleInputChange} />
-              <input type="number" name="mileageSinceCommissioning" placeholder="KM Actuel" className="input-v" onChange={handleInputChange} />
-              <input type="number" name="totalSeatNumber" placeholder="Places" className="input-v" onChange={handleInputChange} />
-              <input type="number" step="0.01" name="averageFuelConsumptionPerKm" placeholder="Conso (L/km)" className="input-v" onChange={handleInputChange} />
+              <div className="space-y-1">
+                <label className="label-v">Capacité Réservoir (L)</label>
+                <input type="number" name="tankCapacity" placeholder="Ex: 50" className="input-v" onChange={handleInputChange} />
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Kilométrage Actuel</label>
+                <input type="number" name="mileageSinceCommissioning" placeholder="Ex: 12000" className="input-v" onChange={handleInputChange} />
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Nombre de Places</label>
+                <input type="number" name="totalSeatNumber" placeholder="Ex: 4" className="input-v" onChange={handleInputChange} />
+              </div>
+              <div className="space-y-1">
+                <label className="label-v">Consommation (L/km)</label>
+                <input type="number" step="0.01" name="averageFuelConsumptionPerKm" placeholder="Ex: 0.08" className="input-v" onChange={handleInputChange} />
+              </div>
             </div>
         </section>
 
@@ -4297,7 +4906,7 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
         {/* SECTION 5: GALERIE PHOTOS */}
         <section className="space-y-6">
             <div className="flex items-center gap-2 text-orange-btn border-b border-orange-btn/10 pb-2">
-              <ImageIcon size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Galerie d'illustrations (Optionnel)</h2>
+              <ImageIcon size={18}/><h2 className="font-black uppercase text-xs tracking-widest">Galerie d&apos;illustrations (Optionnel)</h2>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {galleryFiles.map((file, index) => (
@@ -4323,6 +4932,7 @@ export default function VehicleStep({ onComplete }: { onComplete: () => void }) 
         <style jsx>{`
             .input-v { width: 100%; background: rgba(128, 128, 128, 0.1); color: var(--foreground); border: 1px solid var(--glass-border); padding: 1rem; border-radius: 1rem; outline: none; font-weight: 700; appearance: auto; transition: all 0.2s; }
             .input-v:focus { border-color: #FF8C00; background: transparent; }
+            .label-v { font-size: 10px; font-weight: 900; text-transform: uppercase; opacity: 0.4; margin-left: 0.5rem; display: block; margin-bottom: 0.25rem; }
         `}</style>
       </form>
     </div>
@@ -4444,7 +5054,7 @@ function OnboardingContent() {
   };
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-10 flex flex-col items-center justify-center">
+    <div className="min-h-screen p-4 md:p-10 flex flex-col items-center justify-center">
       <div className="max-w-4xl w-full">
         
         {/* PROGRESS */}
@@ -4570,7 +5180,7 @@ export default function MyVehiclePage() {
   };
 
   if (loading) return (
-    <div className="h-screen flex flex-col items-center justify-center bg-background gap-4">
+    <div className="h-screen flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-orange-btn" size={40} />
       <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40">Accès au garage...</p>
     </div>
@@ -4768,7 +5378,7 @@ export default function DriverHeatmapPage() {
   }, []);
 
   return (
-    <main className="h-screen flex flex-col bg-background text-foreground font-sans overflow-hidden">
+    <main className="h-screen flex flex-col text-foreground font-sans overflow-hidden">
       {/* HEADER */}
       <div className="p-6 border-b border-foreground/5 bg-background/80 backdrop-blur-md z-20 flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -4819,34 +5429,75 @@ FILE: ./src/app/driver/offers/[id]/page.tsx
 ================================================
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
-import React, { useState, useEffect, use } from 'react';
+import React, { useState, useEffect, use, useMemo, useRef } from 'react';
 import { rideService } from '@/lib/rideService';
 import { api } from '@/lib/api-client';
 import { 
-  ArrowLeft, MapPin, Navigation, User, Star, 
-  Loader2, CheckCircle, Phone, AlertCircle, 
-  ChevronRight, Clock, Check
+  ArrowLeft, Loader2, CheckCircle, Phone, 
+  AlertCircle, ChevronRight, Clock, Check, MapPin
 } from 'lucide-react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 
+// 1. IMPORT DYNAMIQUE DE LA CARTE
 const MapView = dynamic(() => import('@/components/home/MapView'), { 
   ssr: false,
-  loading: () => <div className="h-full w-full bg-foreground/5 animate-pulse flex items-center justify-center font-black uppercase text-[10px] opacity-20">Initialisation Navigoo...</div>
+  loading: () => (
+    <div className="h-full w-full bg-gray-100 flex flex-col items-center justify-center gap-2 opacity-50">
+      <Loader2 className="animate-spin text-orange-btn" />
+      <span className="text-[10px] font-black uppercase tracking-widest">Chargement Carte...</span>
+    </div>
+  )
 });
 
+// 2. COMPOSANT INTERMÉDIAIRE MÉMORISÉ
+const MemoizedMap = React.memo(({ pickup, destination }: { pickup: any, destination: any }) => {
+  return (
+    <div className="w-full h-full">
+      <MapView 
+        pickup={pickup} 
+        destination={destination} 
+      />
+    </div>
+  );
+}, (prevProps, nextProps) => {
+  return (
+    prevProps.pickup.lat === nextProps.pickup.lat &&
+    prevProps.pickup.lon === nextProps.pickup.lon &&
+    prevProps.destination.lat === nextProps.destination.lat &&
+    prevProps.destination.lon === nextProps.destination.lon
+  );
+});
+
+MemoizedMap.displayName = 'MemoizedMap';
+
+
 export default function OfferDetailsPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params); // 'id' ici est l'ID de l'OFFRE
+  const { id } = use(params);
   const router = useRouter();
   
+  // REF pour forcer le scroll en haut du panneau latéral
+  const sidebarRef = useRef<HTMLDivElement>(null);
+
   const [offer, setOffer] = useState<any>(null);
   const [me, setMe] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // --- FORCE SCROLL TO TOP ON MOUNT ---
+  useEffect(() => {
+    // Force la fenêtre principale en haut
+    window.scrollTo(0, 0);
+    // Force le conteneur latéral (si existant) en haut
+    if (sidebarRef.current) {
+      sidebarRef.current.scrollTop = 0;
+    }
+  }, [loading]); // Se déclenche une fois que le chargement est fini
+
+  // --- CHARGEMENT & POLLING ---
   useEffect(() => {
     const init = async () => {
       try {
@@ -4856,26 +5507,27 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
         const data = await rideService.getOfferById(id);
         setOffer(data);
 
-        // Si la course existe déjà pour cette offre, on récupère l'ID de la course pour rediriger
         if (data.state === 'VALIDATED') {
           const ride = await rideService.getRideByOffer(id);
           router.push(`/driver/ride/${ride.id}`);
         }
       } catch (e) {
-        console.error("Erreur chargement offre", e);
+        console.error("Erreur init offre", e);
       } finally {
         setLoading(false);
       }
     };
+
     init();
 
-    const interval = setInterval(async () => {
+    const interval: NodeJS.Timeout = setInterval(async () => {
       try {
         const updated = await rideService.getOfferById(id);
-        setOffer(updated);
         if (updated.state === 'VALIDATED') {
           const ride = await rideService.getRideByOffer(id);
           router.push(`/driver/ride/${ride.id}`);
+        } else {
+          setOffer(updated);
         }
       } catch (e) {}
     }, 4000);
@@ -4883,6 +5535,7 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
     return () => clearInterval(interval);
   }, [id, router]);
 
+  // --- ACTIONS ---
   const handleApply = async () => {
     setActionLoading(true);
     try {
@@ -4890,7 +5543,7 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
       const updated = await rideService.getOfferById(id);
       setOffer(updated);
     } catch (e: any) {
-      alert(e.response?.data?.message || "Erreur lors de la postulation.");
+      alert(e.response?.data?.message || "Erreur postulation");
     } finally {
       setActionLoading(false);
     }
@@ -4900,13 +5553,10 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
     setActionLoading(true);
     try {
       const profile = await api.get('/api/v1/users/me');
-      // driverAccepts renvoie un objet RideResponse
       const rideRes = await rideService.driverAccepts(id, profile.data.id);
-      
-      // CRUCIAL : On redirige vers l'ID de la COURSE (rideRes.id), pas l'offre !
       router.push(`/driver/ride/${rideRes.id}`);
     } catch (e: any) {
-      alert("Erreur lors de la validation finale.");
+      alert("Erreur validation");
     } finally {
       setActionLoading(false);
     }
@@ -4920,19 +5570,34 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
     }
   };
 
+  const mapProps = useMemo(() => {
+    if (!offer) return null;
+    return {
+      pickup: { 
+        lat: Number(offer.startLat) || 4.0508, 
+        lon: Number(offer.startLon) || 9.7085, 
+        name: offer.startPoint 
+      },
+      destination: { 
+        lat: Number(offer.endLat) || 4.0612, 
+        lon: Number(offer.endLon) || 9.7150, 
+        name: offer.endPoint 
+      }
+    };
+  }, [offer?.startLat, offer?.startLon, offer?.endLat, offer?.endLon, offer?.startPoint, offer?.endPoint]);
+
   if (loading) return (
-    <div className="h-screen flex flex-col items-center justify-center bg-background gap-4">
+    <div className="h-screen w-full bg-background flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-orange-btn" size={40} />
-      <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40">Analyse du trajet...</p>
+      <p className="text-[10px] font-black uppercase tracking-widest opacity-40">Chargement...</p>
     </div>
   );
 
   if (!offer) return (
-    <div className="h-screen flex flex-col items-center justify-center p-10 text-center">
+    <div className="h-screen w-full flex flex-col items-center justify-center p-10 text-center bg-background">
        <AlertCircle size={48} className="text-red-500 mb-4" />
-       <h1 className="text-2xl font-black">Offre introuvable</h1>
-       <p className="opacity-50 mb-8">Cette offre n&apos;existe plus ou a été annulée.</p>
-       <Link href="/driver/dashboard" className="bg-foreground text-background px-8 py-4 rounded-2xl font-black uppercase text-xs">Retour au radar</Link>
+       <h1 className="text-2xl font-black mb-2">Offre indisponible</h1>
+       <Link href="/driver/dashboard" className="text-orange-btn font-bold underline">Retour au dashboard</Link>
     </div>
   );
 
@@ -4940,118 +5605,128 @@ export default function OfferDetailsPage({ params }: { params: Promise<{ id: str
   const isSelected = offer.state === 'DRIVER_SELECTED' && offer.selectedDriverId === me?.id;
 
   return (
-    <div className="h-screen flex flex-col lg:flex-row bg-background text-foreground overflow-hidden">
+    <div className="h-screen w-full flex flex-col lg:flex-row bg-background text-foreground overflow-hidden">
       
-      <div className="w-full lg:w-[450px] bg-background z-20 flex flex-col shadow-2xl border-r border-foreground/5">
-        <div className="p-6 lg:p-10 overflow-y-auto no-scrollbar flex-1 space-y-10">
-          
-          <Link href="/driver/dashboard" className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest opacity-40 hover:opacity-100 transition-opacity">
-            <ArrowLeft size={16} /> Retour au radar
-          </Link>
-
-          <header>
-             <div className="flex justify-between items-start">
-                <span className="bg-orange-btn/10 text-orange-btn px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest">Opportunité</span>
-                <div className="flex items-center gap-2 bg-foreground/5 px-3 py-1 rounded-xl">
-                  <Clock size={14} className="text-orange-btn" />
-                  <span className="text-[10px] font-black">{offer.departureTime}</span>
+      {/* GAUCHE : DÉTAILS */}
+      <div className="w-full lg:w-[480px] h-1/2 lg:h-full flex flex-col border-r border-foreground/5 bg-background shadow-2xl relative z-20">
+        {/* On attache la REF ici sur le div qui a le scroll */}
+        <div 
+          ref={sidebarRef}
+          className="flex-1 overflow-y-auto p-6 lg:p-8 space-y-8 no-scrollbar"
+        >
+          <div>
+             <div className="flex justify-between items-start mb-4">
+                <span className="bg-orange-btn/10 text-orange-btn px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border border-orange-btn/20">
+                  Offre {offer.state}
+                </span>
+                <div className="flex items-center gap-1.5 opacity-50">
+                  <Clock size={14} />
+                  <span className="text-[10px] font-bold">
+                    {(() => {
+                      const t = offer.departureTime;
+                      if (!t) return '--:--';
+                      
+                      return t.includes('T') ? t.split('T')[1].slice(0,5) : t;
+                    })()}
+                  </span>
                 </div>
              </div>
-             <h1 className="text-6xl font-black italic tracking-tighter mt-6">{offer.price} <span className="text-xl not-italic opacity-30 font-bold ml-1">F</span></h1>
-          </header>
+             <h1 className="text-5xl font-black italic tracking-tighter">
+                {offer.price?.toLocaleString()} <span className="text-lg opacity-30 not-italic ml-1">FCFA</span>
+             </h1>
+          </div>
 
-          <div className="space-y-8">
-             <div className="flex gap-5">
-                <div className="flex flex-col items-center py-1">
-                   <div className="w-3 h-3 rounded-full border-2 border-orange-btn bg-background" />
-                   <div className="w-[2px] flex-1 bg-gradient-to-b from-orange-btn to-foreground/20 my-1 border-dashed" />
-                   <div className="w-3 h-3 rounded-full bg-foreground" />
+          <div className="p-5 bg-foreground/5 rounded-[24px] border border-foreground/5 space-y-6">
+             <div className="flex gap-4">
+                <div className="flex flex-col items-center pt-1">
+                   <div className="w-3 h-3 rounded-full border-[3px] border-orange-btn bg-background"></div>
+                   <div className="w-[2px] flex-1 bg-gradient-to-b from-orange-btn/50 to-foreground/10 my-1"></div>
+                   <MapPin size={14} className="text-foreground" />
                 </div>
-                <div className="space-y-8 flex-1">
+                <div className="space-y-6 flex-1 pt-0.5">
                    <div>
-                      <p className="text-[9px] font-black uppercase opacity-30 tracking-[0.2em] mb-1">Point de départ</p>
-                      <p className="font-bold text-sm leading-tight">{offer.startPoint}</p>
+                      <p className="text-[9px] font-black uppercase opacity-40 tracking-wider mb-1">Départ</p>
+                      <p className="font-bold text-sm leading-snug">{offer.startPoint}</p>
                    </div>
                    <div>
-                      <p className="text-[9px] font-black uppercase opacity-30 tracking-[0.2em] mb-1">Arrivée prévue</p>
-                      <p className="font-bold text-sm leading-tight">{offer.endPoint}</p>
+                      <p className="text-[9px] font-black uppercase opacity-40 tracking-wider mb-1">Destination</p>
+                      <p className="font-bold text-sm leading-snug">{offer.endPoint}</p>
                    </div>
                 </div>
              </div>
           </div>
 
-          <div className="pt-4">
+          {/* ACTIONS ZONE */}
+          <div className="pt-2">
             <AnimatePresence mode="wait">
               {isSelected ? (
-                <motion.div key="selected" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="space-y-4">
-                  <div className="bg-orange-btn p-6 rounded-[32px] text-white shadow-xl shadow-orange-btn/30 text-center animate-pulse">
-                     <CheckCircle size={32} className="mx-auto mb-3" />
-                     <p className="font-black uppercase text-xs tracking-widest">Le client vous a choisi !</p>
+                <motion.div key="selected" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="space-y-4">
+                  <div className="bg-green-500/10 border border-green-500/20 p-4 rounded-2xl flex items-center gap-3 text-green-600">
+                     <CheckCircle size={24} />
+                     <div>
+                        <p className="font-black uppercase text-[10px] tracking-widest">Validé !</p>
+                        <p className="text-xs font-bold">Le client vous a sélectionné.</p>
+                     </div>
                   </div>
                   <button 
                     onClick={handleFinalAccept}
                     disabled={actionLoading}
-                    className="w-full py-6 bg-foreground text-background rounded-[24px] font-black uppercase tracking-[0.2em] shadow-2xl hover:bg-orange-btn hover:text-white transition-all flex items-center justify-center gap-3"
+                    className="w-full py-5 bg-foreground text-background rounded-2xl font-black uppercase tracking-[0.2em] shadow-xl hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
                   >
-                    {actionLoading ? <Loader2 className="animate-spin" /> : "Confirmer la course"}
+                    {actionLoading ? <Loader2 className="animate-spin" /> : "Démarrer la course"}
                   </button>
                 </motion.div>
               ) : hasApplied ? (
-                <motion.div key="waiting" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-8 border-2 border-dashed border-foreground/10 rounded-[32px] text-center">
-                   <Loader2 className="animate-spin mx-auto text-orange-btn mb-4" />
-                   <p className="font-black uppercase text-[10px] tracking-widest opacity-40">En attente de sélection...</p>
+                <motion.div key="waiting" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-6 border-2 border-dashed border-orange-btn/20 bg-orange-btn/5 rounded-2xl text-center">
+                   <Loader2 className="animate-spin mx-auto text-orange-btn mb-3" />
+                   <p className="font-black uppercase text-[10px] tracking-widest opacity-60">Offre envoyée</p>
+                   <p className="text-xs font-bold mt-1">En attente de la réponse du client...</p>
                 </motion.div>
               ) : (
                 <motion.button 
                   key="apply"
                   whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={handleApply}
                   disabled={actionLoading}
-                  className="w-full py-6 bg-orange-btn text-white rounded-[24px] font-black uppercase tracking-[0.2em] shadow-xl shadow-orange-btn/20 flex items-center justify-center gap-3"
+                  className="w-full py-5 bg-orange-btn text-white rounded-2xl font-black uppercase tracking-[0.2em] shadow-xl shadow-orange-btn/20 flex items-center justify-center gap-2 hover:bg-orange-600 transition-colors"
                 >
-                  {actionLoading ? <Loader2 className="animate-spin" /> : <>Je suis intéressé <ChevronRight size={20} /></>}
+                  {actionLoading ? <Loader2 className="animate-spin" /> : <>Accepter <ChevronRight size={18} /></>}
                 </motion.button>
               )}
             </AnimatePresence>
           </div>
         </div>
 
+        {/* INFO CLIENT (Si sélectionné) */}
         {isSelected && (
-           <div className="p-6 border-t border-foreground/5 bg-foreground/5">
+           <div className="p-6 bg-foreground/5 border-t border-foreground/5 mt-auto">
               <div className="flex items-center justify-between">
                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-orange-btn text-white rounded-full flex items-center justify-center font-black italic">
-                      {offer.passengerName?.[0] || 'P'}
+                    <div className="w-10 h-10 rounded-full bg-orange-btn text-white flex items-center justify-center font-black italic">
+                        {offer.passengerName?.[0] || 'C'}
                     </div>
                     <div>
-                       <p className="text-[10px] font-black uppercase opacity-40">Contact Passager</p>
-                       <p className="text-sm font-bold">{offer.passengerPhone}</p>
+                        <p className="text-[9px] font-black uppercase opacity-40">Client</p>
+                        <p className="text-sm font-bold">{offer.passengerName || 'Client'}</p>
                     </div>
                  </div>
-                 <button 
-                    onClick={handleCopyPhone}
-                    className={`w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-all ${copied ? 'bg-green-500 scale-110' : 'bg-green-600 hover:rotate-12'} text-white`}
-                 >
-                    {copied ? <Check size={20} /> : <Phone size={20} />}
+                 <button onClick={handleCopyPhone} className="w-10 h-10 bg-white shadow-md rounded-full flex items-center justify-center text-foreground hover:bg-green-500 hover:text-white transition-colors">
+                    {copied ? <Check size={18} /> : <Phone size={18} />}
                  </button>
               </div>
            </div>
         )}
       </div>
 
-      <div className="flex-1 relative h-[300px] lg:h-full z-0">
-        <MapView 
-          pickup={{ 
-            lat: offer.startLat || 4.0508, 
-            lon: offer.startLon || 9.7085, 
-            name: offer.startPoint 
-          }} 
-          destination={{ 
-            lat: offer.endLat || 4.0612, 
-            lon: offer.endLon || 9.7150, 
-            name: offer.endPoint 
-          }} 
-        />
+      {/* DROITE : CARTE MÉMORISÉE */}
+      <div className="w-full lg:flex-1 h-1/2 lg:h-full relative bg-gray-100">
+        {mapProps && (
+          <MemoizedMap 
+             pickup={mapProps.pickup} 
+             destination={mapProps.destination} 
+          />
+        )}
       </div>
     </div>
   );
@@ -5179,14 +5854,14 @@ export default function DriverRidePage({ params }: { params: Promise<{ id: strin
   };
 
   if (loading) return (
-    <div className="h-screen flex flex-col items-center justify-center bg-background gap-4">
+    <div className="h-screen flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-orange-btn" size={40} />
       <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40">Chargement de la course...</p>
     </div>
   );
 
   return (
-    <div className="h-screen flex flex-col lg:flex-row bg-background text-foreground overflow-hidden font-sans">
+    <div className="h-screen flex flex-col lg:flex-row text-foreground overflow-hidden font-sans">
       
       {/* PANEL INFOS GAUCHE */}
       <div className="w-full lg:w-[450px] bg-background shadow-2xl z-20 p-6 lg:p-10 flex flex-col border-r border-foreground/5 overflow-y-auto no-scrollbar">
@@ -5404,7 +6079,7 @@ export default function ProfilePage() {
   };
 
   if (loading) return (
-    <div className="h-screen flex flex-col items-center justify-center bg-background gap-4">
+    <div className="h-screen flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-orange-btn" size={40} />
       <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-40">Accès sécurisé au profil...</p>
     </div>
@@ -5710,7 +6385,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen font-sans bg-background text-foreground overflow-x-hidden selection:bg-orange-btn selection:text-white">
+    <div className="min-h-screen font-sans text-foreground overflow-x-hidden selection:bg-orange-btn selection:text-white">
       {/* Menu Mobile */}
       {isMenuOpen && <MobileMenu t={fr} user={user} handleLogout={handleLogout} />}
 
@@ -6680,7 +7355,7 @@ export default function ActiveRidePage({ params }: { params: Promise<{ id: strin
   if (!ride) return <div className="h-screen flex items-center justify-center"><Loader2 className="animate-spin text-orange-btn" /></div>;
 
   return (
-    <div className="h-screen flex flex-col lg:flex-row bg-background overflow-hidden">
+    <div className="h-screen flex flex-col lg:flex-row overflow-hidden">
       
       <div className="w-full lg:w-[450px] bg-background shadow-2xl z-20 p-6 lg:p-10 flex flex-col">
         <div className="flex-1 space-y-8">
@@ -6935,7 +7610,7 @@ export default function RidePage() {
   if (step === 'loading') return <div className="h-screen flex items-center justify-center"><Loader2 className="animate-spin text-orange-btn" size={40} /></div>;
 
   return (
-    <div className="h-screen flex flex-col lg:flex-row bg-background overflow-hidden">
+    <div className="h-screen flex flex-col lg:flex-row overflow-hidden">
       <div className="w-full lg:w-[450px] bg-background shadow-2xl z-20 flex flex-col border-r border-foreground/5 overflow-y-auto no-scrollbar">
         
         {step === 'search' && (
@@ -7500,6 +8175,7 @@ FILE: ./package.json
     "@ducanh2912/next-pwa": "^10.2.9",
     "axios": "^1.13.2",
     "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
     "framer-motion": "^12.23.26",
     "lucide-react": "^0.562.0",
     "navigoo": "^1.0.2",
@@ -7507,6 +8183,7 @@ FILE: ./package.json
     "next-themes": "^0.4.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
+    "recharts": "^3.7.0",
     "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {
