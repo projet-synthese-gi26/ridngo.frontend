@@ -38,6 +38,11 @@ export const rideService = {
     return response.data;
   },
 
+  getLandingOffers: async (): Promise<OfferResponse[]> => {
+    const response = await api.get<OfferResponse[]>(`/api/v1/offers/landing?limit=10`);
+    return response.data;
+  },
+
   // 4. Handshake : Chauffeur postule
   applyToOffer: async (offerId: string): Promise<OfferResponse> => {
     const response = await api.post<OfferResponse>(`/api/v1/offers/${offerId}/apply`);

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import React, { useEffect, useState } from 'react';
 import { rideService } from '@/lib/rideService';
@@ -12,9 +13,10 @@ export const LandingOffers = () => {
 
   useEffect(() => {
     const savedUser = localStorage.getItem('user');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (savedUser) setUser(JSON.parse(savedUser));
 
-    rideService.getAvailableOffers(0, 3).then(data => {
+    rideService.getLandingOffers().then(data => {
       setOffers(data);
     }).finally(() => setLoading(false));
   }, []);

@@ -10,7 +10,7 @@ export const MarketingHero = () => {
 
   useEffect(() => {
     // On récupère le nombre réel de courses disponibles pour le mockup "Live"
-    rideService.getAvailableOffers(0, 50).then(offers => {
+    rideService.getLandingOffers().then(offers => {
       setActiveOffersCount(offers.length);
     }).catch(() => setActiveOffersCount(12)); // Fallback
   }, []);
