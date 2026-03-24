@@ -8,6 +8,7 @@ import {
 import { format, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { TrendingUp, Award, Loader2, AlertCircle } from 'lucide-react';
+import api from '@/lib/api-client';
 
 // Interfaces basées sur ton OpenAPI
 interface EnrichedRide {
@@ -43,15 +44,13 @@ export const DriverAnalytics = () => {
 
         // 1. Récupération de l'historique enrichi (pour les revenus)
         // On demande une taille suffisante (ex: 50 dernières courses) pour avoir un graphe pertinent
-        const historyRes = await fetch('https://ride-and-go.pynfi.com/api/v1/trips/enriched-history?page=0&size=50', { headers });
+        const historyRes = await api.get('/api/v1/trips/enriched-history?page=0&size=50', { headers });
         
         // 2. Récupération des avis (pour la distribution des notes)
-        const reviewsRes = await fetch('https://ride-and-go.pynfi.com/api/v1/reviews/me', { headers });
+        const reviewsRes = await api.get('/api/v1/reviews/me', { headers });
 
-        if (!historyRes.ok || !reviewsRes.ok) throw new Error("Erreur lors de la récupération des données");
-
-        const history: EnrichedRide[] = await historyRes.json();
-        const reviews: Review[] = await reviewsRes.json();
+        const history: EnrichedRide[] = historyRes.data;
+        const reviews: Review[] = reviewsRes.data;
 
         // --- TRAITEMENT DES DONNÉES REVENUS ---
         // On ne garde que les courses terminées

@@ -12,7 +12,7 @@ export default function SyndicateStep({ driverId, isLoading }: Props) {
   const handleConnectSyndicate = () => {
     if (!driverId) return;
     const callback = `${window.location.origin}/driver/onboarding?action=verify`;
-    const verificationLink = `https://ugate-compliance-callback.vercel.app/connect?driverId=${driverId}&redirectUrl=${encodeURIComponent(callback)}`;
+    const verificationLink = `${process.env.NEXT_PUBLIC_COMPLIANCE_URL}/connect?driverId=${driverId}&redirectUrl=${encodeURIComponent(callback)}`;
     window.location.href = verificationLink;
   };
 

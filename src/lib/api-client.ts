@@ -2,14 +2,14 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'https://ride-and-go.pynfi.com', 
+  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
 const vehicleApi = axios.create({
-  baseURL: 'https://vehicule-service.pynfi.com',
+  baseURL: process.env.NEXT_PUBLIC_VEHICLE_API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -81,8 +81,8 @@ api.interceptors.response.use(
     isRefreshing = true;
 
     try {
-      const res = await axios.post('https://ride-and-go.pynfi.com/api/v1/auth/refresh', {
-        refreshToken: refreshToken
+      const res = await api.get('/api/v1/auth/refresh', {
+        params: { refreshToken }  // passe le token comme paramètre URL
       });
 
       const { accessToken, refreshToken: newRefreshToken } = res.data;

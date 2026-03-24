@@ -45,7 +45,7 @@ export const LocationInput = ({
       setIsLoading(true);
       try {
         const response = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=cm&limit=5&addressdetails=1&accept-language=fr`
+          `${process.env.NEXT_PUBLIC_OSM_BASE_URL}/search?format=json&q=${encodeURIComponent(query)}&countrycodes=cm&limit=5&addressdetails=1&accept-language=fr`
         );
         const data = await response.json();
         setSuggestions(data);
@@ -91,7 +91,7 @@ export const LocationInput = ({
       try {
         // Paramètres cruciaux : zoom=18 (précision rue), addressdetails=1 (pour extraire les quartiers)
         const res = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1&accept-language=fr`
+          `${process.env.NEXT_PUBLIC_OSM_BASE_URL}/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1&accept-language=fr`
         );
         const data = await res.json();
         
